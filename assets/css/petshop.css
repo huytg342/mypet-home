@@ -29,6 +29,21 @@
 .mini-banner { border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; gap: 6px; color: var(--navy); text-decoration: none; border: 1px solid var(--line); }
 .mini-banner strong { font-size: 18px; line-height: 1.35; }
 
+/* Màn hình đầu tiên vừa khít: header + banner + 2 banner nhỏ + cam kết (giống .first-screen ở trang chủ).
+   Chỉ bật khi banner và 2 banner nhỏ còn nằm cạnh nhau (rộng > 1024px).
+   Trừ thêm 36px = khoảng trống phía trên: padding 20px của .page-main + gap 16px sau #shop-home. */
+.shop-first-screen { display: flex; flex-direction: column; gap: 16px; }   /* mọi màn hình: giữ khoảng cách như cũ */
+@media (min-width: 1025px) and (min-height: 560px) {
+  .shop-first-screen {
+    height: calc(100vh - var(--header-h, 130px) - 36px);
+    height: calc(100svh - var(--header-h, 130px) - 36px);
+    min-height: 480px;
+    padding-bottom: 16px;
+  }
+  .shop-first-screen .shop-top { flex: 1 1 0; min-height: 0; }   /* banner co giãn lấp phần còn lại */
+  .shop-first-screen .promises { flex: none; }                    /* dải cam kết giữ nguyên chiều cao */
+}
+
 /* Cam kết */
 .promises { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0; margin: 0; }
 .promises li { display: flex; gap: 12px; align-items: center; background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
@@ -95,7 +110,7 @@
 .fgroup--price { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .fgroup--price legend { float: left; width: 100%; margin-bottom: 6px; }
 .field--sm { font-size: 12px; font-weight: 600; gap: 4px; }
-.field--sm input { height: 38px; padding: 0 10px; font-size: 13px; width: 100%; min-width: 0; }
+.field--sm input { height: 38px; padding: 0 10px; font-size: 16px; width: 100%; min-width: 0; }
 .list-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .list-head { display: flex; align-items: baseline; gap: 12px; }
 .sort-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
