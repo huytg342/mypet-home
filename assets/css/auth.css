@@ -43,7 +43,7 @@
 .f .opt { font-weight: 400; color: var(--muted); }
 .f input, .f select {
   width: 100%; height: 50px; border: 1.5px solid var(--line-2); border-radius: var(--radius-sm); padding: 0 14px;
-  font: inherit; font-size: 15px; font-weight: 400; color: var(--text); background: var(--white);
+  font: inherit; font-size: 16px; font-weight: 400; color: var(--text); background: var(--white);   /* ≥16px: iPhone không tự phóng to */
 }
 .f select { padding: 0 10px; }
 .f select:disabled { opacity: .55; }

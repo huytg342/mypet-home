@@ -9,6 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
+  <!-- Bản thử: banner phủ kín màn hình + chuyển cảnh bằng GSAP (assets/js/pages/home-fullscreen.js).
+       Bật trước khi vẽ trang để không bị nháy. Máy bật "giảm chuyển động" thì giữ trang như cũ. -->
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('home-fs');</script>
 </head>
 <body data-page="home">
 
@@ -43,8 +46,8 @@
             <h2 class="hero__title">Bác sĩ thú y cho bé, chỉ một chạm</h2>
             <p>Đặt lịch khám, tìm cơ sở cấp cứu 24/7 gần bạn và theo dõi lịch tiêm phòng của bé.</p>
             <div class="btn-row">
-              <a class="btn btn--primary" href="#">Đặt lịch khám</a>
-              <a class="btn btn--danger" href="#">Cấp cứu 24/7 gần bạn</a>
+              <a class="btn btn--primary" href="vet-booking.html">Đặt lịch khám</a>
+              <a class="btn btn--danger" href="vets.html?emergency=1">Cấp cứu 24/7 gần bạn</a>
             </div>
           </div>
         </div>
@@ -68,19 +71,23 @@
         </div>
       </div>
     </div>
+    <div class="hero__shade" aria-hidden="true"></div><!-- lớp tối dần khi chuyển sang nội dung (GSAP) -->
   </section>
 
   <!-- ============================ LỐI TẮT ============================ -->
   <section class="container quick-wrap" aria-label="Lối tắt">
     <div class="quick">
-      <a class="quick__item" href="#"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>Đặt lịch khám thú y</a>
-      <a class="quick__item" href="#vets"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span>Cơ sở thú y</a>
+      <a class="quick__item" href="vet-booking.html"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>Đặt lịch khám thú y</a>
+      <a class="quick__item" href="vets.html"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span>Cơ sở thú y</a>
       <a class="quick__item" href="lost.html"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>Tìm thú cưng thất lạc</a>
       <a class="quick__item" href="petshop.html"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></span>Mua sắm phụ kiện</a>
       <a class="quick__item" href="#blog"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>Kiến thức nuôi thú cưng</a>
     </div>
   </section>
   </div><!-- /.first-screen -->
+
+  <!-- Phần nội dung còn lại. Bản thử GSAP: khối này cùng thanh lối tắt hiện lên phủ chỗ banner -->
+  <div class="home-rest" id="home-rest">
 
   <!-- ========================= CƠ SỞ THÚ Y ========================= -->
   <section class="container section" id="vets">
@@ -89,7 +96,7 @@
         <span class="eyebrow">THÚ Y</span>
         <h2 class="section-title">Cơ sở thú y</h2>
       </div>
-      <a class="link-strong" href="#">Xem bản đồ tất cả cơ sở →</a>
+      <a class="link-strong" href="vets.html?view=map">Xem bản đồ tất cả cơ sở →</a>
     </div>
 
     <div class="chips" role="group" aria-label="Lọc nhanh">
@@ -107,17 +114,15 @@
       <div class="filter-panel__groups">
         <div class="filter-group">
           <label class="filter-group__title" for="f-area">Khu vực</label>
+          <!-- Các khu vực do home.js lấy từ dữ liệu cơ sở (data.js) -->
           <select id="f-area" name="area">
-            <option value="">Tất cả quận, huyện</option>
-            <option>Cầu Giấy</option>
-            <option>Long Biên</option>
-            <option>Bắc Từ Liêm</option>
-            <option>Từ Liêm</option>
+            <option value="">Tất cả khu vực</option>
           </select>
           <label class="filter-group__title" for="f-distance">Khoảng cách</label>
           <select id="f-distance" name="distance">
             <option value="">Mọi khoảng cách</option>
-            <option value="2">Trong 2 km</option>
+            <option value="1">Trong 1 km</option>
+            <option value="3">Trong 3 km</option>
             <option value="5">Trong 5 km</option>
             <option value="10">Trong 10 km</option>
           </select>
@@ -139,7 +144,7 @@
     </form>
 
     <p class="result-note" id="vet-result" aria-live="polite"></p>
-    <div class="card-grid" id="vet-list"></div>
+    <div class="card-grid card-grid--5" id="vet-list"></div>
   </section>
 
   <!-- ========================== THẤT LẠC ========================== -->
@@ -243,7 +248,7 @@
           <span class="avatar">TV</span><span class="avatar">AD</span><span class="avatar">PN</span><span class="avatar">HN</span>
           <span class="muted avatars__more">và các đại sứ khác</span>
         </div>
-        <div class="link-row"><a class="link-strong" href="#">Gặp đại sứ →</a><a class="link-strong" href="#">Đăng ký đại sứ</a></div>
+        <div class="link-row"><a class="link-strong" href="ambassadors.html">Gặp đại sứ →</a><a class="link-strong" href="ambassadors.html#dang-ky">Đăng ký đại sứ</a></div>
       </article>
     </div>
   </section>
@@ -270,6 +275,7 @@
       <a class="btn btn--white btn--lg" href="#">Đăng ký miễn phí</a>
     </div>
   </section>
+  </div><!-- /.home-rest -->
 </main>
 
 <!-- Footer dùng chung: assets/js/core/layout.js tự chèn vào đây -->
@@ -277,6 +283,11 @@
 
 <script src="assets/js/data/data.js"></script>
 <script src="assets/js/core/layout.js"></script>
+<script src="assets/js/core/clinic.js"></script>
 <script src="assets/js/pages/home.js"></script>
+<!-- Bản thử GSAP: thư viện GSAP + plugin Observer (miễn phí, kể cả dùng thương mại) -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Observer.min.js"></script>
+<script src="assets/js/pages/home-fullscreen.js"></script>
 </body>
 </html>

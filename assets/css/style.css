@@ -144,7 +144,7 @@ p { margin: 0; }
   flex: 1 1 420px; min-width: 0; display: flex; align-items: center;
   height: 48px; border: 2px solid var(--green); border-radius: 999px; overflow: hidden; background: var(--white);
 }
-.search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; padding: 0 20px; font-size: 15px; color: var(--text); background: transparent; }
+.search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; padding: 0 20px; font-size: 16px; color: var(--text); background: transparent; }
 .search__location {
   display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 14px;
   border: 0; border-left: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 14px; font-weight: 600;
@@ -211,7 +211,7 @@ p { margin: 0; }
   color: var(--text); text-decoration: none !important; transition: border-color .15s, box-shadow .15s;
 }
 .mega-card:hover { border-color: var(--green); box-shadow: var(--shadow); }
-.mega-card__icon { flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--mint); color: var(--green); display: grid; place-items: center; }
+.mega-card__icon { flex: none; color: var(--green); line-height: 0; margin-top: 1px; }   /* chỉ còn icon, bỏ ô nền bao quanh cho đỡ rối */
 .mega-card__body { display: flex; flex-direction: column; gap: 6px; }
 .mega-card__title { font-size: 16px; font-weight: 800; color: var(--navy); }
 .mega-card__desc { font-size: 14px; color: var(--text-2); }
@@ -229,7 +229,7 @@ p { margin: 0; }
 }
 .cart-badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--orange); color: var(--white); font-size: 12px; display: inline-grid; place-items: center; }
 .nav-link { text-decoration: none !important; }
-.nav-link.is-active { color: var(--green-darker); background: var(--mint); border-bottom-color: var(--green-dark); font-weight: 700; }
+.nav-btn.is-active { color: var(--green-darker); background: var(--mint); border-bottom-color: var(--green-dark); font-weight: 700; }
 .pill.is-active { box-shadow: inset 0 0 0 1.5px var(--orange); }
 
 /* Dùng chung cho các trang con */
@@ -244,9 +244,16 @@ p { margin: 0; }
 .seg__btn { height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--white); color: var(--text); font-size: 14px; font-weight: 700; }
 .seg__btn[aria-pressed="true"], .seg__btn[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: var(--white); }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; color: var(--text); }
-.field input, .field select, .field textarea { height: 46px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 0 14px; font: inherit; font-weight: 400; color: var(--text); background: var(--white); }
+.field input, .field select, .field textarea { height: 46px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: var(--text); background: var(--white); }   /* ô nhập ≥16px: iPhone không tự phóng to khi bấm vào */
 .field textarea { height: auto; padding: 12px 14px; resize: vertical; }
 .ph { display: grid; place-items: center; color: var(--muted); font-size: 13px; }   /* ô giữ chỗ cho ảnh */
+/* Ô tải ảnh tròn (ảnh thú cưng ở add-pet.html, ảnh chân dung ở ambassadors.html).
+   JS gán ảnh đã chọn làm nền + thêm class has-img để ẩn chữ "+ Ảnh…" */
+.avatar-up { position: relative; align-self: center; width: 110px; height: 110px; border-radius: 50%; border: 2px dashed #9AAABC; background: var(--bg) center / cover no-repeat; display: grid; place-items: center; cursor: pointer; color: var(--text-2); font-size: 13px; font-weight: 700; text-align: center; }
+.avatar-up input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.avatar-up:focus-within { border-color: var(--green-dark); }
+.avatar-up.has-img { border-style: solid; border-color: var(--green-dark); }
+.avatar-up.has-img span { display: none; }
 
 
 /* ---------- 5. BANNER ---------- */
@@ -290,6 +297,26 @@ p { margin: 0; }
   .first-screen .hero__frame { flex: 1; height: auto; min-height: 300px; }
 }
 
+/* Bản thử GSAP: banner phủ kín màn hình (dưới header), tràn sát 2 mép.
+   Chỉ bật khi <html> có class home-fs (script nhỏ trong <head> của index.html, ambassadors.html gắn vào).
+   Không tải được GSAP thì assets/js/pages/home-fullscreen.js gỡ class này → trang về như cũ. */
+.hero__shade { display: none; }
+html.home-fs { scrollbar-gutter: stable; overscroll-behavior-y: none; }   /* giữ chỗ thanh cuộn, tắt kéo giãn ở đầu trang */
+html.home-fs.home-locked { overflow: hidden; }                            /* khóa cuộn trong lúc chuyển */
+html.home-fs .first-screen { display: block; height: auto; min-height: 0; padding-bottom: 0; }
+html.home-fs .hero { display: block; padding-top: 0; position: relative; z-index: 0; }
+html.home-fs .hero > .container { display: block; padding: 0; }
+html.home-fs .hero__frame {
+  height: calc(100vh - var(--header-h, 126px));
+  height: calc(100svh - var(--header-h, 126px));
+  min-height: 420px; border-radius: 0;
+}
+html.home-fs .hero__shade { display: block; position: absolute; inset: 0; z-index: 3; background: #06262A; opacity: 0; pointer-events: none; }
+/* Thanh lối tắt + phần còn lại: nền đặc, nằm trên banner → khi GSAP đưa lên là phủ kín chỗ banner */
+html.home-fs .quick-wrap,
+html.home-fs .home-rest { position: relative; z-index: 1; background: var(--bg); }
+html.home-fs .quick-wrap { display: flow-root; z-index: 2; }   /* flow-root: giữ khoảng 20px phía trên trong nền đặc; z-index 2: bóng đổ không bị phần dưới che */
+
 /* ---------- 6. CÁC SECTION ---------- */
 /* Lối tắt */
 .quick {
@@ -298,7 +325,7 @@ p { margin: 0; }
 }
 .quick__item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; color: var(--text); font-size: 15px; font-weight: 700; }
 .quick__item:hover { background: var(--bg); text-decoration: none; }
-.quick__icon { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--mint); color: var(--green-dark); display: grid; place-items: center; }
+.quick__icon { flex: none; color: var(--green-dark); line-height: 0; }   /* chỉ icon, không khung (giống .mega-card__icon) */
 
 /* Lưới thẻ dùng chung */
 /* 4 cột trên màn hình rộng để 4 thẻ luôn giãn đủ chiều ngang; màn hình hẹp giảm dần số cột */
@@ -307,6 +334,9 @@ p { margin: 0; }
 @media (max-width: 820px)  { .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px)  { .card-grid { grid-template-columns: 1fr; } }
 .card-grid--3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 20px; }
+/* Lưới 5 cột (Cơ sở thú y ở trang chủ): chỉ bật từ 1280px, màn nhỏ hơn vẫn chia như .card-grid */
+@media (min-width: 1280px) { .card-grid--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.card-grid--5 .card__actions { flex-wrap: wrap; }   /* thẻ hẹp: 2 nút tự xuống dòng khi không đủ chỗ */
 .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
 .card--padded { padding: 24px; gap: 10px; }
 .card--padded h3 { font-size: 20px; }
@@ -324,6 +354,17 @@ p { margin: 0; }
 .card__addr { font-size: 13px; color: var(--muted); flex: 1; }
 .card__actions { display: flex; gap: 8px; }
 .card__actions .btn { flex: 1; }
+
+/* Thẻ cơ sở thú y (trang chủ + trang Dịch vụ thú y) – HTML tạo trong assets/js/core/clinic.js */
+.card__type { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--green-darker); }
+.card__title a { color: inherit; }
+.open-st { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.open-st::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.open-st--on { color: var(--green-darker); }
+.open-st--off { color: #B42318; }
+.tag--sos { background: var(--orange-bg); color: var(--orange-text); font-weight: 700; }
+.tag--ok { background: var(--mint); color: var(--green-darker); font-weight: 700; }
+.tag--sample { background: #FFF4E5; color: #7A3E00; font-weight: 700; }
 
 .result-note { font-size: 14px; color: var(--muted); margin-bottom: 12px; min-height: 21px; }
 .empty-state { grid-column: 1 / -1; background: var(--white); border: 1px dashed var(--line-2); border-radius: var(--radius); padding: 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }

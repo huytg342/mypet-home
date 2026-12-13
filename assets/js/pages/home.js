@@ -77,11 +77,13 @@ const filters = {
 const panel = $('#filter-panel');
 const filterBtn = $('#btn-filter');
 
-// Tạo các ô tích từ dữ liệu
+// Tạo các ô tích + danh sách khu vực từ dữ liệu
 $('#f-services').insertAdjacentHTML('beforeend', FILTER_OPTIONS.services
-  .map((s) => `<label class="check"><input type="checkbox" name="services" value="${esc(s)}"> ${esc(s)}</label>`).join(''));
+  .map((s) => `<label class="check"><input type="checkbox" name="services" value="${esc(s.label)}"> ${esc(s.label)}</label>`).join(''));
 $('#f-species').insertAdjacentHTML('beforeend', FILTER_OPTIONS.species
-  .map((s) => `<label class="check"><input type="checkbox" name="species" value="${esc(s)}"> ${esc(s)}</label>`).join(''));
+  .map((s) => `<label class="check"><input type="checkbox" name="species" value="${esc(s.label)}"> ${esc(s.label)}</label>`).join(''));
+$('#f-area').insertAdjacentHTML('beforeend', [...new Set(CLINICS.map((c) => c.district).filter(Boolean))]
+  .sort((a, b) => a.localeCompare(b, 'vi')).map((d) => `<option>${esc(d)}</option>`).join(''));
 
 function matches(clinic) {
   // Trường có giá trị null = chưa có dữ liệu → không khẳng định là phù hợp
@@ -89,51 +91,15 @@ function matches(clinic) {
   if (filters.distance && !(clinic.distanceKm !== null && clinic.distanceKm <= Number(filters.distance))) return false;
   if (filters.services.some((s) => !clinic.services.includes(s))) return false;
   if (filters.species.length && !(clinic.species && filters.species.every((s) => clinic.species.includes(s)))) return false;
-  if (filters.openNow && clinic.openNow !== true) return false;
+  if (filters.openNow && isOpenNow(clinic) !== true) return false;
   if (filters.emergency247 && clinic.emergency247 !== true) return false;
   if (filters.inpatient && clinic.inpatient !== true) return false;
   if (filters.rating4 && !(clinic.rating !== null && clinic.rating >= 4)) return false;
   return true;
 }
 
-function sortClinics(list) {
-  const key = filters.sort === 'rating' ? 'rating' : filters.sort === 'near' ? 'distanceKm' : null;
-  if (!key) return list;
-  const dir = key === 'rating' ? -1 : 1;
-  // Cơ sở chưa có dữ liệu xếp cuối, giữ nguyên thứ tự gốc
-  return [...list].sort((a, b) => {
-    if (a[key] === null && b[key] === null) return 0;
-    if (a[key] === null) return 1;
-    if (b[key] === null) return -1;
-    return (a[key] - b[key]) * dir;
-  });
-}
-
-function clinicCard(c) {
-  const rating = c.rating === null ? '★ [Điểm]' : `★ ${c.rating.toFixed(1)}`;
-  const distance = c.distanceKm === null ? '[Khoảng cách]' : `${c.distanceKm} km`;
-  const hours = orTodo(c.hours, '[Giờ mở cửa]');
-  const badges = [];
-  if (c.emergency247) badges.push('Cấp cứu 24/7');
-  if (c.inpatient) badges.push('Có nội trú');
-  return `
-    <article class="card">
-      <div class="card__img">Ảnh cơ sở</div>
-      <div class="card__body">
-        <h3 class="card__title">${esc(c.name)}</h3>
-        <div class="card__meta">${esc(rating)} · ${esc(distance)} · ${esc(hours)}</div>
-        <div class="card__tags">
-          ${c.services.map((s) => `<span class="tag">${esc(s)}</span>`).join('')}
-          ${badges.length ? badges.map((b) => `<span class="tag">${esc(b)}</span>`).join('') : '<span class="tag tag--todo">[Năng lực đã xác minh]</span>'}
-        </div>
-        <div class="card__addr">${esc(c.address)}</div>
-        <div class="card__actions">
-          <a class="btn btn--outline btn--sm" href="#">Xem chi tiết</a>
-          <a class="btn btn--primary btn--sm" href="tel:${esc(c.phone)}">Gọi đặt lịch</a>
-        </div>
-      </div>
-    </article>`;
-}
+// Thẻ cơ sở (clinicCard), sắp xếp (sortClinics), giờ mở cửa (isOpenNow): assets/js/core/clinic.js
+const HOME_LIMIT = 5;   // trang chủ chỉ hiện 5 cơ sở (1 hàng 5 cột); xem hết ở vets.html
 
 function activeFilterCount() {
   return (filters.area ? 1 : 0) + (filters.distance ? 1 : 0) + filters.services.length + filters.species.length
@@ -141,7 +107,7 @@ function activeFilterCount() {
 }
 
 function renderClinics() {
-  const result = sortClinics(CLINICS.filter(matches));
+  const result = sortClinics(CLINICS.filter(matches), filters.sort).slice(0, HOME_LIMIT);
   const list = $('#vet-list');
   if (result.length) {
     list.innerHTML = result.map(clinicCard).join('');

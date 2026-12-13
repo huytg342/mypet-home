@@ -9,37 +9,15 @@
 const NAV_ITEMS = [
   { id: 'petid', label: 'PetID', main: true, icon: 'i-qr' },
   { id: 'thuy', label: 'Thú y', main: true, icon: 'i-steth' },
-  { id: 'cho', label: 'Chó', sepBefore: true },
-  { id: 'meo', label: 'Mèo' },
-  { id: 'khac', label: 'Vật nuôi khác' },
   { id: 'kienthuc', label: 'Kiến thức', sepBefore: true },
   { id: 'congdong', label: 'Cộng đồng' }
   // Petshop không mở mega menu: là link sang petshop.html (xem layout.js)
 ];
 
-const PETID_PROMO = {
-  title: 'Đăng ký PetID cho bé',
-  desc: 'Mã định danh và thẻ QR giúp tìm lại bé nhanh khi thất lạc.',
-  cta: 'Đăng ký miễn phí',
-  href: 'add-pet.html'
-};
-
-function speciesMenu(name, shopLinks) {
-  return {
-    type: 'cols',
-    cols: [
-      { title: 'Sức khỏe & thú y', links: ['Lịch tiêm phòng', 'Tẩy giun, ve rận', 'Triệt sản', 'Khám tổng quát', 'Cấp cứu 24/7 gần bạn'] },
-      { title: 'Petshop', links: shopLinks },
-      { title: 'Kiến thức', links: ['Mới nuôi ' + name.toLowerCase(), 'Dinh dưỡng theo tuổi', 'Huấn luyện & hành vi', 'Chăm sóc lông, móng', 'Các giống phổ biến'] },
-      { title: 'Cộng đồng', links: [name + ' cần chủ mới', name + ' thất lạc gần bạn', 'Hỏi đáp với bác sĩ', 'Nhóm theo khu vực'] }
-    ],
-    promo: PETID_PROMO
-  };
-}
-
 /* Nội dung mega menu của từng mục.
    type 'cols'  = các cột link + 1 thẻ nổi bật bên phải
-   type 'cards' = 4 thẻ dịch vụ + 1 hàng link nhanh */
+   type 'cards' = 4 thẻ dịch vụ + 1 hàng link nhanh
+   Mỗi link là chữ (chưa có trang → href="#") hoặc { label, href } khi đã có trang. */
 const MEGA_MENUS = {
   petid: {
     type: 'cards',
@@ -55,29 +33,21 @@ const MEGA_MENUS = {
   thuy: {
     type: 'cards',
     cards: [
-      { title: 'Đặt lịch khám', desc: 'Chọn cơ sở, giờ khám và hồ sơ của bé.', cta: 'Đặt lịch' },
-      { title: 'Cấp cứu 24/7', desc: 'Cơ sở đang mở cửa, gần bạn nhất.', cta: 'Tìm ngay' },
-      { title: 'Tiêm phòng', desc: 'Lịch tiêm theo tuổi, nhắc trước khi đến hạn.', cta: 'Xem lịch tiêm' },
-      { title: 'Tìm cơ sở thú y', desc: 'Lọc theo dịch vụ, loài chữa được và đánh giá.', cta: 'Mở bản đồ' }
+      { title: 'Tìm cơ sở thú y', desc: 'Lọc theo dịch vụ, loài chữa được và đánh giá.', cta: 'Mở bản đồ', href: 'vets.html?view=map' },
+      { title: 'Đặt lịch khám', desc: 'Chọn cơ sở, giờ khám và hồ sơ của bé.', cta: 'Đặt lịch', href: 'vet-booking.html' },
+      { title: 'Cấp cứu 24/7', desc: 'Cơ sở đang mở cửa, gần bạn nhất.', cta: 'Tìm ngay', href: 'vets.html?emergency=1' },
+      { title: 'Tiêm phòng', desc: 'Lịch tiêm theo tuổi, nhắc trước khi đến hạn.', cta: 'Xem lịch tiêm' }
     ],
     linksLabel: 'Theo dịch vụ:',
-    links: ['Phòng khám', 'Bệnh viện', 'Xét nghiệm', 'Pet hotel', 'Spa / Grooming', 'Dinh dưỡng', 'Huấn luyện']
-  },
-  cho: speciesMenu('Chó', ['Thức ăn hạt', 'Pate & thức ăn ướt', 'Bánh thưởng', 'Vòng cổ, dây dắt', 'Đồ vệ sinh']),
-  meo: speciesMenu('Mèo', ['Thức ăn hạt', 'Pate & súp thưởng', 'Cát vệ sinh', 'Cây cào móng', 'Balo vận chuyển']),
-  khac: {
-    type: 'cols',
-    cols: [
-      { title: 'Chim cảnh', links: ['Thức ăn & lồng', 'Chăm sóc sức khỏe', 'Cơ sở khám chim'] },
-      { title: 'Bò sát', links: ['Chuồng & đèn sưởi', 'Thức ăn', 'Cơ sở khám bò sát'] },
-      { title: 'Thú nhỏ', links: ['Hamster', 'Thỏ', 'Bọ ú', 'Chuồng & đồ chơi'] },
-      { title: 'Cá cảnh', links: ['Bể & lọc', 'Thức ăn', 'Cá nước ngọt'] }
-    ],
-    promo: {
-      title: 'Loài này có được nuôi không?',
-      desc: 'Tra cứu trước khi mua: MyPet cảnh báo loài thuộc Sách đỏ hoặc bị cấm nuôi.',
-      cta: 'Kiểm tra loài'
-    }
+    links: [
+      { label: 'Phòng khám', href: 'vets.html?type=phong-kham' },
+      { label: 'Bệnh viện', href: 'vets.html?type=benh-vien' },
+      { label: 'Tiêm phòng', href: 'vets.html?service=tiem-phong' },
+      { label: 'Xét nghiệm', href: 'vets.html?service=xet-nghiem' },
+      { label: 'Pet hotel', href: 'vets.html?stay=1' },
+      { label: 'Spa / Grooming', href: 'vets.html?service=spa' },
+      'Dinh dưỡng', 'Huấn luyện'
+    ]
   },
   kienthuc: {
     type: 'cols',
@@ -99,58 +69,95 @@ const MEGA_MENUS = {
       { title: 'Nhận nuôi', desc: 'Thú cưng đang cần chủ mới quanh bạn.', cta: 'Tìm bé' },
       { title: 'Thất lạc & tìm thấy', desc: 'Báo mất hoặc báo tìm thấy, kèm vị trí.', cta: 'Xem tin', href: 'lost.html' },
       { title: 'Chiến dịch cộng đồng', desc: 'Cùng chung tay vì quyền lợi động vật.', cta: 'Tham gia' },
-      { title: 'Đại sứ MyPet', desc: 'Những người lan tỏa việc nuôi có trách nhiệm.', cta: 'Gặp đại sứ' }
+      { title: 'Đại sứ MyPet', desc: 'Những người lan tỏa việc nuôi có trách nhiệm.', cta: 'Gặp đại sứ', href: 'ambassadors.html' }
     ],
     linksLabel: 'Khác:',
     links: ['Mua / bán vật nuôi', 'Hỏi đáp', 'Nhóm theo khu vực']
   }
 };
 
-/* ---------- Cơ sở thú y ----------
-   Tên, địa chỉ, số điện thoại lấy từ trang chủ mypet.com.vn.
-   Các trường null là dữ liệu CHƯA CÓ — cần MyPet bổ sung và xác minh. */
-const CLINICS = [
-  {
-    name: 'Bệnh viện thú y PetHealth Cầu Giấy',
-    address: '455 Nguyễn Khang, Yên Hoà, Cầu Giấy, Hà Nội',
-    district: 'Cầu Giấy',
-    phone: '0975639882',
-    services: ['Khám chữa bệnh'],
-    species: null, rating: null, distanceKm: null, hours: null,
-    openNow: null, emergency247: null, inpatient: null
-  },
-  {
-    name: 'Bệnh viện thú y PetHealth Long Biên',
-    address: '443 Nguyễn Văn Cừ, Ngọc Lâm, Long Biên, Hà Nội',
-    district: 'Long Biên',
-    phone: '0933428882',
-    services: ['Khám chữa bệnh'],
-    species: null, rating: null, distanceKm: null, hours: null,
-    openNow: null, emergency247: null, inpatient: null
-  },
-  {
-    name: 'Bệnh viện thú y PetHealth Bắc Từ Liêm',
-    address: '286 Trần Cung, Cổ Nhuế, Bắc Từ Liêm, Hà Nội',
-    district: 'Bắc Từ Liêm',
-    phone: '0986947882',
-    services: ['Khám chữa bệnh'],
-    species: null, rating: null, distanceKm: null, hours: null,
-    openNow: null, emergency247: null, inpatient: null
-  },
-  {
-    name: 'Bệnh viện thú y PetHealth Mỹ Đình',
-    address: '87 ngõ 59 Dương Khuê, Từ Liêm, Hà Nội',
-    district: 'Từ Liêm',
-    phone: '0936005882',
-    services: ['Khám chữa bệnh'],
-    species: null, rating: null, distanceKm: null, hours: null,
-    openNow: null, emergency247: null, inpatient: null
-  }
-];
+/* ---------- Cơ sở thú y (trang chủ + 3 trang Dịch vụ thú y) ----------
+   Cơ sở 1–4: tên, địa chỉ, số điện thoại lấy từ trang chủ mypet.com.vn.
+     Trường nào không ghi (null) là dữ liệu CHƯA CÓ — cần MyPet bổ sung và xác minh.
+     Giao diện hiện [placeholder] và không coi là "có" khi lọc.
+   Cơ sở 5–6 (sample: true): DỮ LIỆU MẪU để xem trước giờ mở cửa, nhãn Cấp cứu 24/7,
+     bảng dịch vụ… Trên giao diện có nhãn "Dữ liệu mẫu". XÓA khi có dữ liệu thật.
 
+   id            số trên link: vet-detail.html?id=1
+   type          'benh-vien' | 'phong-kham' (tên hiển thị ở FILTER_OPTIONS.types)
+   district      khu vực, dùng cho bộ lọc "Khu vực"
+   services      tên dịch vụ, viết giống FILTER_OPTIONS.services[].label
+   species       loài tiếp nhận, viết giống FILTER_OPTIONS.species[].label
+   hours         giờ mở cửa 7 ngày [Thứ Hai … Chủ Nhật]: '08:00-20:00' hoặc 'Nghỉ'
+   emergency247  nhận cấp cứu 24/7 (đã xác minh)
+   inpatient     có chỗ lưu trú cho thú cưng (nội trú / khách sạn thú cưng)
+   rating        điểm đánh giá thật – chỉ hiện khi khác null
+   serviceGroups bảng dịch vụ theo nhóm ở trang chi tiết
+   x, y          vị trí trên BẢN ĐỒ MINH HỌA (%), không phải tọa độ thật */
+const CLINIC_EMPTY = {
+  type: null, phone: null, services: [], species: null, rating: null, reviewCount: null, distanceKm: null,
+  hours: null, emergency247: null, inpatient: null, verified: null, intro: null, doctors: null, equipment: null,
+  serviceGroups: null, emergencyNote: null, website: null, social: null, sample: false, x: null, y: null
+};
+
+const CLINICS = [
+  // services: mypet.com.vn ghi "Khám chữa bệnh" → xếp vào nhóm "Khám tổng quát" của bộ lọc
+  { id: 1, name: 'Bệnh viện thú y PetHealth Cầu Giấy', type: 'benh-vien', province: 'Hà Nội', district: 'Cầu Giấy',
+    address: '455 Nguyễn Khang, Yên Hoà, Cầu Giấy, Hà Nội', phone: '0975639882', services: ['Khám tổng quát'], x: 40, y: 40 },
+  { id: 2, name: 'Bệnh viện thú y PetHealth Long Biên', type: 'benh-vien', province: 'Hà Nội', district: 'Long Biên',
+    address: '443 Nguyễn Văn Cừ, Ngọc Lâm, Long Biên, Hà Nội', phone: '0933428882', services: ['Khám tổng quát'], x: 74, y: 34 },
+  { id: 3, name: 'Bệnh viện thú y PetHealth Bắc Từ Liêm', type: 'benh-vien', province: 'Hà Nội', district: 'Bắc Từ Liêm',
+    address: '286 Trần Cung, Cổ Nhuế, Bắc Từ Liêm, Hà Nội', phone: '0986947882', services: ['Khám tổng quát'], x: 30, y: 20 },
+  { id: 4, name: 'Bệnh viện thú y PetHealth Mỹ Đình', type: 'benh-vien', province: 'Hà Nội', district: 'Từ Liêm',
+    address: '87 ngõ 59 Dương Khuê, Từ Liêm, Hà Nội', phone: '0936005882', services: ['Khám tổng quát'], x: 24, y: 52 },
+
+  // ----- DỮ LIỆU MẪU (xóa khi có dữ liệu thật) -----
+  { id: 5, sample: true, name: '[Phòng khám thú y mẫu A]', type: 'phong-kham', province: 'Hà Nội', district: 'Đống Đa',
+    address: '[Số nhà, tên đường], Đống Đa, Hà Nội',
+    services: ['Khám tổng quát', 'Tiêm phòng', 'Xét nghiệm & Siêu âm'], species: ['Chó', 'Mèo'],
+    hours: ['08:00-20:00', '08:00-20:00', '08:00-20:00', '08:00-20:00', '08:00-20:00', '08:00-20:00', '08:00-12:00'],
+    emergency247: true, inpatient: false, verified: true,
+    intro: '[Giới thiệu ngắn do cơ sở cung cấp: năm thành lập, thế mạnh, cam kết với khách hàng.]',
+    doctors: ['[BS. Họ tên] · Nội khoa', '[BS. Họ tên] · Ngoại khoa'],
+    equipment: ['Máy siêu âm', 'Máy xét nghiệm máu', 'Phòng cách ly'],
+    serviceGroups: [
+      { group: 'Khám & điều trị', items: ['Khám tổng quát', 'Khám da liễu', 'Cấp cứu 24/7'] },
+      { group: 'Phòng bệnh', items: ['Tiêm phòng', 'Tẩy giun, phòng ve rận'] },
+      { group: 'Chẩn đoán', items: ['Xét nghiệm máu', 'Siêu âm'] }
+    ],
+    emergencyNote: 'Ngoài giờ mở cửa vẫn nhận ca cấp cứu. Gọi trước để bác sĩ trực chuẩn bị.',
+    x: 52, y: 56 },
+  { id: 6, sample: true, name: '[Phòng khám thú y mẫu B]', type: 'phong-kham', province: 'Hà Nội', district: 'Hai Bà Trưng',
+    address: '[Số nhà, tên đường], Hai Bà Trưng, Hà Nội',
+    services: ['Khám tổng quát', 'Tiêm phòng', 'Phẫu thuật', 'Spa & Làm đẹp'], species: ['Chó', 'Mèo', 'Thú nhỏ khác'],
+    hours: ['07:30-21:00', '07:30-21:00', '07:30-21:00', '07:30-21:00', '07:30-21:00', '07:30-21:00', '07:30-21:00'],
+    emergency247: false, inpatient: true, verified: true,
+    intro: '[Giới thiệu ngắn do cơ sở cung cấp.]',
+    doctors: ['[BS. Họ tên] · Phẫu thuật', '[BS. Họ tên] · Nội khoa'],
+    equipment: ['Phòng mổ vô trùng', 'Khu lưu trú có camera'],
+    serviceGroups: [
+      { group: 'Khám & điều trị', items: ['Khám tổng quát', 'Phẫu thuật triệt sản'] },
+      { group: 'Phòng bệnh', items: ['Tiêm phòng'] },
+      { group: 'Chăm sóc & lưu trú', items: ['Tắm, cắt tỉa lông', 'Lưu trú theo ngày'] }
+    ],
+    emergencyNote: 'Không nhận cấp cứu ngoài giờ. Ngoài giờ, hãy tìm cơ sở có nhãn Cấp cứu 24/7.',
+    x: 62, y: 70 }
+].map((c) => ({ ...CLINIC_EMPTY, ...c }));
+
+/* Lựa chọn của bộ lọc (trang chủ + trang Dịch vụ thú y).
+   id: dùng trên link, VD vets.html?service=tiem-phong · label: chữ hiện trên giao diện */
 const FILTER_OPTIONS = {
-  services: ['Khám chữa bệnh', 'Tiêm phòng', 'Phẫu thuật', 'Xét nghiệm, chẩn đoán', 'Pet hotel', 'Spa / Grooming'],
-  species: ['Chó', 'Mèo', 'Chim', 'Bò sát', 'Thú nhỏ']
+  types: [{ id: 'phong-kham', label: 'Phòng khám thú y' }, { id: 'benh-vien', label: 'Bệnh viện thú y' }],
+  services: [
+    { id: 'kham-tong-quat', label: 'Khám tổng quát' },
+    { id: 'tiem-phong', label: 'Tiêm phòng' },
+    { id: 'phau-thuat', label: 'Phẫu thuật' },
+    { id: 'xet-nghiem', label: 'Xét nghiệm & Siêu âm' },
+    { id: 'spa', label: 'Spa & Làm đẹp' }
+  ],
+  species: [{ id: 'cho', label: 'Chó' }, { id: 'meo', label: 'Mèo' }, { id: 'thu-nho', label: 'Thú nhỏ khác' }],
+  distances: [1, 3, 5, 10],
+  provinces: ['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng']
 };
 
 /* ---------- Thú cưng thất lạc (chưa có dữ liệu thật) ---------- */

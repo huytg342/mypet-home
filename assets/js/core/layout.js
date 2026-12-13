@@ -47,6 +47,9 @@ const SPRITE_HTML = `
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></g></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 `;
 
 const HEADER_HTML = `
@@ -156,7 +159,7 @@ const FOOTER_HTML = `
     </nav>
     <nav class="footer-col" aria-label="Dịch vụ">
       <h3>Dịch vụ</h3>
-      <a href="#">Phòng khám thú y</a><a href="#">Bệnh viện thú y</a><a href="#">Tiêm phòng</a><a href="#">Xét nghiệm</a><a href="#">Pet hotel</a>
+      <a href="vets.html?type=phong-kham">Phòng khám thú y</a><a href="vets.html?type=benh-vien">Bệnh viện thú y</a><a href="vets.html?service=tiem-phong">Tiêm phòng</a><a href="vets.html?service=xet-nghiem">Xét nghiệm</a><a href="vets.html?stay=1">Pet hotel</a>
     </nav>
     <nav class="footer-col" aria-label="Hỗ trợ">
       <h3>Hỗ trợ</h3>
@@ -200,22 +203,26 @@ let openMenuId = null;
 
 navList.innerHTML = NAV_ITEMS.map((item) => `
   ${item.sepBefore ? '<span class="nav-sep" aria-hidden="true"></span>' : ''}
-  <button type="button" class="nav-btn ${item.main ? 'nav-btn--main' : ''}" data-menu="${item.id}" aria-expanded="false" aria-controls="mega">
+  <button type="button" class="nav-btn ${item.main ? 'nav-btn--main' : ''}" data-menu="${item.id}" data-nav="${item.id}" aria-expanded="false" aria-controls="mega">
     ${item.icon ? icon(item.icon, 'icon icon--sm') : ''}${esc(item.label)}${icon('i-chev', 'icon icon--xs')}
   </button>`).join('') + `
   <a class="nav-btn nav-link" href="petshop.html" data-nav="petshop">${icon('i-bag', 'icon icon--sm')}Petshop</a>`;
 
-// Đánh dấu mục đang ở (Petshop hoặc Báo mất) theo data-page của trang
+// Đánh dấu mục đang ở (Petshop, Báo mất, Cộng đồng…) theo data-page của trang.
+// Link thì là "trang hiện tại" (page); nút mở menu thì chỉ là "mục hiện tại" (true).
 $$('[data-nav]').forEach((el) => {
-  if (el.dataset.nav === PAGE) { el.classList.add('is-active'); el.setAttribute('aria-current', 'page'); }
+  if (el.dataset.nav === PAGE) { el.classList.add('is-active'); el.setAttribute('aria-current', el.tagName === 'A' ? 'page' : 'true'); }
 });
+
+// Link trong mega menu: chữ (chưa có trang → href="#") hoặc { label, href } khi đã có trang
+const megaLink = (l) => (typeof l === 'string' ? `<a href="#">${esc(l)}</a>` : `<a href="${esc(l.href)}">${esc(l.label)}</a>`);
 
 function renderMega(menu) {
   if (menu.type === 'cols') {
     const cols = menu.cols.map((col) => `
       <div class="mega__col">
-        <a class="mega__col-title" href="#">${esc(col.title)} ›</a>
-        ${col.links.map((l) => `<a href="#">${esc(l)}</a>`).join('')}
+        <a class="mega__col-title" href="${esc(col.href || '#')}">${esc(col.title)} ›</a>
+        ${col.links.map(megaLink).join('')}
       </div>`).join('');
     return `
       <div class="container mega__cols">
@@ -241,7 +248,7 @@ function renderMega(menu) {
       <div class="mega__cards">${cards}</div>
       <div class="mega__links">
         <span class="mega__links-label">${esc(menu.linksLabel)}</span>
-        ${menu.links.map((l) => `<a href="#">${esc(l)}</a>`).join('')}
+        ${menu.links.map(megaLink).join('')}
       </div>
     </div>`;
 }
@@ -312,13 +319,20 @@ const Cart = {
 if (PAGE === 'petshop') { $('#cart-link').hidden = false; Cart.render(); }
 
 /* ---------- 6. TÌM KIẾM, NHẬN TIN, LINK DEMO ---------- */
+// Trang nào tự xử lý ô tìm kiếm / nút khu vực trên header thì gán hàm vào đây.
+// VD vets.html: tìm → lọc danh sách cơ sở; bấm "Hà Nội" → mở hộp chọn khu vực (xem assets/js/pages/vets.js).
+const SiteSearch = { onSearch: null, onLocation: null };
 $('#search-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const q = $('#search-input').value.trim();
+  if (SiteSearch.onSearch) { SiteSearch.onSearch(q); return; }
   if (!q) { $('#search-input').focus(); return; }
   showToast(`Tìm "${q}" cần backend: tra cứu cơ sở, sản phẩm và bài viết trong database.`);
 });
-$('#btn-location').addEventListener('click', () => showToast('Chọn khu vực: bản demo đang cố định Hà Nội.'));
+$('#btn-location').addEventListener('click', () => {
+  if (SiteSearch.onLocation) { SiteSearch.onLocation(); return; }
+  showToast('Chọn khu vực: bản demo đang cố định Hà Nội.');
+});
 
 $('#newsletter').addEventListener('submit', (e) => {
   e.preventDefault();
