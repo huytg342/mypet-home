@@ -22,12 +22,26 @@
   <div class="report-layout">
     <form class="panel report" id="pet-form" novalidate>
       <h1 class="report__title">Tạo hồ sơ thú cưng</h1>
-      <ol class="stepper stepper--green" id="stepper">
-        <li><span>1</span>Loài</li><li><span>2</span>Thông tin</li><li><span>3</span>Sức khỏe</li><li><span>4</span>PetID</li>
+      <ol class="stepper stepper--green stepper--5" id="stepper">
+        <li><span>1</span>Người nuôi</li><li><span>2</span>Loài</li><li><span>3</span>Thông tin</li><li><span>4</span>Sức khỏe</li><li><span>5</span>PetID</li>
       </ol>
 
-      <!-- Bước 1 -->
-      <fieldset class="rstep">
+      <!-- Bước 1: người nuôi – phải điền đủ mới sang được bước tạo hồ sơ bé -->
+      <fieldset class="rstep" id="owner-step">
+        <legend>Thông tin người nuôi</legend>
+        <p class="muted">Điền một lần, lần sau tạo hồ sơ cho bé khác sẽ được điền sẵn.</p>
+        <div class="grid-2">
+          <label class="field">Họ và tên<input name="ownerName" required autocomplete="name" placeholder="VD: Nguyễn Văn An"></label>
+          <label class="field">Số điện thoại<input type="tel" name="ownerPhone" required autocomplete="tel" placeholder="09xx xxx xxx" pattern="[0-9 +]{9,14}" title="Số điện thoại 9–14 chữ số"></label>
+          <label class="field">Email (không bắt buộc)<input type="email" name="ownerEmail" autocomplete="email" placeholder="VD: ten@gmail.com"></label>
+          <label class="field">Tỉnh / Thành phố<input name="ownerProvince" required autocomplete="address-level1" placeholder="VD: Hà Nội"></label>
+          <label class="field">Phường / Xã<input name="ownerWard" required placeholder="VD: Phường Cầu Giấy"></label>
+          <label class="field">Số nhà, tên đường<input name="ownerStreet" required autocomplete="street-address" placeholder="VD: Số 12, ngõ 34 Trần Thái Tông"></label>
+        </div>
+      </fieldset>
+
+      <!-- Bước 2 -->
+      <fieldset class="rstep" hidden>
         <legend>Loài thú cưng</legend>
         <div class="sp-grid"><label class="sp-card"><input type="radio" name="species" value="cho" data-hint="VD: Poodle, Phốc sóc, chó ta…" data-bg="#F4E3C8"><span class="sp-card__dot" style="background:#F4E3C8">CHÓ</span>Chó</label><label class="sp-card"><input type="radio" name="species" value="meo" data-hint="VD: Anh lông ngắn, mèo ta…" data-bg="#E6EEF8" checked><span class="sp-card__dot" style="background:#E6EEF8">MÈO</span>Mèo</label><label class="sp-card"><input type="radio" name="species" value="chim" data-hint="VD: Vẹt, chào mào…" data-bg="#FFF3D6"><span class="sp-card__dot" style="background:#FFF3D6">CHIM</span>Chim</label><label class="sp-card"><input type="radio" name="species" value="tho" data-hint="VD: Thỏ Hà Lan…" data-bg="#FBE7E1"><span class="sp-card__dot" style="background:#FBE7E1">THỎ</span>Thỏ</label><label class="sp-card"><input type="radio" name="species" value="ca" data-hint="VD: Cá vàng, cá betta…" data-bg="#E3F0F1"><span class="sp-card__dot" style="background:#E3F0F1">CÁ</span>Cá cảnh</label><label class="sp-card"><input type="radio" name="species" value="bosat" data-hint="" data-bg="#EAF5E4"><span class="sp-card__dot" style="background:#EAF5E4">BÒ SÁT</span>Bò sát</label><label class="sp-card"><input type="radio" name="species" value="khac" data-hint="" data-bg="#EDE6F5"><span class="sp-card__dot" style="background:#EDE6F5">?</span>Khác</label></div>
         <div class="stack" id="wild-box" hidden>
@@ -40,7 +54,7 @@
         </label>
       </fieldset>
 
-      <!-- Bước 2 -->
+      <!-- Bước 3 -->
       <fieldset class="rstep" hidden>
         <legend>Thông tin cơ bản</legend>
         <label class="avatar-up" id="avatar-up"><input type="file" accept="image/*" id="avatar-input"><span>+ Ảnh đại diện</span></label>
@@ -57,8 +71,8 @@
         <label class="field">Đặc điểm nhận dạng<textarea name="marks" rows="3" placeholder="VD: tai trái cụp, đuôi ngắn, sợ tiếng xe máy"></textarea></label>
       </fieldset>
 
-      <!-- Bước 3 -->
-      <fieldset class="rstep" hidden>
+      <!-- Bước 4 (bỏ qua được) -->
+      <fieldset class="rstep" data-skippable hidden>
         <legend>Sức khỏe</legend>
         <div class="field"><span>Nhật ký tiêm &amp; phòng bệnh của bé <span class="muted">(chọn mục để ghi ngày)</span></span>
           <div class="stack stack--sm"><div class="vac-row"><label class="check"><input type="checkbox" data-vac="rabies">Tiêm vắc xin dại</label><input type="date" aria-label="Ngày tiêm vắc xin dại" hidden></div><div class="vac-row"><label class="check"><input type="checkbox" data-vac="multi">Tiêm vắc xin phòng nhiều bệnh</label><input type="date" aria-label="Ngày tiêm vắc xin phòng nhiều bệnh" hidden></div><div class="vac-row"><label class="check"><input type="checkbox" data-vac="worm">Tẩy giun</label><input type="date" aria-label="Ngày tẩy giun" hidden></div><div class="vac-row"><label class="check"><input type="checkbox" data-vac="flea">Phòng ve, rận</label><input type="date" aria-label="Ngày phòng ve, rận" hidden></div></div>
@@ -67,7 +81,7 @@
         <label class="field">Dị ứng, bệnh nền, thuốc đang dùng<textarea name="allergy" rows="2" placeholder="Để trống nếu không có"></textarea></label>
       </fieldset>
 
-      <!-- Bước 4 -->
+      <!-- Bước 5 -->
       <fieldset class="rstep" hidden>
         <legend>Định danh PetID</legend>
         <div class="choice-grid choice-grid--2">

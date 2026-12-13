@@ -1,6 +1,6 @@
 /* =========================================================
    HỒ SƠ THÚ CƯNG – TƯƠNG TÁC (dùng cho 3 trang)
-   my-pets.html (danh sách) · pet-profile.html (hồ sơ 1 bé) · add-pet.html (tạo hồ sơ 4 bước)
+   my-pets.html (danh sách) · pet-profile.html (hồ sơ 1 bé) · add-pet.html (tạo hồ sơ 5 bước)
    Header/footer, $, esc, showToast… lấy từ assets/js/core/layout.js.
    Dữ liệu dưới đây là mẫu: [placeholder] là chỗ chờ dữ liệu thật từ backend.
    1. Dữ liệu mẫu       3. Trang danh sách     5. Trang tạo hồ sơ
@@ -9,22 +9,24 @@
 
 /* ---------- 1. DỮ LIỆU MẪU ---------- */
 const PETS = [
-  { id: 'milo', name: 'Milo', info: 'Chó · Golden Retriever · Đực · 2 tuổi 3 tháng', bg: '#F4E3C8', code: '[Mã PetID]', weight: '28 kg',
-    vac: 'Mũi dại sắp đến hạn', vacWarn: true, complete: 90, hasId: true, cta: 'Đặt lịch khám', ctaHref: 'index.html#vets' },
-  { id: 'mochi', name: 'Mochi', info: 'Mèo · Anh lông ngắn · Cái · 1 tuổi', bg: '#E6EEF8', code: 'Chưa có', weight: '4,2 kg',
-    vac: 'Đủ theo lịch', vacWarn: false, complete: 55, hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' }
+  { id: 'milo', name: 'Milo', species: 'Chó', breed: 'Golden Retriever', age: '2 tuổi 3 tháng', weight: '28 kg', code: '[Mã PetID]',
+    bg: '#F4E3C8', hasId: true, cta: 'Đặt lịch khám', ctaHref: 'vet-booking.html?pet=milo' },
+  { id: 'mochi', name: 'Mochi', species: 'Mèo', breed: 'Anh lông ngắn', age: '1 tuổi', weight: '4,2 kg', code: 'Chưa có',
+    bg: '#E6EEF8', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' },
+  { id: 'bong', name: 'Bông', species: 'Thỏ', breed: 'Hà Lan', age: '8 tháng', weight: '1,6 kg', code: 'Chưa có',
+    bg: '#FBE7E1', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' }
 ];
 
 // kind: màu nhãn bên trái · due: mức gấp (màu nhãn hạn)
 const KIND = { TIÊM: ['#FFF1EC', '#B33A16'], GIUN: ['#FFF4E5', '#7A3E00'], MUA: ['#ECFAF4', '#05603C'], KHÁM: ['#E8EEF5', '#0E2E5C'] };
 const DUE = { urgent: ['#FFF1EC', '#B33A16'], soon: ['#FFF4E5', '#7A3E00'], ok: ['#ECFAF4', '#05603C'], later: ['#F2F6F9', '#3D4F68'] };
 const TODOS = [
-  { id: 1, pet: 'milo', kind: 'TIÊM', title: 'Tiêm nhắc lại vắc xin dại', when: 'Hạn [ngày]', due: 'Còn 6 ngày', level: 'urgent', action: 'Đặt lịch', href: 'index.html#vets' },
+  { id: 1, pet: 'milo', kind: 'TIÊM', title: 'Tiêm nhắc lại vắc xin dại', when: 'Hạn [ngày]', due: 'Còn 6 ngày', level: 'urgent', action: 'Đặt lịch', href: 'vet-booking.html?pet=milo' },
   { id: 2, pet: 'mochi', kind: 'GIUN', title: 'Tẩy giun định kỳ', when: 'Hạn [ngày]', due: 'Còn 12 ngày', level: 'soon', action: 'Ghi lại', href: 'pet-profile.html' },
   { id: 3, pet: 'milo', kind: 'MUA', title: 'Hạt khô sắp hết (túi 8 kg)', when: 'Mua lần trước [ngày]', due: 'Khoảng 1 tuần', level: 'ok', action: 'Mua lại', href: 'product.html?id=22', done: true },
-  { id: 4, pet: 'mochi', kind: 'KHÁM', title: 'Khám sức khỏe định kỳ', when: 'Gợi ý theo hồ sơ', due: 'Tháng sau', level: 'later', action: 'Đặt lịch', href: 'index.html#vets' },
+  { id: 4, pet: 'mochi', kind: 'KHÁM', title: 'Khám sức khỏe định kỳ', when: 'Gợi ý theo hồ sơ', due: 'Tháng sau', level: 'later', action: 'Đặt lịch', href: 'vet-booking.html?pet=mochi' },
   { id: 5, pet: 'milo', kind: 'GIUN', title: 'Tẩy giun định kỳ', when: 'Hạn [ngày]', due: 'Còn 20 ngày', level: 'soon', action: 'Ghi lại', href: '#p-vac' },
-  { id: 6, pet: 'milo', kind: 'KHÁM', title: 'Khám sức khỏe định kỳ', when: 'Gợi ý theo hồ sơ', due: 'Tháng sau', level: 'later', action: 'Đặt lịch', href: 'index.html#vets' }
+  { id: 6, pet: 'milo', kind: 'KHÁM', title: 'Khám sức khỏe định kỳ', when: 'Gợi ý theo hồ sơ', due: 'Tháng sau', level: 'later', action: 'Đặt lịch', href: 'vet-booking.html?pet=milo' }
 ];
 
 const VACCINES = [
@@ -102,36 +104,18 @@ if ($('[data-profile="list"]')) {
         <span class="tag ${p.hasId ? 'tag--mint' : 'tag--orange'}">${p.hasId ? '✓ PetID đã kích hoạt' : 'Chưa có PetID'}</span>
       </div>
       <div class="petc__body">
-        <div><h2>${esc(p.name)}</h2><p class="petc__info">${esc(p.info)}</p></div>
+        <h2>${esc(p.name)}</h2>
         <dl>
-          <dt>Mã PetID</dt><dd><strong>${esc(p.code)}</strong></dd>
+          <dt>Loài</dt><dd>${esc(p.species)}</dd>
+          <dt>Giống</dt><dd>${esc(p.breed)}</dd>
+          <dt>Tuổi</dt><dd>${esc(p.age)}</dd>
           <dt>Cân nặng</dt><dd>${esc(p.weight)}</dd>
-          <dt>Tiêm phòng</dt><dd style="font-weight:700;color:${p.vacWarn ? 'var(--orange-text)' : 'var(--green-darker)'}">${esc(p.vac)}</dd>
+          <dt>Mã PetID</dt><dd><strong>${esc(p.code)}</strong></dd>
         </dl>
-        <div class="progress">
-          <div class="row-between"><span class="muted" style="font-size:12px">Hồ sơ hoàn thiện</span><strong>${p.complete}%</strong></div>
-          <span class="progress__bar"><span style="width:${p.complete}%"></span></span>
-        </div>
         <div class="petc__btns"><a href="pet-profile.html?pet=${p.id}">Xem hồ sơ</a><a href="${p.ctaHref}">${p.cta}</a></div>
       </div>
     </article>`).join(''));
   setupTodos();
-
-  // Mời thành viên
-  const toggle = $('#invite-toggle');
-  toggle.addEventListener('click', () => {
-    const open = $('#invite-form').hidden;
-    $('#invite-form').hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
-    if (open) $('#invite-input').focus();
-  });
-  $('#invite-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const v = $('#invite-input').value.trim();
-    if (!v) { $('#invite-input').focus(); return; }
-    showToast(`Đã gửi lời mời tới ${v} (demo, cần backend gửi SMS/email).`);
-    e.target.reset();
-  });
 }
 
 /* ---------- 4. TRANG HỒ SƠ 1 BÉ ---------- */
@@ -223,11 +207,27 @@ if ($('[data-profile="detail"]')) {
   setupTodos('milo');
 }
 
-/* ---------- 5. TRANG TẠO HỒ SƠ (4 bước) ---------- */
+/* ---------- 5. TRANG TẠO HỒ SƠ (5 bước) ---------- */
 if ($('[data-profile="add"]')) {
   const form = $('#pet-form');
   const steps = $$('.rstep', form);
   let current = 0;
+
+  // Thông tin người nuôi (bước 1): nhớ trên trình duyệt để lần sau tự điền sẵn.
+  // Bản thật: lấy từ tài khoản (GET /api/me) và lưu lại bằng PUT /api/me.
+  const OWNER_KEY = 'mypet_owner';
+  const OWNER_FIELDS = ['ownerName', 'ownerPhone', 'ownerEmail', 'ownerProvince', 'ownerWard', 'ownerStreet'];
+  function loadOwner() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(OWNER_KEY)) || {}; } catch (e) { /* không đọc được: để trống */ }
+    OWNER_FIELDS.forEach((k) => { if (saved[k]) form[k].value = saved[k]; });
+  }
+  function saveOwner() {
+    const data = {};
+    OWNER_FIELDS.forEach((k) => { data[k] = form[k].value.trim(); });
+    try { localStorage.setItem(OWNER_KEY, JSON.stringify(data)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ }
+  }
+  loadOwner();
 
   function showStep(i) {
     current = i;
@@ -239,16 +239,21 @@ if ($('[data-profile="add"]')) {
     $('#btn-back').hidden = i === 0;
     $('#btn-next').hidden = i === steps.length - 1;
     $('#btn-submit').hidden = i !== steps.length - 1;
-    $('#btn-skip').hidden = i !== 2;   // bước Sức khỏe bỏ qua được
+    $('#btn-skip').hidden = !steps[i].hasAttribute('data-skippable');   // bước có data-skippable (Sức khỏe) bỏ qua được
     window.scrollTo({ top: 0, behavior: 'smooth' });
     paint();
   }
   function stepValid() {
-    const bad = $$('[required]', steps[current]).find((f) => !f.checkValidity());
+    // Kiểm tra mọi ô trong bước: ô bắt buộc chưa điền, SĐT/email sai định dạng
+    const bad = $$('input, select, textarea', steps[current]).find((f) => !f.checkValidity());
     if (bad) { bad.reportValidity(); return false; }
     return true;
   }
-  $('#btn-next').addEventListener('click', () => { if (stepValid()) showStep(current + 1); });
+  $('#btn-next').addEventListener('click', () => {
+    if (!stepValid()) return;
+    if (steps[current].id === 'owner-step') saveOwner();
+    showStep(current + 1);
+  });
   $('#btn-skip').addEventListener('click', () => showStep(current + 1));
   $('#btn-back').addEventListener('click', () => showStep(current - 1));
 
@@ -289,7 +294,7 @@ if ($('[data-profile="add"]')) {
     $('#pv-img').style.backgroundImage = avatarUrl ? `url("${avatarUrl}")` : '';
     $('#pv-img').textContent = avatarUrl ? '' : 'Ảnh';
     $('#pv-id').textContent = now ? 'Mã được cấp khi hoàn tất' : 'Chưa đăng ký';
-    const filled = [true, !!name, $$('[data-vac]:checked').length > 0 || !!form.allergy.value.trim(), current >= 3 && now].filter(Boolean).length;
+    const filled = [true, !!name, $$('[data-vac]:checked').length > 0 || !!form.allergy.value.trim(), current === steps.length - 1 && now].filter(Boolean).length;
     const pct = Math.round((filled / 4) * 100);
     $('#pv-progress').textContent = `${pct}%`;
     $('#pv-bar').style.width = `${pct}%`;

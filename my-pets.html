@@ -20,37 +20,23 @@
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span aria-current="page">Hồ sơ thú cưng</span></nav>
   <h1 class="page-title">Thú cưng của tôi</h1>
 
-  <div class="layout-2col">
-    <div class="layout-2col__main stack">
-      <section class="pet-grid" id="pet-grid" aria-label="Danh sách thú cưng">
-        <a class="pet-add" href="add-pet.html">
-          <span class="pet-add__plus" aria-hidden="true">+</span>
-          <strong>Thêm thú cưng</strong>
-          <span class="muted">Tạo hồ sơ và mã PetID cho bé tiếp theo</span>
-        </a>
-      </section>
-      <section class="panel todo" aria-labelledby="h-todo">
-        <div class="todo__head">
-          <h2 id="h-todo">Việc sắp tới <span class="muted">· <span id="todo-left">0</span> việc chưa xong</span></h2>
-          <div class="seg" id="todo-filter" aria-label="Lọc theo bé"></div>
-        </div>
-        <ul class="todo__list" id="todo-list"></ul>
-      </section>
-    </div>
-
-    <aside class="layout-2col__side stack">
-      <div class="panel side-card">
-        <h2>Người cùng chăm sóc</h2>
-        <p class="muted">Thành viên gia đình xem được hồ sơ và nhận nhắc lịch. Chỉ bạn sửa và chuyển nhượng được.</p>
-        <div class="member"><span class="avatar">B</span><span><strong>Bạn</strong><em>Chủ nuôi</em></span></div>
-        <div class="member"><span class="avatar avatar--navy">[A]</span><span><strong>[Tên thành viên]</strong><em>Chỉ xem · nhận nhắc lịch</em></span></div>
-        <button type="button" class="btn-dashed" id="invite-toggle" aria-expanded="false" aria-controls="invite-form">+ Mời thành viên</button>
-        <form class="invite" id="invite-form" hidden>
-          <input id="invite-input" placeholder="Số điện thoại hoặc email" aria-label="Số điện thoại hoặc email người được mời">
-          <button type="submit" class="btn btn--primary btn--sm">Gửi</button>
-        </form>
+  <!-- Hồ sơ các bé (trái) + Việc sắp tới (phải). Màn hình dưới 1280px thì xếp dọc.
+       CSS: .mypets trong assets/css/profile.css -->
+  <div class="mypets">
+    <section class="pet-grid" id="pet-grid" aria-label="Danh sách thú cưng">
+      <a class="pet-add" href="add-pet.html">
+        <span class="pet-add__plus" aria-hidden="true">+</span>
+        <strong>Thêm thú cưng</strong>
+        <span class="muted">Tạo hồ sơ và mã PetID cho bé tiếp theo</span>
+      </a>
+    </section>
+    <section class="panel todo" aria-labelledby="h-todo">
+      <div class="todo__head">
+        <h2 id="h-todo">Việc sắp tới <span class="muted">· <span id="todo-left">0</span> việc chưa xong</span></h2>
+        <div class="seg" id="todo-filter" aria-label="Lọc theo bé"></div>
       </div>
-    </aside>
+      <ul class="todo__list" id="todo-list"></ul>
+    </section>
   </div>
 </main>
 
