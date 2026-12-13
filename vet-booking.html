@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đặt lịch khám thú y – MyPet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+  <link rel="stylesheet" href="assets/css/vets.css">
+</head>
+<body data-page="thuy">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<!-- vet-booking.html?id=… : đã chọn sẵn cơ sở (đến từ trang chi tiết)
+     vet-booking.html       : chưa chọn cơ sở → bước 1 có ô chọn cơ sở (đến từ banner, lối tắt)
+     &pet=milo              : chọn sẵn bé (đến từ hồ sơ thú cưng) -->
+<main id="main" class="container page-main" data-vets="booking">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="vets.html">Cơ sở thú y</a> › <span id="vb-crumb"></span><span aria-current="page">Đặt lịch khám</span></nav>
+
+  <div class="report-layout" id="booking-layout">
+    <form class="panel report" id="booking-form" novalidate>
+      <h1 class="report__title">Gửi yêu cầu đặt lịch</h1>
+      <ol class="stepper stepper--green" id="stepper">
+        <li><span>1</span>Dịch vụ</li><li><span>2</span>Thú cưng</li><li><span>3</span>Ngày &amp; giờ</li><li><span>4</span>Liên hệ</li>
+      </ol>
+
+      <!-- Bước 1 -->
+      <fieldset class="rstep">
+        <legend>Cơ sở và dịch vụ cần khám</legend>
+        <div id="vb-clinic"></div>
+        <div class="field" role="group" aria-labelledby="vb-svc-label" aria-describedby="err-services">
+          <span id="vb-svc-label">Dịch vụ cần khám <span class="muted">(chọn được nhiều)</span></span>
+          <div class="svc-grid" id="vb-services"></div>
+          <p class="f-err" id="err-services" aria-live="polite"></p>
+          <span class="muted">Cơ sở sẽ xác nhận lại dịch vụ khi liên hệ bạn.</span>
+        </div>
+      </fieldset>
+
+      <!-- Bước 2 -->
+      <fieldset class="rstep" hidden>
+        <legend>Thú cưng cần khám</legend>
+        <div class="choice-grid" id="vb-pets" aria-describedby="err-pet"></div>
+        <p class="f-err" id="err-pet" aria-live="polite"></p>
+        <div class="grid-2" id="vb-new-pet" hidden>
+          <label class="field">Tên bé
+            <input name="petName" autocomplete="off" placeholder="VD: Bông" aria-describedby="err-petName">
+            <span class="f-err" id="err-petName" aria-live="polite"></span>
+          </label>
+          <label class="field">Loài
+            <select name="petSpecies"><option>Chó</option><option>Mèo</option><option>Thú nhỏ khác</option></select>
+          </label>
+        </div>
+        <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg><span>Chọn bé có hồ sơ: giống, tuổi, cân nặng và lịch tiêm được gửi kèm để bác sĩ chuẩn bị trước.</span></p>
+      </fieldset>
+
+      <!-- Bước 3 -->
+      <fieldset class="rstep" hidden>
+        <legend>Ngày và khung giờ dự kiến</legend>
+        <label class="field vb-date">Ngày khám
+          <input type="date" name="date" aria-describedby="err-date vb-hours">
+          <span class="f-err" id="err-date" aria-live="polite"></span>
+        </label>
+        <p class="hint" id="vb-hours"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"/></svg><span id="vb-hours-text">Chọn ngày để xem khung giờ.</span></p>
+        <div class="field" role="group" aria-labelledby="vb-slot-label" aria-describedby="err-slot">
+          <span id="vb-slot-label">Khung giờ</span>
+          <div class="slots" id="vb-slots"></div>
+          <p class="f-err" id="err-slot" aria-live="polite"></p>
+        </div>
+        <p class="muted">Đây là giờ dự kiến. Cơ sở sẽ gọi lại để chốt giờ chính xác.</p>
+      </fieldset>
+
+      <!-- Bước 4 -->
+      <fieldset class="rstep" hidden>
+        <legend>Thông tin liên hệ và ghi chú</legend>
+        <p class="hint" id="vb-prefill" hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg><span>Đã điền sẵn từ hồ sơ người nuôi của bạn. Bạn có thể sửa.</span></p>
+        <div class="grid-2">
+          <label class="field">Họ và tên
+            <input name="fullName" autocomplete="name" placeholder="VD: Nguyễn Văn An" aria-describedby="err-fullName">
+            <span class="f-err" id="err-fullName" aria-live="polite"></span>
+          </label>
+          <label class="field">Số điện thoại
+            <input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="VD: 0912 345 678" aria-describedby="err-phone">
+            <span class="f-err" id="err-phone" aria-live="polite"></span>
+          </label>
+        </div>
+        <label class="field">Ghi chú triệu chứng <span class="muted">(không bắt buộc)</span>
+          <textarea name="note" rows="4" maxlength="500" placeholder="VD: bé bỏ ăn 2 ngày, nôn 1 lần sáng nay" aria-describedby="vb-note-count"></textarea>
+          <span class="counter" id="vb-note-count">0 / 500</span>
+        </label>
+      </fieldset>
+
+      <div class="report__nav">
+        <button type="button" class="btn btn--outline" id="btn-back">← Quay lại</button>
+        <span class="grow"></span>
+        <button type="button" class="btn btn--primary" id="btn-next">Tiếp tục →</button>
+        <button type="submit" class="btn btn--primary" id="btn-submit">Gửi yêu cầu đặt lịch</button>
+      </div>
+    </form>
+
+    <!-- ============ MÀN HÌNH XÁC NHẬN ============ -->
+    <section class="panel report-done" id="booking-done" hidden>
+      <span class="done-icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-check"/></svg></span>
+      <h1 tabindex="-1">Đã gửi yêu cầu đặt lịch</h1>
+      <p class="done-code">Mã yêu cầu: <strong id="done-code"></strong> <span class="muted">(mã demo)</span></p>
+      <span class="appt appt--pending"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Chờ xác nhận</span>
+      <dl class="info-dl done-summary" id="done-summary"></dl>
+      <p>Bước tiếp theo: cơ sở sẽ gọi hoặc nhắn tới số <strong id="done-phone"></strong> để xác nhận giờ khám. MyPet báo cho bạn mỗi khi trạng thái lịch hẹn thay đổi. <span class="muted">(Bản demo: chưa gửi thật.)</span></p>
+      <div class="appt-legend">
+        <p class="muted">Các trạng thái của lịch hẹn</p>
+        <ol class="appt-flow">
+          <li><span class="appt appt--pending"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Chờ xác nhận</span></li>
+          <li><span class="appt appt--confirmed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Đã xác nhận</span></li>
+          <li><span class="appt appt--done"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>Đã hoàn thành</span></li>
+        </ol>
+        <p class="muted">Nếu không khám được:
+          <span class="appt appt--cancel"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Đã hủy</span> hoặc
+          <span class="appt appt--reject"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Từ chối</span>
+        </p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--primary" id="done-clinic" href="vets.html">Về trang cơ sở</a>
+        <a class="btn btn--outline" href="vets.html">Tìm cơ sở khác</a>
+      </div>
+    </section>
+
+    <!-- ============ XEM TRƯỚC (cập nhật khi điền) ============ -->
+    <aside class="report-aside" id="booking-aside" aria-label="Xem trước yêu cầu">
+      <div class="panel preview">
+        <span class="muted"><strong>YÊU CẦU CỦA BẠN</strong></span>
+        <div class="vb-pv-clinic"><strong id="pv-clinic"></strong><span class="muted" id="pv-address"></span></div>
+        <dl>
+          <dt>Dịch vụ</dt><dd id="pv-services"></dd>
+          <dt>Thú cưng</dt><dd id="pv-pet"></dd>
+          <dt>Thời gian</dt><dd id="pv-time"></dd>
+          <dt>Liên hệ</dt><dd id="pv-contact"></dd>
+        </dl>
+        <span class="appt appt--pending"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Sau khi gửi: Chờ xác nhận</span>
+      </div>
+      <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg><span>Số điện thoại chỉ gửi cho cơ sở bạn đặt lịch, không hiện công khai.</span></p>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/core/clinic.js"></script>
+<script src="assets/js/pages/vets.js"></script>
+</body>
+</html>

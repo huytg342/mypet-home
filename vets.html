@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cơ sở thú y – MyPet</title>
+  <meta name="description" content="Tìm phòng khám, bệnh viện thú y gần bạn: giờ mở cửa, cấp cứu 24/7, dịch vụ và bản đồ.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+  <link rel="stylesheet" href="assets/css/vets.css">
+</head>
+<body data-page="thuy">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn.
+     Ở trang này, ô tìm kiếm trên header lọc danh sách cơ sở; nút "Hà Nội" mở hộp chọn khu vực (vets.js). -->
+<div id="site-header"></div>
+
+<main id="main" class="container page-main" data-vets="list">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span aria-current="page" id="crumb-title">Cơ sở thú y</span></nav>
+  <div>
+    <span class="eyebrow">DỊCH VỤ THÚ Y</span>
+    <!-- Tiêu đề đổi theo mục đang xem: Bệnh viện thú y, Cấp cứu thú y 24/7, Khách sạn thú cưng… -->
+    <h1 class="page-title" id="page-title">Cơ sở thú y</h1>
+  </div>
+
+  <div class="vlayout">
+    <!-- ============ BỘ LỌC: cột trái (máy tính) · bảng trượt từ dưới lên (điện thoại) ============ -->
+    <aside class="panel vfilter" id="vfilter" aria-labelledby="vfilter-title">
+      <div class="vfilter__head">
+        <h2 id="vfilter-title" tabindex="-1">Bộ lọc</h2>
+        <button type="button" class="text-btn" id="vf-clear">Xóa bộ lọc</button>
+        <button type="button" class="vfilter__close" id="vf-close" aria-label="Đóng bộ lọc"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <!-- Các ô tích do vets.js tạo từ FILTER_OPTIONS (data.js) -->
+      <form class="vfilter__body" id="vf-form">
+        <label class="field vf-group">Khu vực
+          <select name="district" id="vf-district"><option value="">Tất cả khu vực</option></select>
+        </label>
+        <fieldset class="vf-group">
+          <legend>Khoảng cách</legend>
+          <div class="pick-row" id="vf-km"></div>
+          <p class="vf-note">Chọn khoảng cách thì MyPet mới xin quyền vị trí của bạn.</p>
+        </fieldset>
+        <fieldset class="vf-group"><legend>Loại hình</legend><div class="vf-checks" id="vf-types"></div></fieldset>
+        <fieldset class="vf-group"><legend>Dịch vụ</legend><div class="vf-checks" id="vf-services"></div></fieldset>
+        <fieldset class="vf-group"><legend>Loài tiếp nhận</legend><div class="vf-checks" id="vf-species"></div></fieldset>
+        <fieldset class="vf-group">
+          <legend>Đặc tính hoạt động</legend>
+          <div class="vf-checks">
+            <label class="check"><input type="checkbox" name="open"> Đang mở cửa</label>
+            <label class="check"><input type="checkbox" name="emergency"> Cấp cứu 24/7</label>
+            <label class="check"><input type="checkbox" name="stay"> Có lưu trú</label>
+          </div>
+        </fieldset>
+        <!-- Chỉ hiện khi đã có dữ liệu đánh giá thật -->
+        <fieldset class="vf-group" id="vf-rating" hidden>
+          <legend>Đánh giá</legend>
+          <label class="check"><input type="checkbox" name="rating4"> Từ 4★ trở lên</label>
+        </fieldset>
+      </form>
+      <div class="vfilter__foot">
+        <button type="button" class="btn btn--primary full" id="vf-done">Xem <span id="vf-done-count">0</span> kết quả</button>
+      </div>
+    </aside>
+    <div class="vsheet-backdrop" id="vsheet-backdrop" hidden></div>
+
+    <!-- ============ KẾT QUẢ ============ -->
+    <section class="vresults" id="vresults" aria-labelledby="page-title">
+      <!-- Dòng mỏng: số kết quả + từ khóa đang tìm + nút Bộ lọc (điện thoại) + Danh sách / Bản đồ -->
+      <div class="vres-head">
+        <p class="vres-count" id="vres-count" aria-live="polite"></p>
+        <span id="vres-q"></span>
+        <span class="grow"></span>
+        <button type="button" class="btn btn--outline btn--sm vres-filter" id="vres-filter" aria-controls="vfilter" aria-expanded="false">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-filter"/></svg>
+          Bộ lọc <span class="chip__count" id="vres-filter-count" hidden></span>
+        </button>
+        <div class="seg" id="vres-view" role="group" aria-label="Kiểu xem">
+          <button type="button" class="seg__btn" data-view="list" aria-pressed="true">Danh sách</button>
+          <button type="button" class="seg__btn" data-view="map" aria-pressed="false">Bản đồ</button>
+        </div>
+      </div>
+
+      <div class="vgrid" id="vgrid"></div>
+
+      <div class="vmapview" id="vmapview" hidden>
+        <ul class="panel vmap-list" id="vmap-list" aria-label="Cơ sở trên bản đồ"></ul>
+        <div class="vmap-main">
+          <div class="lmap vmap">
+            <span class="lmap__label">Bản đồ minh họa · bản thật dùng Google Maps hoặc Leaflet</span>
+            <div id="vmap-pins"></div>
+            <div class="vmap-legend" aria-hidden="true"><span><i class="vdot"></i>Cơ sở thú y</span><span><i class="vdot vdot--sos"></i>Có cấp cứu 24/7</span></div>
+          </div>
+          <!-- Thẻ tóm tắt cơ sở đang chọn trên bản đồ -->
+          <div class="panel vsum" id="vsum" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Hộp chọn khu vực: mở khi bấm nút "Hà Nội" trên header -->
+<dialog class="area-dialog" id="area-dialog" aria-labelledby="area-title">
+  <form method="dialog" class="area-dialog__body" id="area-form">
+    <h2 id="area-title">Chọn khu vực</h2>
+    <div class="area-list" id="area-list" role="radiogroup" aria-labelledby="area-title"></div>
+    <button type="button" class="btn btn--outline full" id="area-locate">
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg> Dùng vị trí hiện tại
+    </button>
+    <div class="btn-row area-dialog__actions">
+      <button type="submit" value="cancel" class="btn btn--outline btn--sm">Hủy</button>
+      <button type="submit" value="ok" class="btn btn--primary btn--sm">Áp dụng</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/core/clinic.js"></script>
+<script src="assets/js/pages/vets.js"></script>
+</body>
+</html>

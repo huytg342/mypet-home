@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chi tiết cơ sở thú y – MyPet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+  <link rel="stylesheet" href="assets/css/vets.css">
+</head>
+<body data-page="thuy">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<!-- Chỉ hiện thông tin của DUY NHẤT cơ sở đang chọn (vet-detail.html?id=…). Nội dung do vets.js đổ vào. -->
+<main id="main" class="container page-main" data-vets="detail">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="vets.html">Cơ sở thú y</a> › <span aria-current="page" id="vd-crumb">[Tên cơ sở]</span></nav>
+
+  <div class="stack-16" id="vd-content">
+    <!-- ============ ĐẦU TRANG ============ -->
+    <section class="panel vhead" aria-labelledby="vd-name">
+      <div class="vhead__cover ph">Ảnh bìa cơ sở</div>
+      <div class="vhead__body">
+        <div class="badge-row" id="vd-badges"></div>
+        <h1 id="vd-name">[Tên cơ sở]</h1>
+        <p class="vhead__line"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg><span id="vd-address"></span></p>
+        <p class="vhead__line" id="vd-today"></p>
+        <!-- Thanh nút: 1 nút chính (Gửi yêu cầu đặt lịch) + các nút phụ -->
+        <div class="vactions" id="vd-actions"></div>
+      </div>
+    </section>
+
+    <div class="vdetail-layout">
+      <div class="vdetail-main">
+        <section class="panel detail-sec" aria-labelledby="h-intro">
+          <h2 id="h-intro">Giới thiệu &amp; cơ sở vật chất</h2>
+          <p id="vd-intro"></p>
+          <div class="vfacts">
+            <div><h3>Đội ngũ bác sĩ</h3><ul class="vlist" id="vd-doctors"></ul></div>
+            <div><h3>Trang thiết bị</h3><ul class="vlist" id="vd-equipment"></ul></div>
+          </div>
+        </section>
+
+        <section class="panel detail-sec" aria-labelledby="h-services">
+          <h2 id="h-services">Dịch vụ cung cấp</h2>
+          <table class="vtable"><tbody id="vd-services"></tbody></table>
+          <p class="note-todo" id="vd-services-note" hidden>[Bảng dịch vụ chi tiết theo nhóm do cơ sở cung cấp]</p>
+        </section>
+
+        <section class="panel detail-sec" aria-labelledby="h-hours">
+          <h2 id="h-hours">Lịch hoạt động</h2>
+          <table class="vtable"><tbody id="vd-hours"></tbody></table>
+          <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg><span><strong>Cấp cứu ngoài giờ:</strong> <span id="vd-emergency"></span></span></p>
+        </section>
+
+        <!-- Đánh giá: chỉ hiện khi có đánh giá thật đã kiểm duyệt -->
+        <section class="panel detail-sec" id="vd-reviews" aria-labelledby="h-reviews" hidden>
+          <h2 id="h-reviews">Đánh giá từ khách hàng</h2>
+          <p id="vd-rating"></p>
+        </section>
+      </div>
+
+      <aside class="vdetail-side">
+        <section class="panel detail-sec" aria-labelledby="h-contact">
+          <h2 id="h-contact">Bản đồ &amp; liên hệ</h2>
+          <div class="map-box vmap-box">
+            <span>Bản đồ vị trí · bản thật nhúng Google Maps</span>
+            <a class="btn btn--outline btn--sm" id="vd-map-link" target="_blank" rel="noopener">Mở Google Maps</a>
+          </div>
+          <dl class="info-dl" id="vd-contact"></dl>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Link sai mã cơ sở -->
+  <div class="empty-state" id="vd-missing" hidden>
+    <strong>Không tìm thấy cơ sở thú y này</strong>
+    <p class="muted">Link có thể đã cũ hoặc cơ sở đã ngừng hợp tác với MyPet.</p>
+    <a class="btn btn--primary btn--sm" href="vets.html">Xem danh sách cơ sở</a>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/core/clinic.js"></script>
+<script src="assets/js/pages/vets.js"></script>
+</body>
+</html>
