@@ -1,0 +1,155 @@
+/* =========================================================
+   TRANG ĐẠI SỨ MYPET (ambassadors.html)
+   Banner, thanh số liệu, thẻ, chip, form dùng lại class trong style.css.
+   File này chỉ chứa phần riêng của trang.
+   ========================================================= */
+
+.amb-page { padding-bottom: 56px; }   /* chừa khoảng trống trước footer */
+
+/* Ô icon vuông bo góc (dùng ở thẻ vai trò, quyền lợi, thông báo đã gửi) */
+.amb-icon { align-self: flex-start; flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--mint); color: var(--green-dark); display: grid; place-items: center; }
+.amb-icon--dark { background: rgba(255, 255, 255, .1); color: #9FE3C4; }
+.amb-icon--plain { width: auto; height: auto; border-radius: 0; background: none; line-height: 0; }   /* chỉ icon, không khung (khối "Đại sứ làm gì", "Quyền lợi") */
+
+/* 1. Thanh số liệu (khung .quick nhưng là chữ, không phải link) */
+.amb-stats { list-style: none; margin-bottom: 0; }
+.amb-stats .quick__item { font-weight: 600; }
+.amb-stats .quick__item:hover { background: transparent; }
+.amb-stats strong { display: block; font-size: 20px; font-weight: 800; color: var(--navy); }
+
+/* 3. Gặp các đại sứ */
+/* 5 thẻ 1 hàng khi màn hình rộng hơn 1024px (thẻ đại sứ không có nút nên hẹp vẫn đủ chỗ);
+   màn hình nhỏ hơn chia như .card-grid trong style.css (3 → 2 → 1 cột) */
+@media (min-width: 1025px) { .amb-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.amb-card .card__img { position: relative; height: auto; aspect-ratio: 3 / 4; }   /* khung ảnh thẻ 3×4 (dọc) */
+.amb-card .card__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }   /* ảnh thật sau này: tự cắt vừa khung */
+.amb-card__role { align-self: flex-start; }
+.amb-card__area { display: flex; align-items: center; gap: 4px; }
+.amb-card__quote { font-size: 14px; color: var(--text-2); font-style: italic; }
+.amb-more { display: flex; justify-content: center; margin-top: 20px; }
+
+/* 4. Quyền lợi: dải nền xanh đậm */
+.amb-perks { background: var(--navy); border-radius: 24px; padding: 40px; display: flex; flex-direction: column; gap: 28px; }
+.amb-perks .section-title { color: var(--white); }
+.amb-perks__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.amb-perks__list li { display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #D6E2F0; }
+.amb-perks__list strong { font-size: 16px; color: var(--white); }
+
+/* 5. Giấy chứng nhận: chữ giới thiệu bên trái, tờ giấy mẫu bên phải (rộng hơn) */
+.amb-cert { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 40px; align-items: center; }
+.amb-cert__figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.amb-cert__figure figcaption { text-align: center; }
+.amb-cert__sample { cursor: zoom-in; }                      /* bấm vào tờ giấy cũng mở cỡ lớn */
+.amb-cert__sample .cert { box-shadow: var(--shadow); }
+.amb-cert__info { display: flex; flex-direction: column; gap: 16px; }
+.amb-cert__info > p { color: var(--text-2); }
+.amb-cert__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.amb-cert__list li { display: flex; align-items: flex-start; gap: 10px; font-weight: 600; }
+.amb-cert__list .icon { color: var(--green-dark); margin-top: 2px; }
+
+/* Tờ giấy chứng nhận (khổ A4 nằm ngang 297 × 210 mm)
+   .cert-frame là "container": 1cqi = 1% bề ngang khung. Cỡ chữ gốc của .cert = 1.6% bề ngang,
+   mọi kích thước bên trong tính bằng em → khung to nhỏ thế nào thì cả tờ giấy phóng to / thu nhỏ theo, không vỡ bố cục.
+   VD: khung rộng 1000px → chữ gốc 16px; khung rộng 500px → chữ gốc 8px. */
+.cert-frame { container-type: inline-size; }
+.cert {
+  position: relative; overflow: hidden; aspect-ratio: 297 / 210;
+  font-size: 12px; font-size: 1.6cqi;                       /* dòng đầu: dự phòng cho trình duyệt cũ không hiểu cqi */
+  line-height: 1.35; text-align: center; color: var(--navy);
+  background: #FFFDF6;                                      /* màu kem cho giống giấy */
+  border: .5em solid var(--green-dark); padding: .5em;      /* viền ngoài dày */
+}
+.cert__inner {
+  position: relative; height: 100%;
+  border: .3em double var(--green);                         /* viền trong: 2 đường mảnh */
+  padding: 1.6em 3.5em 1.4em;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.cert__corner { position: absolute; width: 1.75em; height: 1.75em; color: var(--green); opacity: .5; }
+.cert__corner--tl { top: .6em; left: .6em; transform: rotate(-30deg); }
+.cert__corner--tr { top: .6em; right: .6em; transform: rotate(30deg); }
+.cert__corner--bl { bottom: .6em; left: .6em; transform: rotate(-150deg); }
+.cert__corner--br { bottom: .6em; right: .6em; transform: rotate(150deg); }
+.cert__watermark {                                          /* chữ "BẢN MẪU" mờ in chéo */
+  position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+  font-size: 7em; font-weight: 800; letter-spacing: .12em; white-space: nowrap;
+  color: rgba(14, 46, 92, .07); transform: rotate(-16deg);
+}
+
+.cert__top { display: flex; justify-content: space-between; align-items: center; font-size: .875em; color: var(--text-2); }
+.cert__logo { display: inline-flex; align-items: center; gap: .25em; font-size: 1.6em; font-weight: 800; letter-spacing: -.02em; color: var(--green-dark); }
+.cert__logo svg { width: 1.1em; height: 1.1em; color: var(--green); }
+.cert__title { font-size: 2.75em; font-weight: 800; letter-spacing: .06em; line-height: 1.1; }
+.cert__subtitle { margin-top: .2em; font-size: 1.5em; font-weight: 700; letter-spacing: .25em; color: var(--green-dark); }
+.cert__divider { display: flex; align-items: center; justify-content: center; gap: .6em; margin-top: .5em; color: var(--green); }
+.cert__divider::before, .cert__divider::after { content: ''; width: 6em; height: max(1px, .08em); background: currentColor; opacity: .6; }
+.cert__divider svg { width: 1.25em; height: 1.25em; }
+
+.cert__body { display: flex; flex-direction: column; align-items: center; gap: .4em; font-size: 1.125em; }
+.cert__lead { font-style: italic; color: var(--text-2); }
+.cert__name { margin: .25em 0; font-size: 1.35em; font-weight: 700; }
+.cert__reason { max-width: 32em; color: var(--text-2); }
+/* Chỗ để trống: dòng chấm chấm, độ dài theo nội dung sẽ điền */
+.cert__blank { display: inline-block; width: 8em; height: 1em; border-bottom: max(1px, .09em) dotted currentColor; }
+.cert__blank--xs { width: 2.2em; }
+.cert__blank--sm { width: 5em; }
+.cert__blank--md { width: 12em; }
+.cert__blank--lg { width: 18em; }
+
+.cert__foot { display: flex; justify-content: space-between; align-items: flex-end; }
+.cert__seal {                                               /* huy hiệu tròn như con dấu */
+  flex: none; width: 7.5em; height: 7.5em; border-radius: 50%;
+  border: .3em double var(--green-dark); background: var(--mint); color: var(--green-dark);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1em;
+  font-size: .9em; font-weight: 800; letter-spacing: .1em; transform: rotate(-10deg);
+}
+.cert__seal svg { width: 1.8em; height: 1.8em; color: var(--green); }
+.cert__sign { min-width: 20em; display: flex; flex-direction: column; align-items: center; gap: .2em; font-size: .95em; }
+.cert__date { font-style: italic; color: var(--text-2); }
+.cert__role { font-weight: 800; letter-spacing: .08em; }
+.cert__signspace { height: 3.6em; font-size: .8em; color: var(--muted); }   /* chừa chỗ ký */
+
+/* Hộp nổi "Xem cỡ lớn" (thẻ <dialog>) */
+.cert-dialog { width: min(1120px, calc(100% - 32px)); max-height: calc(100svh - 32px); padding: 0; border: 0; border-radius: 20px; box-shadow: var(--shadow-lg); color: var(--text); overflow: auto; }
+.cert-dialog::backdrop { background: rgba(14, 46, 92, .55); }
+.cert-dialog__head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px 12px 24px; background: var(--white); border-bottom: 1px solid var(--line); }
+.cert-dialog__head h2 { font-size: 18px; }
+.cert-dialog__close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--bg); color: var(--text); display: grid; place-items: center; }
+.cert-dialog__close:hover { background: var(--line); }
+.cert-dialog__hint { display: none; padding: 12px 24px 0; }
+.cert-dialog__body { padding: 24px; overflow-x: auto; }
+/* Tờ giấy trong hộp: to nhất có thể nhưng không cao quá màn hình (cao = rộng × 210/297) */
+.cert-dialog .cert-frame { width: min(100%, calc((100svh - 160px) * 297 / 210)); min-width: 640px; margin: 0 auto; }
+
+/* 6. Đăng ký */
+.amb-form, .amb-done { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+.amb-photo { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.amb-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.amb-form__group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.amb-form__group legend { padding: 0; margin-bottom: 10px; font-size: 14px; font-weight: 700; }
+.amb-form__options { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+.amb-form .btn { align-self: flex-start; }
+.amb-done h3 { font-size: 22px; }
+
+.amb-steps { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.amb-steps h3 { font-size: 18px; }
+.amb-steps__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.amb-steps__list li { display: flex; gap: 12px; align-items: flex-start; }
+.amb-steps__list strong { display: block; color: var(--navy); }
+.amb-steps__num { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--mint); color: var(--green-darker); font-weight: 800; display: grid; place-items: center; }
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .amb-perks__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .amb-cert { grid-template-columns: 1fr; gap: 24px; }     /* chữ ở trên, giấy ở dưới */
+  .amb-cert__figure { max-width: 720px; }
+}
+@media (max-width: 760px) {
+  .amb-form__grid { grid-template-columns: 1fr; }
+  .cert-dialog__hint { display: block; }                    /* điện thoại: giấy giữ tối thiểu 640px cho đọc được → vuốt ngang */
+}
+@media (max-width: 560px) {
+  .amb-perks { padding: 24px; }
+  .amb-perks__list { grid-template-columns: 1fr; }
+  .cert-dialog__body { padding: 16px; }
+}

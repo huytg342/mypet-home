@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đại sứ MyPet – MyPet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/ambassador.css">
+  <!-- Banner phủ kín màn hình + chuyển cảnh bằng GSAP, giống trang chủ (assets/js/pages/home-fullscreen.js).
+       Bật trước khi vẽ trang để không bị nháy. Máy bật "giảm chuyển động" thì giữ trang như cũ. -->
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('home-fs');</script>
+</head>
+<body data-page="congdong">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<main id="main" class="amb-page">
+
+  <!-- Màn hình đầu tiên, giống trang chủ:
+       - Có GSAP: banner phủ kín màn hình; cuộn xuống thì thanh số liệu + nội dung hiện lên phủ chỗ banner.
+       - Không có GSAP / máy giảm chuyển động: header + banner + thanh số liệu vừa đúng 1 màn hình.
+       CSS ở style.css, mục .first-screen và html.home-fs -->
+  <div class="first-screen">
+
+  <!-- ============================ 1. BANNER ============================
+       Dùng lại banner trang chủ (.hero trong style.css). Chỉ 1 ảnh nên không cần JS chạy slide. -->
+  <section class="hero" aria-labelledby="amb-title">
+    <div class="container">
+      <div class="hero__frame">
+        <div class="hero__slide is-active">
+          <img src="assets/images/banners/banner-chiendich.jpg" alt="Hai Đại sứ MyPet mặc áo đồng phục, đeo thẻ Đại sứ MyPet">
+          <div class="hero__content">
+            <span class="eyebrow eyebrow--light">CỘNG ĐỒNG · ĐẠI SỨ MYPET</span>
+            <h1 id="amb-title">Lan tỏa yêu thương cùng Đại sứ MyPet</h1>
+            <p>Những người bạn lan tỏa việc nuôi thú cưng có trách nhiệm và đồng hành cùng cộng đồng MyPet.</p>
+            <div class="btn-row">
+              <a class="btn btn--primary" href="#dang-ky">Đăng ký làm đại sứ</a>
+              <a class="btn btn--ghost-light" href="#dai-su">Gặp các đại sứ</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero__shade" aria-hidden="true"></div><!-- lớp tối dần khi chuyển sang nội dung (GSAP) -->
+  </section>
+
+  <!-- Thanh số liệu: dùng lại khung .quick (thanh lối tắt dưới banner trang chủ) -->
+  <section class="container quick-wrap" aria-label="Đại sứ MyPet qua các con số">
+    <ul class="quick amb-stats">
+      <li class="quick__item"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span><span><strong>[N]</strong>đại sứ</span></li>
+      <li class="quick__item"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span><span><strong>[N]</strong>tỉnh / thành phố</span></li>
+      <li class="quick__item"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg></span><span><strong>[N]</strong>bé được giúp về nhà</span></li>
+    </ul>
+  </section>
+
+  </div><!-- /.first-screen -->
+
+  <!-- Phần nội dung còn lại. Khối này cùng thanh số liệu hiện lên phủ chỗ banner (GSAP), giống trang chủ.
+       Tên class/id home-rest giữ giống trang chủ để dùng chung CSS + home-fullscreen.js -->
+  <div class="home-rest" id="home-rest">
+
+  <!-- ============================ 2. ĐẠI SỨ LÀM GÌ ============================ -->
+  <section class="container section" aria-labelledby="h-role">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">VAI TRÒ</span>
+        <h2 class="section-title" id="h-role">Đại sứ MyPet làm gì?</h2>
+      </div>
+    </div>
+    <div class="card-grid">
+      <article class="card card--padded">
+        <span class="amb-icon amb-icon--plain"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
+        <h3>Lan tỏa kiến thức</h3>
+        <p>Chia sẻ cách nuôi, tiêm phòng và chăm sóc thú cưng đúng cách tới cộng đồng.</p>
+      </article>
+      <article class="card card--padded">
+        <span class="amb-icon amb-icon--plain"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
+        <h3>Tìm bé thất lạc</h3>
+        <p>Chia sẻ tin báo mất trong khu vực, giúp người nhặt được bé liên hệ với chủ nuôi.</p>
+      </article>
+      <article class="card card--padded">
+        <span class="amb-icon amb-icon--plain"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+        <h3>Đồng hành chiến dịch</h3>
+        <p>Tham gia và kêu gọi mọi người ủng hộ các chiến dịch vì quyền lợi động vật.</p>
+      </article>
+      <article class="card card--padded">
+        <span class="amb-icon amb-icon--plain"><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg></span>
+        <h3>Kết nối nhận nuôi</h3>
+        <p>Giúp các bé đang cần chủ mới tìm được một gia đình yêu thương.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================ 3. GẶP CÁC ĐẠI SỨ ============================
+       Chip lọc và thẻ đại sứ do assets/js/pages/ambassador.js tạo từ ambassador-data.js -->
+  <section class="container section" id="dai-su" aria-labelledby="h-amb">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">GẶP GỠ</span>
+        <h2 class="section-title" id="h-amb">Các Đại sứ MyPet</h2>
+      </div>
+      <a class="link-strong" href="#dang-ky">Bạn cũng muốn làm đại sứ? →</a>
+    </div>
+    <div class="chips" id="amb-chips" role="group" aria-label="Lọc theo vai trò"></div>
+    <div class="card-grid amb-grid" id="amb-list"></div>
+    <div class="amb-more"><button type="button" class="btn btn--outline" id="amb-more">Xem thêm đại sứ</button></div>
+  </section>
+
+  <!-- ============================ 4. QUYỀN LỢI ============================ -->
+  <section class="container section" aria-labelledby="h-perks">
+    <div class="amb-perks">
+      <div>
+        <span class="eyebrow eyebrow--light">QUYỀN LỢI</span>
+        <h2 class="section-title" id="h-perks">Đại sứ nhận được gì?</h2>
+      </div>
+      <ul class="amb-perks__list">
+        <li><span class="amb-icon amb-icon--dark amb-icon--plain"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><strong>Huy hiệu &amp; giấy chứng nhận</strong><span>Huy hiệu hiện trên hồ sơ MyPet để mọi người nhận ra bạn, kèm giấy chứng nhận Đại sứ.</span></li>
+        <li><span class="amb-icon amb-icon--dark amb-icon--plain"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span><strong>Tập huấn</strong><span>Kiến thức chăm sóc và sơ cứu thú cưng cơ bản trước khi bắt đầu.</span></li>
+        <li><span class="amb-icon amb-icon--dark amb-icon--plain"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></span><strong>Ưu đãi Petshop</strong><span>[Mức ưu đãi] khi mua sắm tại MyPet Petshop.</span></li>
+        <li><span class="amb-icon amb-icon--dark amb-icon--plain"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span><strong>Sự kiện &amp; gặp gỡ</strong><span>Được mời tham gia các sự kiện của cộng đồng MyPet.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================ 5. GIẤY CHỨNG NHẬN ============================
+       Tờ giấy làm bằng HTML/CSS (không phải ảnh) để sau này điền tên, ngày thật rồi in / xuất PDF.
+       Chữ trong giấy tính theo em, cỡ chữ gốc theo bề ngang khung (.cert-frame) → thu phóng mà giữ tỷ lệ A4.
+       Bấm vào tờ giấy: ambassador.js chép tờ giấy này vào hộp nổi #cert-dialog (xem cỡ lớn) -->
+  <section class="container section" id="chung-nhan" aria-labelledby="h-cert">
+    <div class="amb-cert">
+      <div class="amb-cert__info">
+        <div>
+          <span class="eyebrow">GHI NHẬN</span>
+          <h2 class="section-title" id="h-cert">Giấy chứng nhận Đại sứ MyPet</h2>
+        </div>
+        <p>Sau khi hoàn thành buổi tập huấn, mỗi đại sứ nhận một giấy chứng nhận như mẫu này.</p>
+        <ul class="amb-cert__list">
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Ghi họ tên, vai trò và khu vực của bạn</li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Có số chứng nhận riêng, đại diện MyPet ký tên</li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>[Bản điện tử / bản in: MyPet quyết định]</li>
+        </ul>
+      </div>
+
+      <figure class="amb-cert__figure">
+        <!-- Bấm (hoặc Tab tới rồi nhấn Enter) vào tờ giấy để mở cỡ lớn -->
+        <div class="cert-frame amb-cert__sample" id="cert-sample" role="button" tabindex="0" aria-label="Xem cỡ lớn mẫu giấy chứng nhận Đại sứ MyPet">
+          <div class="cert" role="img" aria-label="Mẫu giấy chứng nhận Đại sứ MyPet: Ông/Bà (để trống) là Đại sứ MyPet với vai trò (để trống), khu vực (để trống), đại diện MyPet ký tên, ngày tháng để trống, có chữ BẢN MẪU in chéo.">
+            <div class="cert__inner">
+              <svg class="cert__corner cert__corner--tl"><use href="#i-paw"/></svg>
+              <svg class="cert__corner cert__corner--tr"><use href="#i-paw"/></svg>
+              <svg class="cert__corner cert__corner--bl"><use href="#i-paw"/></svg>
+              <svg class="cert__corner cert__corner--br"><use href="#i-paw"/></svg>
+              <span class="cert__watermark">BẢN MẪU</span>
+
+              <div class="cert__top">
+                <span class="cert__logo"><svg><use href="#i-paw"/></svg>MyPet</span>
+                <span>Số: DS-<span class="cert__blank cert__blank--sm"></span></span>
+              </div>
+
+              <div>
+                <p class="cert__title">GIẤY CHỨNG NHẬN</p>
+                <p class="cert__subtitle">ĐẠI SỨ MYPET</p>
+                <span class="cert__divider"><svg><use href="#i-paw"/></svg></span>
+              </div>
+
+              <div class="cert__body">
+                <p class="cert__lead">MyPet trân trọng chứng nhận</p>
+                <p class="cert__name">Ông/Bà <span class="cert__blank cert__blank--lg"></span></p>
+                <p>là <strong>ĐẠI SỨ MYPET</strong> với vai trò <span class="cert__blank cert__blank--md"></span></p>
+                <p>khu vực <span class="cert__blank cert__blank--md"></span></p>
+                <p class="cert__reason">vì những đóng góp trong việc lan tỏa yêu thương và nuôi thú cưng có trách nhiệm tại cộng đồng.</p>
+              </div>
+
+              <div class="cert__foot">
+                <span class="cert__seal">ĐẠI SỨ<svg><use href="#i-paw"/></svg>MYPET</span>
+                <div class="cert__sign">
+                  <p class="cert__date"><span class="cert__blank cert__blank--sm"></span>, ngày <span class="cert__blank cert__blank--xs"></span> tháng <span class="cert__blank cert__blank--xs"></span> năm <span class="cert__blank cert__blank--sm"></span></p>
+                  <p class="cert__role">ĐẠI DIỆN MYPET</p>
+                  <p class="cert__signspace">(Ký tên, đóng dấu)</p>
+                  <p>[Họ tên, chức vụ]</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption class="muted">Bản mẫu. Thông tin thật được điền khi bạn trở thành đại sứ. Bấm vào giấy để xem cỡ lớn.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================ 6. ĐĂNG KÝ ============================ -->
+  <section class="container section" id="dang-ky" aria-labelledby="h-signup">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">THAM GIA</span>
+        <h2 class="section-title" id="h-signup">Đăng ký làm Đại sứ MyPet</h2>
+      </div>
+    </div>
+
+    <div class="layout-2col">
+      <form class="panel amb-form layout-2col__main" id="amb-form" novalidate>
+        <!-- Ảnh chân dung (bắt buộc): ô tròn .avatar-up trong style.css, JS hiện ảnh xem trước -->
+        <div class="amb-photo">
+          <label class="avatar-up" id="amb-photo-up"><input type="file" name="photo" accept="image/*" required aria-label="Ảnh chân dung" aria-describedby="amb-photo-hint"><span>+ Ảnh chân dung</span></label>
+          <span class="muted" id="amb-photo-hint">Ảnh rõ mặt, dùng cho thẻ đại sứ nếu bạn được chọn.</span>
+        </div>
+
+        <div class="amb-form__grid">
+          <label class="field">Họ và tên<input name="fullName" required autocomplete="name" placeholder="VD: Nguyễn Văn An"></label>
+          <label class="field">Số điện thoại<input type="tel" name="phone" required autocomplete="tel" placeholder="09xx xxx xxx" pattern="[0-9 +]{9,14}" title="Số điện thoại 9–14 chữ số"></label>
+          <label class="field">Email (không bắt buộc)<input type="email" name="email" autocomplete="email" placeholder="VD: ten@gmail.com"></label>
+          <label class="field">Tỉnh / Thành phố<input name="province" required autocomplete="address-level1" placeholder="VD: Hà Nội"></label>
+        </div>
+
+        <fieldset class="amb-form__group">
+          <legend>Bạn là</legend>
+          <div class="amb-form__options" id="f-role"></div>  <!-- JS tạo từ AMB_ROLES -->
+        </fieldset>
+
+        <label class="field">Link mạng xã hội (không bắt buộc)<input name="social" inputmode="url" placeholder="VD: facebook.com/ten-cua-ban"></label>
+
+        <fieldset class="amb-form__group">
+          <legend>Bạn muốn đóng góp gì? <span class="muted">(chọn ít nhất 1)</span></legend>
+          <div class="amb-form__options">
+            <label class="check"><input type="checkbox" name="help" value="kien-thuc">Lan tỏa kiến thức</label>
+            <label class="check"><input type="checkbox" name="help" value="that-lac">Tìm bé thất lạc</label>
+            <label class="check"><input type="checkbox" name="help" value="chien-dich">Đồng hành chiến dịch</label>
+            <label class="check"><input type="checkbox" name="help" value="nhan-nuoi">Kết nối nhận nuôi</label>
+          </div>
+        </fieldset>
+
+        <label class="field">Vì sao bạn muốn làm đại sứ?<textarea name="reason" rows="4" required placeholder="Chia sẻ ngắn về bạn và thú cưng của bạn"></textarea></label>
+        <label class="check"><input type="checkbox" name="agree" required>Tôi đồng ý để MyPet liên hệ với tôi qua số điện thoại và email ở trên.</label>
+        <button class="btn btn--primary" type="submit">Gửi đăng ký</button>
+      </form>
+
+      <!-- Hiện thay cho form sau khi gửi -->
+      <div class="panel amb-done layout-2col__main" id="amb-done" hidden>
+        <span class="amb-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <h3 tabindex="-1">Đã gửi đăng ký</h3>
+        <p>Cảm ơn bạn! MyPet sẽ liên hệ qua số <strong id="amb-done-phone"></strong> để trao đổi các bước tiếp theo. Khi hoàn thành tập huấn, bạn sẽ nhận giấy chứng nhận như <a href="#chung-nhan">mẫu</a>.</p>
+        <p class="muted">Bản demo chưa lưu đăng ký, bản thật cần backend.</p>
+      </div>
+
+      <aside class="panel amb-steps layout-2col__side" aria-labelledby="h-steps">
+        <h3 id="h-steps">Quy trình trở thành đại sứ</h3>
+        <ol class="amb-steps__list">
+          <li><span class="amb-steps__num">1</span><span><strong>Gửi đăng ký</strong><span class="muted">Điền và gửi form đăng ký.</span></span></li>
+          <li><span class="amb-steps__num">2</span><span><strong>MyPet liên hệ</strong><span class="muted">Đội ngũ MyPet gọi điện trao đổi trong [số ngày] ngày làm việc.</span></span></li>
+          <li><span class="amb-steps__num">3</span><span><strong>Tập huấn</strong><span class="muted">Tham gia buổi tập huấn kiến thức cơ bản.</span></span></li>
+          <li><span class="amb-steps__num">4</span><span><strong>Nhận huy hiệu &amp; giấy chứng nhận</strong><span class="muted">Huy hiệu hiện trên hồ sơ MyPet của bạn, kèm giấy chứng nhận (<a href="#chung-nhan">xem mẫu</a>).</span></span></li>
+        </ol>
+      </aside>
+    </div>
+  </section>
+
+  </div><!-- /.home-rest -->
+</main>
+
+<!-- Hộp nổi "Xem cỡ lớn" giấy chứng nhận. Khung trống, ambassador.js chép tờ giấy mẫu vào lúc mở lần đầu.
+     Đóng: nút X, phím Esc, hoặc bấm ra nền tối bên ngoài -->
+<dialog class="cert-dialog" id="cert-dialog" aria-labelledby="cert-dialog-title">
+  <div class="cert-dialog__head">
+    <h2 id="cert-dialog-title">Mẫu giấy chứng nhận Đại sứ MyPet</h2>
+    <form method="dialog">
+      <button class="cert-dialog__close" aria-label="Đóng"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </form>
+  </div>
+  <p class="muted cert-dialog__hint">Vuốt ngang để xem hết tờ giấy.</p>
+  <div class="cert-dialog__body" id="cert-dialog-body"></div>
+</dialog>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/ambassador-data.js"></script>
+<script src="assets/js/pages/ambassador.js"></script>
+<!-- Banner phủ kín màn hình, giống trang chủ: thư viện GSAP + plugin Observer + file dùng chung với trang chủ -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Observer.min.js"></script>
+<script src="assets/js/pages/home-fullscreen.js"></script>
+</body>
+</html>
