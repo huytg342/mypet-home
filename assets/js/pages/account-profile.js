@@ -94,12 +94,36 @@ if (profileSession === null) {
   const today = new Date();
   dobInput.max = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
+  function setFieldError(name, message) {
+    const input = profileForm.elements.namedItem(name);
+    input.setCustomValidity(message);
+    input.setAttribute('aria-invalid', String(Boolean(message)));
+    $(`#account-${name}-error`).textContent = message;
+  }
+
+  function validateProfile() {
+    ['name', 'email', 'dob'].forEach((name) => setFieldError(name, ''));
+    const name = profileForm.elements.namedItem('name');
+    const email = profileForm.elements.namedItem('email');
+    if (!name.value.trim()) setFieldError('name', 'Vui lòng nhập họ và tên.');
+    if (!email.value.trim()) setFieldError('email', 'Vui lòng nhập email.');
+    else if (!email.checkValidity()) setFieldError('email', 'Email chưa đúng định dạng.');
+    if (!dobInput.checkValidity()) setFieldError('dob', 'Ngày sinh phải hợp lệ và không ở tương lai.');
+    const invalid = [name, email, dobInput].find((input) => !input.checkValidity());
+    if (invalid) {
+      setProfileMessage('Vui lòng kiểm tra các thông tin được đánh dấu.', 'error');
+      invalid.focus();
+      return false;
+    }
+    return true;
+  }
+
   profileForm.addEventListener('input', (event) => {
-    event.target.setCustomValidity('');
+    if (['name', 'email', 'dob'].includes(event.target.name)) setFieldError(event.target.name, '');
   });
   profileForm.addEventListener('reset', () => {
     window.setTimeout(() => {
-      [...profileForm.elements].forEach((element) => element.setCustomValidity(''));
+      ['name', 'email', 'dob'].forEach((name) => setFieldError(name, ''));
       renderProfile();
       profileMessage.textContent = '';
     });
@@ -118,7 +142,7 @@ if (profileSession === null) {
 
   profileForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (!profileForm.reportValidity()) return;
+    if (!validateProfile()) return;
 
     const changes = {
       name: profileForm.elements.namedItem('name').value.trim(),
@@ -126,14 +150,6 @@ if (profileSession === null) {
       dob: dobInput.value,
       address: profileForm.elements.namedItem('address').value.trim()
     };
-    if (!changes.name) {
-      const input = profileForm.elements.namedItem('name');
-      input.setCustomValidity('Vui lòng nhập họ và tên.');
-      input.reportValidity();
-      setProfileMessage('Vui lòng nhập họ và tên.', 'error');
-      return;
-    }
-
     try {
       const result = AccountStorage.saveProfile(user.id, originalAccount, changes);
       if (result.status === 'session-changed') {
@@ -142,8 +158,8 @@ if (profileSession === null) {
         setProfileMessage('Hồ sơ đã thay đổi ở nơi khác. Hãy tải lại trang trước khi lưu.', 'error');
       } else if (result.status === 'duplicate-email') {
         const input = profileForm.elements.namedItem('email');
-        input.setCustomValidity('Email đã được dùng bởi tài khoản demo khác.');
-        input.reportValidity();
+        setFieldError('email', 'Email đã được dùng bởi tài khoản demo khác.');
+        input.focus();
         setProfileMessage('Email đã được dùng bởi tài khoản demo khác.', 'error');
       } else {
         originalAccount = result.account;

@@ -51,20 +51,23 @@
         <h2 id="account-form-title">Thông tin chủ nuôi</h2>
         <p class="muted">Cập nhật thông tin liên hệ cho các hồ sơ thú cưng của bạn.</p>
       </header>
-      <form id="account-profile-form">
+      <form id="account-profile-form" novalidate>
         <div class="account-profile__fields">
           <label class="account-profile__field" for="account-name">Họ và tên
-            <input id="account-name" name="name" autocomplete="name" maxlength="80" required>
+            <input id="account-name" name="name" autocomplete="name" maxlength="80" aria-describedby="account-name-error" required>
+            <span class="account-profile__field-error" id="account-name-error" aria-live="polite"></span>
           </label>
           <label class="account-profile__field" for="account-email">Email
-            <input id="account-email" name="email" type="email" autocomplete="email" maxlength="120" required>
+            <input id="account-email" name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="account-email-error" required>
+            <span class="account-profile__field-error" id="account-email-error" aria-live="polite"></span>
           </label>
           <label class="account-profile__field" for="account-phone">Số điện thoại
             <input id="account-phone" name="phone" type="tel" autocomplete="tel" readonly>
             <span class="muted">Không thể thay đổi trong bản demo.</span>
           </label>
           <label class="account-profile__field" for="account-dob">Ngày sinh
-            <input id="account-dob" name="dob" type="date">
+            <input id="account-dob" name="dob" type="date" aria-describedby="account-dob-error">
+            <span class="account-profile__field-error" id="account-dob-error" aria-live="polite"></span>
           </label>
           <label class="account-profile__field account-profile__field--full" for="account-address">Địa chỉ
             <textarea id="account-address" name="address" autocomplete="street-address" rows="3" maxlength="240"></textarea>

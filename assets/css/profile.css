@@ -331,6 +331,9 @@
 .account-profile__field input:focus-visible,
 .account-profile__field textarea:focus-visible { outline: 3px solid rgba(31, 138, 91, .2); border-color: var(--green-dark); }
 .account-profile__field .muted { font-size: 12px; font-weight: 400; }
+.account-profile__field .account-profile__field-error { color: #B42318; font-size: 12px; font-weight: 400; }
+.account-profile__field-error:empty { display: none; }
+.account-profile__field input[aria-invalid="true"] { border-color: #B42318; }
 .account-profile__message { min-height: 20px; margin-top: 12px; color: var(--green-darker); font-size: 13px; font-weight: 600; }
 .account-profile__message:empty { display: none; }
 .account-profile__message[data-state="error"] { color: #B42318; }
