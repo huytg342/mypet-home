@@ -1763,6 +1763,44 @@ return !!document.querySelector('#hero') && !document.querySelector('#home-perso
   && document.querySelector('.header-link--account').getAttribute('aria-controls') === 'account-menu'
   && document.querySelector('.account-text__action').textContent === 'Nguyễn Văn An';
 '@
+  Open-Page 'petshop.html'
+  Test-Page 'Petshop: category illustrations load with sources and preserve placeholders' @'
+const tiles = [...document.querySelectorAll('#shop-cats .cat-tile')];
+const photos = tiles.flatMap(tile => [...tile.querySelectorAll('img')]);
+const credits = [...document.querySelectorAll('#shop-category-credits li')];
+const untouched = tiles.find(tile => tile.textContent.includes('Vitamin & bổ sung'));
+return tiles.length === 10 && photos.length === 5 && photos.every(img => img.complete && img.naturalWidth > 0)
+  && credits.length === photos.length && credits.every(credit => credit.querySelectorAll('a').length === 2)
+  && document.querySelector('.shop-category-note').textContent.includes('không phải ảnh sản phẩm cụ thể')
+  && !untouched.querySelector('img') && untouched.querySelector('.cat-tile__img').textContent === 'Ảnh';
+'@
+  Test-Page 'Petshop: a broken category illustration falls back' @'
+const image = document.querySelector('#shop-cats img');
+const frame = image.parentElement;
+image.dispatchEvent(new Event('error'));
+return !frame.querySelector('img') && frame.textContent === 'Ảnh';
+'@
+  $shopCategoriesMobile = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const frame = document.createElement('iframe');
+frame.style = 'width:375px;height:800px;border:0;position:absolute;left:-10000px';
+const timer = setTimeout(() => { frame.remove(); done(false); }, 7000);
+frame.onload = () => {
+  const doc = frame.contentDocument;
+  const credits = doc.querySelector('.shop-category-credits');
+  credits.open = true;
+  const ok = doc.documentElement.scrollWidth <= frame.contentWindow.innerWidth
+    && doc.querySelectorAll('#shop-cats img').length === 5
+    && credits.getBoundingClientRect().right <= frame.contentWindow.innerWidth;
+  clearTimeout(timer);
+  frame.remove();
+  done(ok);
+};
+frame.src = 'petshop.html';
+document.body.appendChild(frame);
+'@; args = @() }).value
+  if (-not $shopCategoriesMobile) { throw 'FAIL: Petshop category illustrations at 375px' }
+  Write-Output 'PASS: Petshop: category illustrations fit mobile'
   Open-Page 'adoption-detail.html' '?id=post-luna'
   Test-Page 'Adoption: detail and application action' @'
 return document.querySelector('h1').textContent === 'Luna'

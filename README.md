@@ -198,6 +198,7 @@ mypet-home/
 - **Hồ sơ mẫu:** bấm tab Tổng quan / Sức khỏe / Lịch sử (dùng được cả phím mũi tên).
 - **Sửa hồ sơ thú cưng:** từ hồ sơ của bé chọn “Sửa hồ sơ” để cập nhật thông tin cơ bản trong `add-pet.html`; PetID và dữ liệu sức khỏe hiện có không bị thay đổi.
 - **Ảnh thú cưng mẫu:** hồ sơ mẫu còn nguyên thông tin nhận diện có thể hiển thị ảnh minh họa từ Wikimedia Commons kèm nguồn và giấy phép; ảnh không được ghi vào dữ liệu thú cưng. Hồ sơ tự tạo, đã đổi thông tin nhận diện hoặc có ảnh riêng không được tự gán ảnh minh họa. Ảnh chọn trong biểu mẫu hiện chỉ dùng để xem trước, chưa được lưu.
+- **Danh mục Petshop:** một số danh mục dùng ảnh loại hàng minh họa, không phải ảnh sản phẩm cụ thể; nguồn và giấy phép nằm dưới danh sách danh mục.
 - **Form nhận tin:** kiểm tra định dạng email và ô đồng ý.
 - **Kiến thức:** nhấn tiêu đề để mở bài viết; nhấn tag để lọc. Đăng nhập để viết bài demo với tiêu đề, tóm tắt, nội dung và tag. Bộ chọn gợi ý tag có sẵn, cảnh báo tag gần giống và cho tạo tag mới; tag mới chỉ xuất hiện trong bộ lọc sau khi lưu bài. Bài được lưu cục bộ và xuất hiện trong bộ lọc, trang chi tiết và bốn bài mới nhất trên trang chủ.
 - Các bài mẫu dùng ảnh động vật từ Wikimedia Commons, lưu cục bộ; nguồn, tác giả, giấy phép và thay đổi được ghi ngay dưới ảnh. Ảnh chỉ mang tính minh họa; bài do người dùng đăng chưa có ảnh vẫn giữ ô trống.

@@ -44,8 +44,17 @@ const SHOP_BANNERS = [
 ];
 
 const SHOP_CATEGORIES = [
-  { label: 'Thức ăn hạt', bg: '#F4E9D8' }, { label: 'Pate & thức ăn ướt', bg: '#E6EEF8' }, { label: 'Bánh thưởng', bg: '#F6EFD9' },
-  { label: 'Cát vệ sinh', bg: '#EEF3E6' }, { label: 'Vòng cổ & dây dắt', bg: '#FBE7E1' }, { label: 'Chuồng & nệm', bg: '#EDE6F5' },
+  { label: 'Thức ăn hạt', bg: '#F4E9D8',
+    image: { src: 'assets/images/shop-categories/dry-food.jpg', author: 'James Redekop', source: 'https://commons.wikimedia.org/wiki/File:Dog_food_in_a_bowl.jpg', license: 'CC BY-SA 2.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/' } },
+  { label: 'Pate & thức ăn ướt', bg: '#E6EEF8',
+    image: { src: 'assets/images/shop-categories/wet-food.jpg', author: 'Mx. Granger', source: 'https://commons.wikimedia.org/wiki/File:Royal_Canin_cat_food.jpg', license: 'CC0 1.0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' } },
+  { label: 'Bánh thưởng', bg: '#F6EFD9',
+    image: { src: 'assets/images/shop-categories/treats.jpg', author: 'FiveRings', source: 'https://commons.wikimedia.org/wiki/File:Dog-biscuit.jpg', license: 'CC BY 3.0', licenseUrl: 'https://creativecommons.org/licenses/by/3.0/' } },
+  { label: 'Cát vệ sinh', bg: '#EEF3E6',
+    image: { src: 'assets/images/shop-categories/litter.jpg', author: 'CambridgeBayWeather', source: 'https://commons.wikimedia.org/wiki/File:Fresh_cat_litter.JPG', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/' } },
+  { label: 'Vòng cổ & dây dắt', bg: '#FBE7E1' },
+  { label: 'Chuồng & nệm', bg: '#EDE6F5',
+    image: { src: 'assets/images/knowledge/sleeping-puppy.jpg', author: 'Jami430', source: 'https://commons.wikimedia.org/wiki/File:A_puppy_sleeps.jpg', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' } },
   { label: 'Đồ chơi', bg: '#FFF3D6' }, { label: 'Sữa tắm & chải lông', bg: '#E5F0FB' }, { label: 'Vitamin & bổ sung', bg: '#EAF5E4' },
   { label: 'Balo vận chuyển', bg: '#F2E8E3' }
 ];

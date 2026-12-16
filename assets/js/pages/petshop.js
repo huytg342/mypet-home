@@ -53,7 +53,15 @@ if ($('#shop-home')) {
   $('#shop-pets').innerHTML = SHOP_PETS.map((p) =>
     `<a class="pet-chip" href="petshop-list.html"><span class="pet-chip__dot" style="background:${p.bg}">${icon('i-paw', 'icon icon--sm')}</span>${esc(p.label)}</a>`).join('');
   $('#shop-cats').innerHTML = SHOP_CATEGORIES.map((c) =>
-    `<a class="cat-tile" href="petshop-list.html"><span class="cat-tile__img ph" style="background:${c.bg}">Ảnh</span>${esc(c.label)}</a>`).join('');
+    `<a class="cat-tile" href="petshop-list.html"><span class="cat-tile__img ph" style="background:${c.bg}">Ảnh${c.image ? `<img src="${c.image.src}" alt="">` : ''}</span>${esc(c.label)}</a>`).join('');
+  $('#shop-category-credits').innerHTML = SHOP_CATEGORIES.filter((c) => c.image).map((c) =>
+    `<li>${esc(c.label)}: <a href="${c.image.source}">${esc(c.image.author)} / Wikimedia Commons</a> · <a href="${c.image.licenseUrl}">${c.image.license}</a> · đã thu nhỏ, cắt khung khi hiển thị.</li>`).join('');
+  $('#shop-cats').addEventListener('error', (event) => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement) || !image.closest('.cat-tile__img')) return;
+    console.warn('[MyPet] Không thể tải ảnh minh họa danh mục.', image.src);
+    image.remove();
+  }, true);
 
   // Flash sale: đồng hồ đếm ngược + thanh "đã bán"
   let left = 2 * 3600 + 14 * 60 + 9;   // thời gian còn lại (giây) – bản thật lấy từ backend

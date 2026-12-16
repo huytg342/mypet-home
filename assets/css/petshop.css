@@ -58,7 +58,12 @@
 .pet-chip__dot { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--navy); }
 .cat-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 12px; }
 .cat-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 13px; font-weight: 600; color: var(--text); text-decoration: none; border: 1px solid transparent; border-radius: 12px; padding: 8px 4px; }
-.cat-tile__img { width: 72px; height: 72px; border-radius: 50%; font-size: 11px; }
+.cat-tile__img { position: relative; overflow: hidden; width: 72px; height: 72px; border-radius: 50%; font-size: 11px; }
+.cat-tile__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shop-category-note, .shop-category-credits { color: var(--text-2); font-size: 12px; line-height: 1.5; }
+.shop-category-credits summary { cursor: pointer; font-weight: 700; }
+.shop-category-credits ul { margin: 8px 0 0; padding-left: 20px; }
+.shop-category-credits a { color: var(--green-darker); overflow-wrap: anywhere; }
 .brand-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
 .brand-tile { border: 1px solid var(--line); border-radius: 12px; padding: 16px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: var(--navy); font-size: 14px; }
 .brand-tile span { font-size: 12px; color: var(--muted); }
