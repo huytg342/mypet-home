@@ -173,6 +173,17 @@ p { margin: 0; }
 .dropdown__menu a:hover { background: var(--bg); text-decoration: none; }
 .dropdown__menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 8px; }
 .dropdown__note { font-size: 13px; color: var(--muted); padding: 4px 8px 8px; }
+/* Menu tài khoản (khi đã đăng nhập): ảnh/chữ cái đầu + tên, SĐT; nút Đăng xuất trông như 1 dòng link */
+.dropdown__item { padding: 10px 8px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; font-weight: 600; text-align: left; }
+.dropdown__item:hover { background: var(--bg); }
+.header-link--account .icon--xs { transition: transform .2s; }
+.header-link--account[aria-expanded="true"] .icon--xs { transform: rotate(180deg); }
+.avatar-me { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; background: var(--mint); color: var(--green-darker); display: grid; place-items: center; font-size: 14px; font-weight: 800; }
+.avatar-me img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-me--lg { width: 44px; height: 44px; font-size: 18px; }
+.account-who { display: flex; align-items: center; gap: 12px; padding: 4px 8px 10px; }
+.account-who > span:last-child { display: flex; flex-direction: column; min-width: 0; font-size: 13px; color: var(--muted); }
+.account-who strong { font-size: 15px; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .main-nav { border-top: 1px solid #EEF3F7; }
 .main-nav__inner { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -326,6 +337,77 @@ html.home-fs .quick-wrap { display: flow-root; z-index: 2; }   /* flow-root: gi�
 .quick__item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; color: var(--text); font-size: 15px; font-weight: 700; }
 .quick__item:hover { background: var(--bg); text-decoration: none; }
 .quick__icon { flex: none; color: var(--green-dark); line-height: 0; }   /* chỉ icon, không khung (giống .mega-card__icon) */
+
+/* Lối tắt có mũi tên mở rộng (trang loài ở Kiến thức, Petshop). JS: quickExpand() trong layout.js.
+   Hàng đầu 5 mục; mũi tên tròn nhỏ ở giữa mép dưới (một nửa thò ra ngoài) → thanh kéo dài xuống, hiện các mục còn lại */
+.quick--expand { position: relative; display: block; margin: 0 0 14px; padding-bottom: 18px; }   /* chừa chỗ cho mũi tên */
+.quick__row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.quick--expand .quick__item:focus-visible { outline-offset: -3px; }   /* viền phím Tab vẽ vào trong, không bị phần kéo ra cắt mất */
+/* Hiệu ứng kéo ra / thu vào: lưới 1 hàng, đổi chiều cao 0fr (đóng) ↔ 1fr (mở, cao đúng bằng nội dung) có transition.
+   visibility: hidden khi đóng → các mục bên trong không bấm / Tab tới được */
+.quick__more { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .35s ease, visibility .35s; }
+.quick__more.is-open { grid-template-rows: 1fr; visibility: visible; }
+.quick__clip { min-height: 0; overflow: hidden; }       /* cắt phần chưa kéo ra */
+.quick__clip > .quick__row { padding-top: 4px; }
+.quick__toggle {
+  position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 50%);
+  width: 32px; height: 32px; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--line); border-radius: 50%; background: var(--white); box-shadow: var(--shadow); color: var(--green-dark);
+}
+.quick__toggle:hover { background: var(--mint); }
+.quick__toggle .icon { transition: transform .35s ease; }
+.quick__toggle[aria-expanded="true"] .icon { transform: rotate(180deg); }   /* mũi tên quay lên khi đang mở */
+@media (prefers-reduced-motion: reduce) {               /* người dùng tắt hiệu ứng trong hệ điều hành: mở / đóng ngay */
+  .quick__more, .quick__toggle .icon { transition: none; }
+}
+@media (max-width: 1100px) { .quick__row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px)  { .quick__row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Mục lối tắt là nút bấm để lọc (Chủ đề ở Kiến thức, Danh mục ở Petshop): bỏ kiểu nút mặc định;
+   mục đang chọn: nền xanh nhạt + viền xanh */
+button.quick__item { width: 100%; border: 0; background: none; text-align: left; }
+.quick__item[aria-pressed="true"] { background: var(--mint); box-shadow: inset 0 0 0 1.5px var(--green); }
+.quick__dot { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--navy); font-size: 10px; }   /* chấm tròn màu đứng trước tên (chỗ ảnh nhỏ) */
+
+/* Hàng ô tròn ảnh to trượt ngang (kiểu carousel): Kiến thức "Khám phá theo loài", Petshop "Mua theo thú cưng".
+   JS: circleRail() trong layout.js. 1 hàng, không xuống dòng; ô tròn ảnh + tên ở dưới.
+   Không đủ chỗ thì hiện nút tròn ‹ › ở 2 đầu (điện thoại: vuốt tay, không có nút).
+   --circle = cỡ ô tròn (máy tính 160px, điện thoại 96px). Muốn to / nhỏ hơn chỉ cần đổi biến này */
+.circles { --circle: 160px; position: relative; }
+.circles__track {
+  display: flex; gap: 32px; margin: 0 -4px; padding: 4px 4px 6px; list-style: none;   /* đệm 4px: viền khi dùng phím Tab không bị cắt */
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-left: 4px;   /* trượt xong dừng đúng đầu 1 ô */
+  scrollbar-width: none;                                     /* ẩn thanh cuộn, vẫn vuốt / trượt được */
+}
+.circles__track::-webkit-scrollbar { display: none; }
+.circles__item { flex: none; width: var(--circle); scroll-snap-align: start; }
+.circle-card { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; color: var(--navy); }
+.circle-card:hover { text-decoration: none; }
+.circle-card:focus-visible { border-radius: 12px; }
+.circle-card__img { position: relative; overflow: hidden; width: var(--circle); height: var(--circle); border-radius: 50%; font-size: 13px; }
+.circle-card__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }   /* ảnh tự cắt tròn, lấy phần giữa */
+.circle-card:hover .circle-card__img img { transform: scale(1.06); }   /* di chuột: ảnh phóng nhẹ trong vòng tròn */
+.circle-card__name { font-size: 16px; font-weight: 700; }
+.circle-card:hover .circle-card__name { color: var(--green-dark); text-decoration: underline; }
+/* Nút ‹ ›: tròn trắng có bóng, nằm giữa chiều cao ô tròn, đè lên mép trái / phải của hàng */
+.circles__nav {
+  position: absolute; z-index: 1; top: calc(4px + var(--circle) / 2); transform: translateY(-50%);
+  width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--line); border-radius: 50%; background: var(--white); box-shadow: var(--shadow); color: var(--navy);
+}
+.circles__nav:hover { background: var(--mint); color: var(--green-dark); }
+.circles__nav--prev { left: -8px; }
+.circles__nav--next { right: -8px; }
+.circles__nav--prev .icon { transform: rotate(90deg); }    /* icon gốc là mũi tên chỉ xuống → xoay thành ‹ */
+.circles__nav--next .icon { transform: rotate(-90deg); }   /* → xoay thành › */
+@media (prefers-reduced-motion: reduce) { .circle-card__img img { transition: none; } }
+@media (max-width: 760px) {
+  .circles { --circle: 96px; }                            /* điện thoại: ô tròn nhỏ hơn, hiện ~3 ô rưỡi */
+  .circles__track { gap: 16px; }
+  .circles__nav { display: none; }                        /* vuốt bằng tay, không cần nút */
+  .circle-card__img { font-size: 11px; }
+  .circle-card__name { font-size: 14px; }
+}
 
 /* Lưới thẻ dùng chung */
 /* 4 cột trên màn hình rộng để 4 thẻ luôn giãn đủ chiều ngang; màn hình hẹp giảm dần số cột */
@@ -486,7 +568,7 @@ legend.filter-group__title { margin-bottom: 8px; }
 @media (max-width: 600px) {
   :root { --gutter: 16px; }
   .logo__tagline { display: none; }
-  .header-actions .dropdown, .account-text { display: none; }
+  .header-actions .dropdown--help, .account-text { display: none; }
   .logo__icon { width: 30px; height: 30px; }
   .logo__name { font-size: 22px; }
   .header-actions .btn--primary { padding: 0 14px; }

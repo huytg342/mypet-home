@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài viết – Kiến thức – MyPet</title>
+  <meta name="description" content="Bài viết về nuôi chó, mèo và các vật nuôi khác, lọc theo loài và chủ đề.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/knowledge.css">
+</head>
+<body data-page="kienthuc">
+
+<div id="site-header"></div>
+
+<!-- Danh sách bài viết. Bộ lọc đọc từ link (VD ?loai=cho&chu-de=dinh-duong) và ghi lại lên link khi bấm ô chủ đề,
+     nên tải lại trang hoặc gửi link cho người khác vẫn giữ đúng bộ lọc. Xử lý trong knowledge.js -->
+<main id="main" class="container page-main" data-kt="list">
+  <nav class="breadcrumb" aria-label="Đường dẫn">
+    <a href="index.html">Trang chủ</a> › <a href="knowledge.html">Kiến thức</a> › <span aria-current="page" id="kt-crumb">Tất cả bài viết</span>
+  </nav>
+
+  <div class="kt-list-head">
+    <div>
+      <span class="eyebrow">KIẾN THỨC</span>
+      <h1 class="page-title" id="kt-title">Tất cả bài viết</h1>
+    </div>
+    <p class="muted" id="kt-count" aria-live="polite"></p>
+  </div>
+
+  <!-- Chủ đề: kiểu thanh lối tắt ở trang chủ (JS tạo từ KT_TOPICS), không có tiêu đề hiện ra (aria-label "Chủ đề").
+       Hiện 5 chủ đề đầu; mũi tên nhỏ ở giữa mép dưới → kéo ra 3 chủ đề còn lại. Bấm 1 chủ đề để lọc, bấm lại để bỏ lọc.
+       Số bài trong mỗi ô tính theo loài đang xem.
+       Không có chip chọn loài / độ tuổi: loài lấy từ ô tròn đã bấm ở trang chính (?loai=…) -->
+  <div class="quick quick--expand" id="kt-topics" role="group" aria-label="Chủ đề"></div>
+
+  <div class="card-grid" id="kt-grid"></div>
+  <div class="kt-more"><button type="button" class="btn btn--outline" id="kt-more">Xem thêm bài viết</button></div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/knowledge-data.js"></script>
+<script src="assets/js/pages/knowledge.js"></script>
+</body>
+</html>

@@ -7,9 +7,9 @@
      <script src="assets/js/data/data.js"></script>
      <script src="assets/js/core/layout.js"></script>
      <script src="assets/js/pages/<trang>.js"></script>
-   1. Tiện ích chung     4. Hỗ trợ 24/7, phím Esc
-   2. Chèn header/footer 5. Giỏ hàng (lưu trong trình duyệt)
-   3. Menu + mega menu   6. Tìm kiếm, nhận tin, link demo
+   1. Tiện ích chung, tài khoản   4. Menu thả xuống (Hỗ trợ 24/7, Tài khoản), phím Esc
+   2. Chèn header/footer          5. Giỏ hàng (lưu trong trình duyệt)
+   3. Menu + mega menu            6. Tìm kiếm, nhận tin, link demo
    ========================================================= */
 
 /* ---------- 1. TIỆN ÍCH CHUNG ---------- */
@@ -28,6 +28,160 @@ function showToast(message) {
   toast.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+}
+
+// Thanh lối tắt có mũi tên mở rộng (trang loài ở Kiến thức, Petshop). CSS: .quick--expand trong style.css.
+// Hàng đầu hiện sẵn `shown` mục; mũi tên tròn nhỏ ở giữa mép dưới → kéo ra (có hiệu ứng) các mục còn lại.
+//   box:   khung <div class="quick quick--expand" id="…"> (cần có id)
+//   items: mảng chuỗi HTML, mỗi chuỗi là 1 mục .quick__item (link hoặc nút)
+//   label: tên gọi các mục, dùng cho chữ gợi ý ở mũi tên, VD "Xem thêm 3 chủ đề"
+// Trả về hàm setOpen(true/false) để mở / đóng từ bên ngoài.
+function quickExpand(box, items, { shown = 5, label = 'mục' } = {}) {
+  const extra = items.slice(shown);
+  box.innerHTML = `<div class="quick__row">${items.slice(0, shown).join('')}</div>${extra.length ? `
+    <div class="quick__more" id="${box.id}-more"><div class="quick__clip"><div class="quick__row">${extra.join('')}</div></div></div>
+    <button type="button" class="quick__toggle" aria-controls="${box.id}-more">${icon('i-chev')}</button>` : ''}`;
+  const toggle = $('.quick__toggle', box);
+  function setOpen(open) {
+    if (!toggle) return;
+    const text = open ? `Thu gọn ${label}` : `Xem thêm ${extra.length} ${label}`;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', text);   // nút chỉ có mũi tên: trình đọc màn hình đọc chữ này
+    toggle.title = text;                       // di chuột vào mũi tên thì hiện chữ gợi ý
+    $('.quick__more', box).classList.toggle('is-open', open);   // hiệu ứng kéo ra do CSS lo
+  }
+  if (toggle) toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  setOpen(false);
+  return setOpen;
+}
+
+// Hàng ô tròn ảnh to trượt ngang (Kiến thức "Khám phá theo loài", Petshop "Mua theo thú cưng"). CSS: .circles trong style.css.
+//   box:        khung <div class="circles" id="…">
+//   items:      [{ href, label, bg, img }] – img null → ô hiện nền màu bg + chữ "Ảnh …"
+//   labelledby: id của tiêu đề phía trên (trình đọc màn hình đọc tên danh sách)
+// Nút ‹ › chỉ hiện khi còn ô bị khuất ở phía đó; bấm → trượt gần 1 khung nhìn (CSS scroll-snap cho dừng đúng đầu 1 ô).
+function circleRail(box, items, { labelledby = '' } = {}) {
+  box.innerHTML = `
+    <button type="button" class="circles__nav circles__nav--prev" aria-label="Xem phía trước" hidden>${icon('i-chev')}</button>
+    <ul class="circles__track" role="list"${labelledby ? ` aria-labelledby="${labelledby}"` : ''}>${items.map((c) => `
+      <li class="circles__item">
+        <a class="circle-card" href="${c.href}">
+          <span class="circle-card__img ph" style="background:${c.bg}">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : `Ảnh ${esc(c.label.toLowerCase())}`}</span>
+          <span class="circle-card__name">${esc(c.label)}</span>
+        </a>
+      </li>`).join('')}
+    </ul>
+    <button type="button" class="circles__nav circles__nav--next" aria-label="Xem thêm" hidden>${icon('i-chev')}</button>`;
+  const track = $('.circles__track', box);
+  const prev = $('.circles__nav--prev', box);
+  const next = $('.circles__nav--next', box);
+  function update() {
+    const max = track.scrollWidth - track.clientWidth;   // trượt được tối đa bao nhiêu px (0 = vừa đủ chỗ, không cần nút)
+    const focused = document.activeElement;
+    prev.hidden = track.scrollLeft <= 2;
+    next.hidden = track.scrollLeft >= max - 2;
+    // Nút đang được chọn bằng bàn phím mà vừa bị ẩn (trượt hết) → chuyển sang nút còn lại, không để mất con trỏ
+    if (focused === next && next.hidden && !prev.hidden) prev.focus();
+    if (focused === prev && prev.hidden && !next.hidden) next.focus();
+  }
+  const slide = (dir) => track.scrollBy({
+    left: dir * Math.max(track.clientWidth * 0.8, 200),
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'   // người dùng tắt hiệu ứng: nhảy ngay
+  });
+  prev.addEventListener('click', () => slide(-1));
+  next.addEventListener('click', () => slide(1));
+  track.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+}
+
+// Tài khoản người nuôi – bản demo lưu trong trình duyệt (localStorage), chưa có máy chủ.
+//   mypet_session = '1'  → đang đăng nhập. Vào bằng login.html (SĐT/email + mật khẩu bất kỳ)
+//                          hoặc thêm ?dangnhap=1 vào link bất kỳ; ?dangnhap=0 để đăng xuất.
+//   mypet_owner = {...}  → thông tin người nuôi, DÙNG CHUNG: hồ sơ (account.html) sửa ở đây,
+//                          bước 1 tạo hồ sơ thú cưng, form Đại sứ, form Đặt lịch đọc lại để điền sẵn.
+// BACKEND: loggedIn() → kiểm tra phiên đăng nhập; get() → GET /api/me; save() → PATCH /api/me.
+const Account = {
+  SESSION: 'mypet_session',
+  OWNER: 'mypet_owner',
+  loggedIn() {
+    try { return localStorage.getItem(this.SESSION) === '1'; } catch (e) { return false; }
+  },
+  login() { try { localStorage.setItem(this.SESSION, '1'); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } },
+  logout() { try { localStorage.removeItem(this.SESSION); } catch (e) { /* bỏ qua */ } },
+  get() {
+    try { return JSON.parse(localStorage.getItem(this.OWNER)) || {}; } catch (e) { return {}; }
+  },
+  // Chỉ ghi đè các ô được truyền vào, các ô khác giữ nguyên
+  save(patch) {
+    const data = { ...this.get(), ...patch };
+    try { localStorage.setItem(this.OWNER, JSON.stringify(data)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ }
+    return data;
+  },
+  // Tên gọi = chữ cuối của họ tên ("Nguyễn Văn An" → "An"); chữ cái đầu của tên gọi dùng làm ảnh đại diện tạm
+  firstName: (name) => (name || '').trim().split(/\s+/).pop() || '',
+  initial(name) { return (this.firstName(name)[0] || '').toUpperCase(); }
+};
+const LOGIN_QS = new URLSearchParams(location.search).get('dangnhap');
+if (LOGIN_QS === '1') Account.login();
+if (LOGIN_QS === '0') Account.logout();
+
+// Ô tròn ảnh đại diện: có ảnh thì hiện ảnh, chưa có thì hiện chữ cái đầu của tên (chưa có tên: icon người)
+function avatarHTML(owner, cls = 'avatar-me') {
+  if (owner.ownerAvatar) return `<span class="${cls}"><img src="${esc(owner.ownerAvatar)}" alt=""></span>`;
+  const letter = Account.initial(owner.ownerName);
+  return `<span class="${cls}" aria-hidden="true">${letter ? esc(letter) : icon('i-user', 'icon icon--sm')}</span>`;
+}
+
+// Đầu menu tài khoản: ảnh + họ tên + SĐT
+const accountWhoHTML = (me) => `${avatarHTML(me, 'avatar-me avatar-me--lg')}
+  <span><strong>${esc(me.ownerName || 'Chưa có tên')}</strong><span>${esc(me.ownerPhone || 'Chưa có số điện thoại')}</span></span>`;
+
+// Vẽ lại tên + ảnh trên header khi người dùng vừa đổi (trang Tài khoản gọi sau khi lưu)
+function paintAccountHeader() {
+  const btn = $('#btn-account');
+  if (!btn) return;
+  const me = Account.get();
+  const short = Account.firstName(me.ownerName) || 'Tài khoản';
+  $('.avatar-me', btn).outerHTML = avatarHTML(me);
+  $('.account-text__action', btn).textContent = short;
+  btn.setAttribute('aria-label', `Xin chào ${short} – menu tài khoản`);
+  $('#account-menu .account-who').innerHTML = accountWhoHTML(me);
+}
+
+// Nút tài khoản trên header: chưa đăng nhập → link Đăng nhập; đã đăng nhập → nút mở menu tài khoản
+function accountHeaderHTML() {
+  if (!Account.loggedIn()) return `
+      <a class="header-link header-link--account" href="login.html">
+        <svg class="icon icon--lg" aria-hidden="true"><use href="#i-user"/></svg>
+        <span class="account-text">
+          <span class="account-text__hello">Xin chào</span>
+          <span class="account-text__action">Đăng nhập</span>
+        </span>
+      </a>`;
+  const me = Account.get();
+  const shortName = Account.firstName(me.ownerName);
+  return `
+      <div class="dropdown">
+        <button type="button" class="header-link header-link--account" id="btn-account" aria-expanded="false" aria-controls="account-menu" aria-label="Xin chào ${esc(shortName || 'Tài khoản')} – menu tài khoản">
+          ${avatarHTML(me)}
+          <span class="account-text">
+            <span class="account-text__hello">Xin chào</span>
+            <span class="account-text__action">${esc(shortName || 'Tài khoản')}</span>
+          </span>
+          <svg class="icon icon--xs" aria-hidden="true"><use href="#i-chev"/></svg>
+        </button>
+        <div class="dropdown__menu" id="account-menu" hidden>
+          <div class="account-who">${accountWhoHTML(me)}</div>
+          <hr>
+          <a href="account.html">Hồ sơ của tôi</a>
+          <a href="my-pets.html">Thú cưng của tôi</a>
+          <a href="#" data-demo="Lịch hẹn thú y: mục này sẽ làm sau trong trang Tài khoản.">Lịch hẹn thú y</a>
+          <a href="#" data-demo="Đơn hàng Petshop: mục này sẽ làm sau trong trang Tài khoản.">Đơn hàng Petshop</a>
+          <hr>
+          <button type="button" class="dropdown__item" data-logout>Đăng xuất</button>
+        </div>
+      </div>`;
 }
 
 /* ---------- 2. CHÈN HEADER, FOOTER ---------- */
@@ -79,7 +233,7 @@ const HEADER_HTML = `
     </form>
 
     <div class="header-actions">
-      <div class="dropdown">
+      <div class="dropdown dropdown--help">
         <button type="button" class="header-link" id="btn-help" aria-expanded="false" aria-controls="help-menu">
           <svg class="icon icon--brand" aria-hidden="true"><use href="#i-chat"/></svg>
           <span>Hỗ trợ 24/7</span>
@@ -99,13 +253,7 @@ const HEADER_HTML = `
         <svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg>
         Đăng ký PetID
       </a>
-      <a class="header-link header-link--account" href="login.html">
-        <svg class="icon icon--lg" aria-hidden="true"><use href="#i-user"/></svg>
-        <span class="account-text">
-          <span class="account-text__hello">Xin chào</span>
-          <span class="account-text__action">Đăng nhập</span>
-        </span>
-      </a>
+      ${accountHeaderHTML()}
       <!-- Giỏ hàng: chỉ hiện trên các trang Petshop (body data-page="petshop") -->
       <a class="cart-link" href="petshop.html" id="cart-link" hidden>
         <svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>
@@ -163,7 +311,7 @@ const FOOTER_HTML = `
     </nav>
     <nav class="footer-col" aria-label="Hỗ trợ">
       <h3>Hỗ trợ</h3>
-      <a href="#">Kiến thức chăm sóc</a><a href="#">Hướng dẫn khai báo</a><a href="#">Tài khoản MyPet</a><a href="#">Câu hỏi thường gặp</a>
+      <a href="knowledge.html">Kiến thức chăm sóc</a><a href="#">Hướng dẫn khai báo</a><a href="#">Tài khoản MyPet</a><a href="#">Câu hỏi thường gặp</a>
     </nav>
     <form class="newsletter" id="newsletter" novalidate>
       <label for="nl-email" class="newsletter__title">Nhận kiến thức qua email</label>
@@ -201,11 +349,14 @@ const mega = $('#mega');
 const backdrop = $('#backdrop');
 let openMenuId = null;
 
+// Mục có href (VD Kiến thức) → link sang thẳng trang; mục không có href → nút mở mega menu
 navList.innerHTML = NAV_ITEMS.map((item) => `
   ${item.sepBefore ? '<span class="nav-sep" aria-hidden="true"></span>' : ''}
-  <button type="button" class="nav-btn ${item.main ? 'nav-btn--main' : ''}" data-menu="${item.id}" data-nav="${item.id}" aria-expanded="false" aria-controls="mega">
+  ${item.href
+    ? `<a class="nav-btn nav-link ${item.main ? 'nav-btn--main' : ''}" href="${esc(item.href)}" data-nav="${item.id}">${item.icon ? icon(item.icon, 'icon icon--sm') : ''}${esc(item.label)}</a>`
+    : `<button type="button" class="nav-btn ${item.main ? 'nav-btn--main' : ''}" data-menu="${item.id}" data-nav="${item.id}" aria-expanded="false" aria-controls="mega">
     ${item.icon ? icon(item.icon, 'icon icon--sm') : ''}${esc(item.label)}${icon('i-chev', 'icon icon--xs')}
-  </button>`).join('') + `
+  </button>`}`).join('') + `
   <a class="nav-btn nav-link" href="petshop.html" data-nav="petshop">${icon('i-bag', 'icon icon--sm')}Petshop</a>`;
 
 // Đánh dấu mục đang ở (Petshop, Báo mất, Cộng đồng…) theo data-page của trang.
@@ -254,7 +405,7 @@ function renderMega(menu) {
 }
 
 function openMenu(id) {
-  closeHelp();
+  closeDropdowns();
   openMenuId = id;
   mega.innerHTML = renderMega(MEGA_MENUS[id]);
   mega.hidden = false;
@@ -275,28 +426,46 @@ navList.addEventListener('click', (e) => {
 });
 backdrop.addEventListener('click', closeMenu);
 
-/* ---------- 4. HỖ TRỢ 24/7, PHÍM ESC ---------- */
-const helpBtn = $('#btn-help');
-const helpMenu = $('#help-menu');
-function closeHelp() {
-  helpMenu.hidden = true;
-  helpBtn.setAttribute('aria-expanded', 'false');
+/* ---------- 4. MENU THẢ XUỐNG (HỖ TRỢ 24/7, TÀI KHOẢN), PHÍM ESC ---------- */
+// Mỗi lúc chỉ mở 1 menu: mở cái này thì đóng cái kia (và đóng mega menu)
+const dropdowns = [['#btn-help', '#help-menu'], ['#btn-account', '#account-menu']]
+  .map(([b, m]) => ({ btn: $(b), menu: $(m) }))
+  .filter((d) => d.btn);   // chưa đăng nhập thì không có menu tài khoản
+function closeDropdowns() {
+  dropdowns.forEach(({ btn, menu }) => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); });
 }
-helpBtn.addEventListener('click', (e) => {
-  e.stopPropagation();
-  const willOpen = helpMenu.hidden;
-  closeMenu();
-  helpMenu.hidden = !willOpen;
-  helpBtn.setAttribute('aria-expanded', String(willOpen));
+dropdowns.forEach(({ btn, menu }) => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const willOpen = menu.hidden;
+    closeMenu();
+    closeDropdowns();
+    menu.hidden = !willOpen;
+    btn.setAttribute('aria-expanded', String(willOpen));
+  });
 });
 document.addEventListener('click', (e) => {
-  if (!helpMenu.hidden && !e.target.closest('.dropdown')) closeHelp();
+  if (!e.target.closest('.dropdown')) closeDropdowns();
 });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (openMenuId) { const btn = $(`.nav-btn[data-menu="${openMenuId}"]`); closeMenu(); btn.focus(); }
-  if (!helpMenu.hidden) { closeHelp(); helpBtn.focus(); }
+  const open = dropdowns.find((d) => !d.menu.hidden);
+  if (open) { closeDropdowns(); open.btn.focus(); }
 });
+
+// Đăng xuất (demo): xóa phiên, giữ thông tin người nuôi để các form vẫn điền sẵn.
+// Đang ở trang Tài khoản → về trang chủ; trang khác → tải lại để header về "Đăng nhập"
+// (bỏ ?dangnhap=1 khỏi link nếu có, không thì tải lại sẽ tự đăng nhập lại).
+// Nút nào có data-logout (menu header, menu trái trang Tài khoản) đều dùng chung.
+$$('[data-logout]').forEach((btn) => btn.addEventListener('click', () => {
+  Account.logout();   // BACKEND: POST /api/logout
+  const url = new URL(location.href);
+  url.searchParams.delete('dangnhap');
+  if (PAGE === 'account') location.assign('index.html');
+  else if (url.href !== location.href) location.replace(url.href);
+  else location.reload();
+}));
 
 /* ---------- 5. GIỎ HÀNG ----------
    Bản demo lưu số lượng trong localStorage của trình duyệt.

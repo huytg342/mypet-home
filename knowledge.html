@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiến thức nuôi thú cưng – MyPet</title>
+  <meta name="description" content="Kiến thức nuôi chó, mèo và các vật nuôi khác: dinh dưỡng, hành vi, sức khỏe, sơ cứu tại nhà.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/knowledge.css">
+</head>
+<body data-page="kienthuc">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<!-- Trang chính Kiến thức (bấm "Kiến thức" trên menu là vào đây).
+     Phần có id="kt-…" do assets/js/pages/knowledge.js tạo từ knowledge-data.js -->
+<main id="main" class="kt-page" data-kt="hub">
+  <!-- Trang không có banner nên tiêu đề chính chỉ dành cho trình đọc màn hình và Google (không hiện ra) -->
+  <h1 class="visually-hidden">Kiến thức nuôi thú cưng</h1>
+
+  <!-- ============================ 1. LOÀI + BÀI VIẾT MỚI ============================
+       Trên: "Khám phá theo loài" – 1 hàng ô tròn to có ảnh, dưới chỉ ghi tên loài, trượt ngang (kiểu carousel).
+             Không đủ chỗ thì hiện nút tròn ‹ › ở 2 đầu (điện thoại: vuốt tay, không có nút).
+             Bấm 1 loài → knowledge-list.html?loai=…, trang đó có thanh Chủ đề để chọn tiếp.
+       Dưới (ngăn bằng 1 đường kẻ): Bài viết mới.
+       Không có khung viền. Trên máy tính cả khối giãn đầy màn hình (dưới header), thẻ bài viết tự cao lên cho kín. -->
+  <section class="container section">
+    <div class="kt-box">
+      <div class="kt-pets">
+        <h2 class="section-title" id="h-pets">Khám phá theo loài</h2>
+        <!-- Hàng ô tròn trượt ngang: circleRail() trong layout.js vẽ ô + nút ‹ › (dùng chung với Petshop) -->
+        <div class="circles" id="kt-species"></div>
+      </div>
+      <div class="kt-box__latest">
+        <div class="section-head">
+          <h2 class="section-title" id="h-latest">Bài viết mới</h2>
+          <a class="link-strong" href="knowledge-list.html">Xem tất cả bài viết →</a>
+        </div>
+        <div class="kt-latest" id="kt-latest"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 2. DÀNH CHO BÉ NHÀ BẠN ============================
+       CHỈ HIỆN KHI ĐÃ ĐĂNG NHẬP. Mặc định ẩn (thuộc tính hidden), knowledge.js bỏ hidden nếu đã đăng nhập.
+       Bản demo: đăng nhập ở login.html (hoặc thêm ?dangnhap=1 vào link) để xem, dùng hồ sơ mẫu (KT_MY_PETS). -->
+  <section class="container section" id="cho-be" aria-labelledby="h-forpet" hidden>
+    <div class="panel kt-forpet">
+      <div>
+        <span class="eyebrow">DÀNH CHO BÉ NHÀ BẠN</span>
+        <h2 class="section-title" id="h-forpet">Bài viết đúng với bé</h2>
+      </div>
+      <div class="kt-forpet__content" id="kt-forpet"></div>
+    </div>
+  </section>
+
+  <!-- ============================ 3. CÂU HỎI THƯỜNG GẶP ============================
+       Dùng thẻ <details>: bấm câu hỏi để mở / đóng, không cần JS. Câu trả lời chưa có → [placeholder] -->
+  <section class="container section" aria-labelledby="h-faq">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">HỎI ĐÁP</span>
+        <h2 class="section-title" id="h-faq">Câu hỏi thường gặp</h2>
+      </div>
+    </div>
+    <div class="kt-faq" id="kt-faq"></div>
+  </section>
+
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/knowledge-data.js"></script>
+<script src="assets/js/pages/knowledge.js"></script>
+</body>
+</html>
