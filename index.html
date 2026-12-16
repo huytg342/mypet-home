@@ -66,6 +66,33 @@
     </div>
   </section>
 
+  <section class="container home-personal" id="home-personal" aria-labelledby="home-personal-title" hidden>
+    <div class="home-personal__panel">
+      <div>
+        <h2 id="home-personal-title">Góc của bạn</h2>
+        <p class="muted">Dữ liệu demo trên trình duyệt này, có thể bao gồm hồ sơ mẫu.</p>
+      </div>
+      <p class="home-personal__error" id="home-personal-session-error" role="alert" hidden></p>
+      <div class="home-personal__grid" id="home-personal-content">
+        <div>
+          <h3>Thú cưng của bạn</h3>
+          <p id="home-personal-pets"></p>
+          <a class="link-strong" href="account-profile.html#pets">Xem thú cưng →</a>
+        </div>
+        <div>
+          <h3>Thú cưng ưu tiên</h3>
+          <p id="home-personal-preferred"></p>
+          <a class="link-strong" id="home-personal-preferred-link" hidden></a>
+        </div>
+        <div>
+          <h3>Hoạt động của tôi</h3>
+          <p>Xem bài viết, tin và đơn nhận nuôi của tài khoản.</p>
+          <a class="link-strong" href="account-profile.html#activity">Xem hoạt động →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="container quick-wrap" aria-label="Lối tắt">
     <div class="quick">
       <a class="quick__item" href="emergency.html"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span>Hướng dẫn cấp cứu</a>
@@ -78,6 +105,7 @@
   </section>
 
   <div class="home-rest" id="home-rest">
+  <p class="container home-personal__error" id="home-preferences-error" role="alert" hidden></p>
 
   <!-- ========================= CƠ SỞ THÚ Y ========================= -->
   <section class="container section" id="vets">
@@ -153,7 +181,7 @@
   </section>
 
   <!-- ======================= HỒ SƠ THÚ CƯNG ======================= -->
-  <section class="profile-cta">
+  <section class="profile-cta" data-home-section="homeProfilePromo">
     <div class="container profile-cta__inner">
       <div class="profile-cta__text">
         <span class="eyebrow">HỒ SƠ THÚ CƯNG</span>
@@ -217,7 +245,7 @@
   </section>
 
   <!-- ========================== CỘNG ĐỒNG ========================== -->
-  <section class="container section">
+  <section class="container section" data-home-section="homeCommunity">
     <span class="eyebrow">CỘNG ĐỒNG</span>
     <h2 class="section-title">Cùng nhau vì thú cưng</h2>
     <div class="card-grid card-grid--3">
@@ -245,7 +273,7 @@
   </section>
 
   <!-- ========================== BÀI VIẾT ========================== -->
-  <section class="container section" id="blog">
+  <section class="container section" id="blog" data-home-section="homeKnowledge">
     <div class="section-head">
       <div>
         <span class="eyebrow">KIẾN THỨC</span>
@@ -276,6 +304,9 @@
 <script src="assets/js/data/data.js"></script>
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/core/clinic.js"></script>
+<script src="assets/js/features/profile/demo-data.js"></script>
+<script src="assets/js/features/profile/storage.js"></script>
+<script src="assets/js/features/profile/account-storage.js"></script>
 <script src="assets/js/features/knowledge/storage.js"></script>
 <script src="assets/js/pages/home.js"></script>
 </body>

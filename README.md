@@ -104,7 +104,7 @@ mypet-home/
    Hồ sơ tài khoản dùng thêm `features/profile/account-storage.js`, giữ các key `mypet_users` và `mypet_session` hiện có.
    Mục hoạt động trong hồ sơ chỉ hiển thị bài viết, tin và đơn nhận nuôi gắn với ID tài khoản hiện tại; lịch hẹn và tin thất lạc chưa có ID chủ sở hữu tin cậy nên không được tổng hợp.
    Việc lưu hai key không phải giao dịch nguyên tử; nếu chỉ lưu được tài khoản, trang báo lỗi cập nhật phiên và cho phép thử lại.
-   Cài đặt demo lưu theo tài khoản tại `mypet_settings_<userId>`: trang sau đăng nhập, thứ tự bài kiến thức, tùy chọn ghi nhớ bộ lọc, thú cưng ưu tiên và giảm chuyển động.
+   Cài đặt demo lưu theo tài khoản tại `mypet_settings_<userId>`: trang sau đăng nhập, thứ tự bài kiến thức, tùy chọn ghi nhớ bộ lọc, thú cưng ưu tiên, giảm chuyển động và các khối trang chủ.
    Bộ lọc kiến thức đã ghi nhớ được lưu riêng tại `mypet_knowledge_filters_<userId>`.
    Giảm chuyển động cũng tuân theo cài đặt thiết bị; khi tắt tùy chọn, một số hiệu ứng trở lại sau khi tải lại trang.
    Trang cài đặt có tìm nhanh không phân biệt dấu; lọc chỉ thay đổi phần hiển thị, không làm mất các lựa chọn chưa lưu.
@@ -176,7 +176,8 @@ mypet-home/
 ## Những gì đã chạy được (frontend)
 
 - **Header:** bấm từng mục để mở mega menu; tên tài khoản mở menu hồ sơ, cài đặt và đăng xuất. Bấm ra ngoài hoặc nhấn `Esc` để đóng; các kênh hỗ trợ trực tiếp là demo.
-- **Trang chủ:** lối tắt nằm dưới banner; dữ liệu cơ sở thú y và tin thất lạc là minh họa, không dựa trên vị trí hiện tại.
+- **Trang chủ:** lối tắt nằm dưới banner; khi đăng nhập, mục tổng quan hiển thị số hồ sơ, thú cưng ưu tiên và liên kết hoạt động theo tài khoản demo. Dữ liệu cơ sở thú y và tin thất lạc là minh họa, không dựa trên vị trí hiện tại.
+- **Tùy chỉnh trang chủ:** trong cài đặt tài khoản, có thể ẩn giới thiệu hồ sơ, cộng đồng và bài viết; banner, lối tắt và mục thất lạc luôn hiển thị. Liên kết trực tiếp đến một khối bị ẩn tạm thời hiển thị khối đó.
 - **Banner trang Đại sứ phủ kín màn hình (bản thử, dùng GSAP + Observer từ CDN):** đang ở banner mà cuộn / vuốt xuống
   (hoặc phím ↓ PageDown Space) thì nội dung hiện ngay tại chỗ banner, banner được gỡ khỏi trang.
   Ở đầu trang cuộn / vuốt lên tiếp thì banner hiện lại. Nếu không tải được GSAP hoặc bật giảm chuyển động,
@@ -197,7 +198,7 @@ mypet-home/
 - **Hồ sơ mẫu:** bấm tab Tổng quan / Sức khỏe / Lịch sử (dùng được cả phím mũi tên).
 - **Sửa hồ sơ thú cưng:** từ hồ sơ của bé chọn “Sửa hồ sơ” để cập nhật thông tin cơ bản trong `add-pet.html`; PetID và dữ liệu sức khỏe hiện có không bị thay đổi.
 - **Form nhận tin:** kiểm tra định dạng email và ô đồng ý.
-- **Kiến thức:** đăng nhập để viết bài demo với tiêu đề, tóm tắt, nội dung và tag. Bộ chọn gợi ý tag có sẵn, cảnh báo tag gần giống và cho tạo tag mới; tag mới chỉ xuất hiện trong bộ lọc sau khi lưu bài. Bài được lưu cục bộ và xuất hiện trong bộ lọc, trang chi tiết và bốn bài mới nhất trên trang chủ.
+- **Kiến thức:** nhấn tiêu đề để mở bài viết; nhấn tag để lọc. Đăng nhập để viết bài demo với tiêu đề, tóm tắt, nội dung và tag. Bộ chọn gợi ý tag có sẵn, cảnh báo tag gần giống và cho tạo tag mới; tag mới chỉ xuất hiện trong bộ lọc sau khi lưu bài. Bài được lưu cục bộ và xuất hiện trong bộ lọc, trang chi tiết và bốn bài mới nhất trên trang chủ.
 - **Petshop:** banner đổi slide, đồng hồ Flash sale, tab "Gợi ý hôm nay" + Xem thêm, bộ lọc trang danh sách
   (Hợp với Milo, độ tuổi, kích cỡ, Freeship, giảm giá), chọn khối lượng/hương vị, số lượng, thêm vào giỏ.
 - **Thất lạc:** lọc theo trạng thái và loài, chuyển Danh sách/Bản đồ, form báo mất 4 bước có kiểm tra ô bắt buộc

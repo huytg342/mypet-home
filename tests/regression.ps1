@@ -119,7 +119,7 @@ check();
   Open-Page 'index.html'
   Test-Page 'Homepage: restored hero and newest four articles' @'
 const cards = [...document.querySelectorAll('#post-list article')];
-return !!document.querySelector('#hero') && !document.querySelector('#home-personal')
+return !!document.querySelector('#hero') && document.querySelector('#home-personal').hidden
   && document.querySelector('.header-link--account').getAttribute('href') === 'login.html'
   && cards.map(c => new URL(c.querySelector('.link-strong').href).searchParams.get('id')).join(',')
     === 'vaccin-nhac-lich,huuan-luyen-thu-cung,meo-uong-nuoc,chai-long';
@@ -137,7 +137,7 @@ return links[0].getAttribute('href') === 'emergency.html'
 '@
   $homeMobile = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
 const done = arguments[arguments.length - 1];
-const sizes = [[375, 667], [880, 800]];
+const sizes = [[375, 667], [880, 800], [1440, 900]];
 const results = [];
 function checkNext() {
   if (!sizes.length) { done(results); return; }
@@ -146,10 +146,22 @@ function checkNext() {
   frame.style = `width:${width}px;height:${height}px;border:0;position:absolute;left:-10000px`;
   frame.onload = () => {
     const doc = frame.contentDocument;
+    const hero = doc.querySelector('#hero').getBoundingClientRect();
+    const actionsFit = [...doc.querySelectorAll('.hero__dot')].every(dot => {
+      dot.click();
+      const active = doc.querySelector('.hero__slide.is-active');
+      return [...active.querySelectorAll('a')].every(link => {
+        const box = link.getBoundingClientRect();
+        return box.top >= hero.top && box.bottom <= hero.bottom && box.left >= hero.left && box.right <= hero.right;
+      });
+    });
     results.push({width, overflow:doc.documentElement.scrollWidth > width,
       headerScrolls:frame.contentWindow.getComputedStyle(doc.querySelector('.site-header')).position === 'static',
       headerHeight:doc.querySelector('.site-header').getBoundingClientRect().height,
-      navFits:doc.querySelector('#nav-list').scrollWidth <= doc.querySelector('#nav-list').clientWidth});
+      navFits:doc.querySelector('#nav-list').scrollWidth <= doc.querySelector('#nav-list').clientWidth,
+      fullWidth:Math.abs(hero.left) < 1 && Math.abs(hero.right - doc.documentElement.clientWidth) < 1,
+      flushWithHeader:Math.abs(hero.top - doc.querySelector('.site-header').getBoundingClientRect().bottom) < 1,
+      heroHeight:hero.height, actionsFit});
     frame.remove();
     checkNext();
   };
@@ -159,13 +171,26 @@ function checkNext() {
 checkNext();
 '@; args = @() }).value
   foreach ($size in $homeMobile) {
-    if ($size.overflow -or -not $size.headerScrolls -or
+    if ($size.overflow -or -not $size.fullWidth -or -not $size.flushWithHeader -or $size.heroHeight -ne 440 -or -not $size.actionsFit -or
+        ($size.width -le 900 -and -not $size.headerScrolls) -or
         ($size.width -eq 880 -and ($size.headerHeight -gt 300 -or -not $size.navFits))) {
-      throw "FAIL: Homepage responsive header: $($size | ConvertTo-Json -Compress)"
+      throw "FAIL: Homepage responsive layout: $($size | ConvertTo-Json -Compress)"
     }
   }
-  Write-Output 'PASS: Homepage: header fits mobile and tablet widths'
+  Write-Output 'PASS: Homepage: full-width banner and responsive header'
   $homeTag = (Send-Command 'WebDriver:ExecuteScript' @{ script = "return document.querySelector('#post-list .post-tag').href;"; args = @() }).value
+  Test-Page 'Homepage: article title links directly to the article' @'
+const card = document.querySelector('#post-list article');
+const link = card.querySelector('h3 a');
+const valid = link && link.textContent === card.querySelector('h3').textContent
+  && new URL(link.href).searchParams.get('id') === 'vaccin-nhac-lich'
+  && !card.textContent.includes('Đọc tiếp');
+if (valid) link.click();
+return !!valid;
+'@
+  Wait-Until 'Homepage article title did not open the article' {
+    (Send-Command 'WebDriver:ExecuteScript' @{ script = "return document.querySelector('#article-title')?.textContent.includes('vaccine cho chó') === true;"; args = @() }).value
+  }
   $null = Send-Command 'WebDriver:Navigate' @{ url = $homeTag }
   Test-Page 'Homepage: article tag opens filtered knowledge list' @'
 const tag = new URLSearchParams(location.search).get('tags');
@@ -178,6 +203,17 @@ return !!tag && !!document.querySelector(`[data-remove-selected-tag="${CSS.escap
 const ids = [...document.querySelectorAll('#knowledge-grid .link-strong')].map(a => new URL(a.href).searchParams.get('id'));
 return ids.length === 19 && ids.slice(0, 4).join(',') === 'vaccin-nhac-lich,huuan-luyen-thu-cung,meo-uong-nuoc,chai-long';
 '@
+  Test-Page 'Knowledge: article title links directly to the article' @'
+const cards = [...document.querySelectorAll('#knowledge-grid article')];
+const valid = cards.every(card => card.querySelector('h3 a.knowledge-title-link')
+  && !card.textContent.includes('Đọc tiếp'));
+if (valid) cards[0].querySelector('h3 a').click();
+return valid;
+'@
+  Wait-Until 'Knowledge article title did not open the article' {
+    (Send-Command 'WebDriver:ExecuteScript' @{ script = "return document.querySelector('#article-title')?.textContent.includes('vaccine cho chó') === true;"; args = @() }).value
+  }
+  Open-Page 'knowledge.html'
   Test-Page 'Knowledge: empty results preserve search width' @'
 const input = document.querySelector('#knowledge-search-input');
 const browser = document.querySelector('.knowledge-browser');
@@ -407,6 +443,55 @@ return JSON.parse(localStorage.getItem('mypet_session')).id === 'u1'
   && document.querySelectorAll('#pet-grid article').length === 10
   && document.querySelector('#account-pet-count').textContent.trim() === '10';
 '@
+  $homePersonal = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const keys = ['mypet_pets_u1', 'mypet_settings_u1', 'mypet_session'];
+const backup = keys.map(key => localStorage.getItem(key));
+const pets = JSON.stringify([{id:'cat&dog', name:'<Tên thử>'}, {id:'other', name:'Bé thứ hai'}]);
+const settings = JSON.stringify({version:1, loginDestination:'profile', knowledgeSort:'newest', preferredPet:'cat&dog'});
+localStorage.setItem(keys[0], pets);
+localStorage.setItem(keys[1], settings);
+const frame = document.createElement('iframe');
+frame.style = 'width:375px;height:667px;border:0;position:absolute;left:-10000px';
+frame.onload = () => {
+  const child = frame.contentWindow, doc = frame.contentDocument, storage = child.localStorage;
+  const section = doc.querySelector('#home-personal');
+  const petsText = doc.querySelector('#home-personal-pets');
+  const preferred = doc.querySelector('#home-personal-preferred');
+  const link = doc.querySelector('#home-personal-preferred-link');
+  const update = key => child.dispatchEvent(new child.StorageEvent('storage', {key}));
+  const initial = !section.hidden && petsText.textContent.includes('2 hồ sơ')
+    && preferred.textContent === '<Tên thử>' && !preferred.querySelector('img')
+    && new URL(link.href).searchParams.get('pet') === 'cat&dog'
+    && storage.getItem(keys[0]) === pets && storage.getItem(keys[1]) === settings
+    && doc.documentElement.scrollWidth <= child.innerWidth;
+  storage.setItem(keys[1], '{invalid'); update(keys[1]);
+  const badSettings = preferred.getAttribute('role') === 'alert' && petsText.textContent.includes('2 hồ sơ')
+    && storage.getItem(keys[1]) === '{invalid';
+  storage.setItem(keys[1], settings);
+  storage.setItem(keys[0], '{invalid'); update(keys[0]);
+  const badPets = petsText.getAttribute('role') === 'alert' && storage.getItem(keys[0]) === '{invalid';
+  storage.setItem(keys[0], pets);
+  storage.setItem(keys[1], JSON.stringify({version:1, loginDestination:'profile', knowledgeSort:'newest', preferredPet:'removed'}));
+  update(keys[1]);
+  const removed = preferred.textContent.includes('không còn') && link.getAttribute('href') === 'account-settings.html';
+  storage.setItem(keys[0], '[]');
+  storage.setItem(keys[1], JSON.stringify({version:1, loginDestination:'profile', knowledgeSort:'newest', preferredPet:''}));
+  update(keys[0]);
+  const empty = petsText.textContent.includes('chưa có') && preferred.textContent.includes('chưa chọn')
+    && link.getAttribute('href') === 'account-settings.html';
+  storage.setItem(keys[2], JSON.stringify({id:'u2', name:'Khác'})); update(keys[2]);
+  const switched = doc.querySelector('#home-personal-content').hidden
+    && doc.querySelector('#home-personal-session-error').textContent.includes('Tài khoản đã thay đổi');
+  keys.forEach((key, index) => backup[index] === null ? storage.removeItem(key) : storage.setItem(key, backup[index]));
+  frame.remove();
+  done(initial && badSettings && badPets && removed && empty && switched);
+};
+frame.src = 'index.html';
+document.body.appendChild(frame);
+'@; args = @() }).value
+  if (-not $homePersonal) { throw 'FAIL: Homepage account overview' }
+  Write-Output 'PASS: Homepage: account overview handles saved data, errors, empty pets and session changes'
   $logoutMobile = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
 const done = arguments[arguments.length - 1];
 const frame = document.createElement('iframe');
@@ -644,7 +729,8 @@ return true;
   Open-Page 'account-settings.html'
   Test-Page 'Settings: save preferences per account' @'
 const form = document.querySelector('#account-settings-form');
-const migrated = form.elements.preferredPet.value === '';
+const migrated = form.elements.preferredPet.value === ''
+  && ['homeProfilePromo', 'homeCommunity', 'homeKnowledge'].every(name => form.elements[name].checked);
 form.elements.loginDestination.value = 'knowledge';
 form.elements.knowledgeSort.value = 'oldest';
 form.elements.preferredPet.value = 'luna';
@@ -668,8 +754,85 @@ update('khong tim thay 123');
 const empty = visibleFields().length === 0
   && document.querySelector('#settings-search-status').textContent.includes('Không tìm thấy');
 update('');
-return filtered && groupMatch && optionMatch && empty && visibleFields().length === 5
+return filtered && groupMatch && optionMatch && empty && visibleFields().length === 8
   && document.querySelector('#settings-search-status').textContent === '';
+'@
+  Test-Page 'Settings: save homepage sections per account' @'
+const form = document.querySelector('#account-settings-form');
+['homeProfilePromo', 'homeCommunity', 'homeKnowledge'].forEach(name => { form.elements[name].checked = false; });
+form.requestSubmit();
+const settings = JSON.parse(localStorage.getItem('mypet_settings_u1'));
+return ['homeProfilePromo', 'homeCommunity', 'homeKnowledge'].every(name => settings[name] === false)
+  && document.querySelector('#account-settings-message').textContent.includes('Đã lưu');
+'@
+  $homeSections = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const frame = document.createElement('iframe');
+frame.style = 'width:375px;height:667px;border:0;position:absolute;left:-10000px';
+const timer = setTimeout(() => { frame.remove(); done(false); }, 7000);
+frame.onload = () => {
+  const child = frame.contentWindow, doc = frame.contentDocument, storage = child.localStorage;
+  const sections = [...doc.querySelectorAll('[data-home-section]')];
+  const initial = sections.length === 3 && sections.every(section => section.hidden)
+    && !doc.querySelector('#lost').hidden && !doc.querySelector('.quick-wrap').hidden
+    && !doc.querySelector('.hero').hidden;
+  const savedSettings = storage.getItem('mypet_settings_u1');
+  let phase = 1, synced = false;
+  child.addEventListener('storage', event => {
+    if (event.key !== 'mypet_settings_u1') return;
+    if (phase === 1) {
+      synced = !doc.querySelector('[data-home-section="homeCommunity"]').hidden
+        && doc.querySelector('[data-home-section="homeProfilePromo"]').hidden;
+      phase = 2;
+      localStorage.setItem('mypet_settings_u1', savedSettings);
+    } else if (phase === 2) {
+      phase = 3;
+      synced = synced && sections.every(section => section.hidden);
+      doc.querySelector('.quick__item[href="#blog"]').click();
+    }
+  });
+  child.addEventListener('hashchange', () => {
+    const blog = doc.querySelector('#blog');
+    const deepLink = !blog.hidden && sections.filter(section => section !== blog).every(section => section.hidden);
+    storage.setItem('mypet_settings_u1', '{invalid');
+    child.dispatchEvent(new child.StorageEvent('storage', {key:'mypet_settings_u1'}));
+    const corrupt = !doc.querySelector('#home-preferences-error').hidden
+      && storage.getItem('mypet_settings_u1') === '{invalid' && sections[0].hidden;
+    storage.setItem('mypet_settings_u1', savedSettings);
+    child.dispatchEvent(new child.StorageEvent('storage', {key:'mypet_settings_u1'}));
+    const recovered = doc.querySelector('#home-preferences-error').hidden && !blog.hidden;
+    const session = storage.getItem('mypet_session');
+    const otherSettings = storage.getItem('mypet_settings_u2');
+    storage.setItem('mypet_settings_u2', JSON.stringify({version:1, loginDestination:'profile', knowledgeSort:'newest'}));
+    storage.setItem('mypet_session', JSON.stringify({id:'u2', name:'Khác'}));
+    child.dispatchEvent(new child.StorageEvent('storage', {key:'mypet_session'}));
+    const isolated = sections.every(section => !section.hidden);
+    storage.setItem('mypet_session', session);
+    if (otherSettings === null) storage.removeItem('mypet_settings_u2');
+    else storage.setItem('mypet_settings_u2', otherSettings);
+    clearTimeout(timer);
+    frame.remove();
+    done(initial && synced && deepLink && corrupt && recovered && isolated);
+  }, {once:true});
+  const changed = JSON.parse(savedSettings);
+  changed.homeCommunity = true;
+  localStorage.setItem('mypet_settings_u1', JSON.stringify(changed));
+};
+frame.src = 'index.html';
+document.body.appendChild(frame);
+'@; args = @() }).value
+  if (-not $homeSections) { throw 'FAIL: Homepage section preferences and deep link' }
+  Write-Output 'PASS: Homepage: section preferences, deep link, errors and account isolation'
+  Test-Page 'Settings: restore visible homepage sections' @'
+const form = document.querySelector('#account-settings-form');
+document.querySelector('#settings-defaults').click();
+const pending = ['homeProfilePromo', 'homeCommunity', 'homeKnowledge'].every(name => form.elements[name].checked)
+  && JSON.parse(localStorage.getItem('mypet_settings_u1')).homeKnowledge === false;
+form.elements.loginDestination.value = 'knowledge';
+form.elements.knowledgeSort.value = 'oldest';
+form.elements.preferredPet.value = 'luna';
+form.requestSubmit();
+return pending && JSON.parse(localStorage.getItem('mypet_settings_u1')).homeKnowledge === true;
 '@
   Test-Page 'Settings: filtering preserves unsaved fields and saving includes hidden values' @'
 const form = document.querySelector('#account-settings-form');
@@ -1410,7 +1573,7 @@ return ok;
 '@
   Open-Page 'index.html'
   Test-Page 'Homepage: restored hero after login' @'
-return !!document.querySelector('#hero') && !document.querySelector('#home-personal')
+return !!document.querySelector('#hero') && !document.querySelector('#home-personal').hidden
   && document.querySelector('.header-link--account').getAttribute('aria-controls') === 'account-menu'
   && document.querySelector('.account-text__action').textContent === 'Nguyễn Văn An';
 '@
@@ -1960,6 +2123,8 @@ return document.querySelector('#article-title').textContent === 'Bài viết th�
   Test-Page 'Knowledge: local article participates in tag filtering' @'
 return document.querySelectorAll('#knowledge-grid article').length === 1
   && document.querySelector('#knowledge-grid article h3').textContent === 'Bài viết thử nghiệm'
+  && new URL(document.querySelector('#knowledge-grid article h3 a').href).searchParams.get('id')
+    === JSON.parse(localStorage.getItem('mypet_knowledge_posts'))[0].id
   && !!document.querySelector('[data-remove-selected-tag="Tag mới"]')
   && [...document.querySelector('#knowledge-author').options].some(o => o.value === 'Tác giả thử nghiệm');
 '@
@@ -1973,6 +2138,8 @@ return true;
   Test-Page 'Knowledge: newest local article appears on homepage' @'
 return document.querySelectorAll('#post-list article').length === 4
   && document.querySelector('#post-list article h3').textContent === 'Bài viết thử nghiệm'
+  && new URL(document.querySelector('#post-list article h3 a').href).searchParams.get('id')
+    === JSON.parse(localStorage.getItem('mypet_knowledge_posts'))[0].id
   && document.querySelector('#post-list article .knowledge-local-label').textContent.includes('trình duyệt');
 '@
   Open-Page 'knowledge.html' ('?q=' + [uri]::EscapeDataString('dongbo-test') + '&tags=' + [uri]::EscapeDataString('Chó'))

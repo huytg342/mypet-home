@@ -392,11 +392,10 @@ function render() {
         <div class="card__img card__img--warm">Ảnh minh họa</div>
         <div class="card__body">
           <div class="knowledge-card__tags">${renderPostTags(post)}</div>
-          <h3 class="card__title">${esc(post.title)}</h3>
+          <h3 class="card__title"><a class="link-strong knowledge-title-link" href="knowledge-detail.html?id=${encodeURIComponent(post.id)}">${esc(post.title)}</a></h3>
           <p class="post-desc">${esc(post.desc)}</p>
           <div class="knowledge-card__meta">${esc(post.author)} · ${new Date(`${post.createdAt}T00:00:00`).toLocaleDateString('vi-VN')} · ${post.minutes} phút đọc</div>
           ${post.source === 'local' ? '<span class="knowledge-local-label">Bài viết demo · Chỉ trên trình duyệt này</span>' : ''}
-          <a class="link-strong" href="knowledge-detail.html?id=${encodeURIComponent(post.id)}">Đọc tiếp →</a>
         </div>
       </article>`).join('')
     : `<div class="empty-state knowledge-empty"><strong>Không tìm thấy bài viết phù hợp</strong><p class="muted">${esc(emptyHint)}</p><button type="button" class="btn btn--outline btn--sm" data-clear-all>Xóa bộ lọc</button></div>`;

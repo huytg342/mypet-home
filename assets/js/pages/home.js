@@ -58,6 +58,120 @@ hero.addEventListener('focusout', () => { pausedByFocus = false; });
 goTo(0);
 requestAnimationFrame(tick);
 
+/* ---------- TỔNG QUAN TÀI KHOẢN ---------- */
+(() => {
+  const section = $('#home-personal');
+  const content = $('#home-personal-content');
+  const sessionError = $('#home-personal-session-error');
+  const petsMessage = $('#home-personal-pets');
+  const preferredMessage = $('#home-personal-preferred');
+  const preferredLink = $('#home-personal-preferred-link');
+  let userId;
+  try {
+    userId = AccountStorage.readSession()?.id;
+  } catch (error) {
+    console.error('[MyPet] Không thể đọc phiên để tải tổng quan.', error);
+    section.hidden = false;
+    content.hidden = true;
+    sessionError.hidden = false;
+    sessionError.textContent = 'Không thể đọc phiên đăng nhập. Hãy kiểm tra dữ liệu trình duyệt.';
+    return;
+  }
+  if (!userId) return;
+  section.hidden = false;
+
+  function render() {
+    try {
+      if (AccountStorage.readSession()?.id !== userId) {
+        content.hidden = true;
+        sessionError.hidden = false;
+        sessionError.textContent = 'Tài khoản đã thay đổi. Hãy tải lại trang để xem tổng quan.';
+        return;
+      }
+    } catch (error) {
+      console.error('[MyPet] Không thể kiểm tra phiên để tải tổng quan.', error);
+      content.hidden = true;
+      sessionError.hidden = false;
+      sessionError.textContent = 'Không thể kiểm tra phiên đăng nhập. Hãy tải lại trang.';
+      return;
+    }
+    content.hidden = false;
+    sessionError.hidden = true;
+    let pets;
+    try {
+      pets = UserSettings.readPets(userId);
+      petsMessage.removeAttribute('role');
+      petsMessage.textContent = pets.length ? `${pets.length} hồ sơ thú cưng.` : 'Bạn chưa có hồ sơ thú cưng.';
+    } catch (error) {
+      console.error('[MyPet] Không thể tải thú cưng trong tổng quan.', error);
+      petsMessage.setAttribute('role', 'alert');
+      petsMessage.textContent = 'Không thể tải hồ sơ thú cưng. Hãy kiểm tra dữ liệu trình duyệt.';
+    }
+    preferredLink.hidden = true;
+    preferredMessage.removeAttribute('role');
+    try {
+      const preferredPet = UserSettings.read(userId).settings.preferredPet;
+      if (!preferredPet) {
+        preferredMessage.textContent = 'Bạn chưa chọn thú cưng ưu tiên.';
+        preferredLink.href = 'account-settings.html';
+        preferredLink.textContent = 'Chọn thú cưng ưu tiên';
+        preferredLink.hidden = false;
+      } else if (pets) {
+        const pet = pets.find((item) => item.id === preferredPet);
+        preferredMessage.textContent = pet ? pet.name : 'Thú cưng ưu tiên không còn trong danh sách.';
+        preferredLink.href = pet ? `pet-profile.html?pet=${encodeURIComponent(pet.id)}` : 'account-settings.html';
+        preferredLink.textContent = pet ? 'Xem hồ sơ →' : 'Chọn lại trong cài đặt →';
+        preferredLink.hidden = false;
+      } else {
+        preferredMessage.setAttribute('role', 'alert');
+        preferredMessage.textContent = 'Không thể xác định thú cưng ưu tiên khi danh sách không khả dụng.';
+      }
+    } catch (error) {
+      console.error('[MyPet] Không thể tải thú cưng ưu tiên trong tổng quan.', error);
+      preferredMessage.setAttribute('role', 'alert');
+      preferredMessage.textContent = 'Không thể tải cài đặt thú cưng ưu tiên. Hãy kiểm tra dữ liệu trình duyệt.';
+    }
+  }
+
+  render();
+  window.addEventListener('storage', (event) => {
+    if (event.key === null || [AccountStorage.sessionKey, UserSettings.key(userId), `mypet_pets_${userId}`].includes(event.key)) render();
+  });
+})();
+
+(() => {
+  const sections = $$('[data-home-section]');
+  const notice = $('#home-preferences-error');
+
+  function applyHomeSections() {
+    try {
+      const userId = UserSettings.sessionId();
+      const settings = userId ? UserSettings.read(userId).settings : UserSettings.defaults;
+      const anchor = document.getElementById(location.hash.slice(1));
+      sections.forEach((section) => {
+        section.hidden = !settings[section.dataset.homeSection] && !(anchor && section.contains(anchor));
+      });
+      notice.hidden = true;
+      notice.textContent = '';
+    } catch (error) {
+      console.error('[MyPet] Không thể tải tùy chọn trang chủ.', error);
+      notice.textContent = 'Không thể áp dụng tùy chọn trang chủ. Hãy kiểm tra dữ liệu trình duyệt.';
+      notice.hidden = false;
+    }
+  }
+
+  applyHomeSections();
+  window.addEventListener('storage', (event) => {
+    if (event.key === null || event.key === 'mypet_session' || event.key.startsWith('mypet_settings_')) applyHomeSections();
+  });
+  window.addEventListener('hashchange', () => {
+    const anchor = document.getElementById(location.hash.slice(1));
+    const wasHidden = anchor && sections.some((section) => section.hidden && section.contains(anchor));
+    applyHomeSections();
+    if (wasHidden && !anchor.closest('[hidden]')) anchor.scrollIntoView();
+  });
+})();
+
 /* ---------- 5. CƠ SỞ THÚ Y + BỘ LỌC ---------- */
 const filters = {
   sort: null,               // 'rating' | null
@@ -212,11 +326,10 @@ $('#post-list').innerHTML = homePosts
     <div class="card__img card__img--warm">Ảnh minh họa</div>
     <div class="card__body">
       <a class="post-tag" href="knowledge.html?tags=${encodeURIComponent(p.tag)}">${esc(p.tag)}</a>
-      <h3 class="card__title">${esc(p.title)}</h3>
+      <h3 class="card__title"><a class="link-strong knowledge-title-link" href="knowledge-detail.html?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></h3>
       <p class="post-desc">${esc(p.desc)}</p>
       <div class="knowledge-card__meta">${esc(p.author)} · ${new Date(`${p.createdAt}T00:00:00`).toLocaleDateString('vi-VN')}</div>
       ${p.source === 'local' ? '<span class="knowledge-local-label">Bài viết demo · Chỉ trên trình duyệt này</span>' : ''}
-      <a class="link-strong" href="knowledge-detail.html?id=${encodeURIComponent(p.id)}">Đọc tiếp →</a>
     </div>
   </article>`).join('');
 

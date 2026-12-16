@@ -354,7 +354,15 @@ html.home-fs .quick-wrap { display: flow-root; z-index: 2; }   /* flow-root: gi�
 .quick__item:hover { background: var(--bg); text-decoration: none; }
 .quick__icon { flex: none; color: var(--green-dark); line-height: 0; }   /* chỉ icon, không khung (giống .mega-card__icon) */
 body[data-page="home"] .quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-body[data-page="home"] .hero__frame { height: 440px; }
+body[data-page="home"] .hero { padding-top: 0; }
+body[data-page="home"] .hero > .container { max-width: none; padding: 0; }
+body[data-page="home"] .hero__frame { height: 440px; border-radius: 0; }
+.home-personal__panel { margin-top: 20px; padding: 24px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+.home-personal__panel h2 { font-size: 22px; }
+.home-personal__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 16px; }
+.home-personal__grid h3 { font-size: 16px; }
+.home-personal__grid p { margin: 6px 0; color: var(--text-2); overflow-wrap: anywhere; }
+.home-personal__error { margin-top: 12px; color: var(--state-error); }
 
 /* Lưới thẻ dùng chung */
 /* 4 cột trên màn hình rộng để 4 thẻ luôn giãn đủ chiều ngang; màn hình hẹp giảm dần số cột */
@@ -649,6 +657,7 @@ body.knowledge-tag-modal-open { overflow: hidden; }
 .knowledge-card__tags .post-tag:hover,
 .knowledge-article__tags .post-tag:hover { background: var(--green-dark); color: var(--white); }
 .knowledge-card__meta { margin-top: 8px; color: var(--muted); font-size: 12px; }
+.knowledge-title-link { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 1024px) {
   .knowledge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .knowledge-advanced__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1022,6 +1031,7 @@ body.knowledge-tag-modal-open { overflow: hidden; }
 @media (max-width: 600px) {
   body[data-page="home"] .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body[data-page="home"] .quick__item { padding: 12px 8px; }
+  .home-personal__grid { grid-template-columns: 1fr; }
   :root { --gutter: 16px; }
   .logo__tagline { display: none; }
   .header-actions .dropdown, .account-text { display: none; }

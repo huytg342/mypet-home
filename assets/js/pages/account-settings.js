@@ -46,7 +46,8 @@ function formSettings() {
     knowledgeSort: settingsForm.elements.namedItem('knowledgeSort').value,
     preferredPet: settingsForm.elements.namedItem('preferredPet').value,
     rememberKnowledgeFilters: settingsForm.elements.namedItem('rememberKnowledgeFilters').checked,
-    motion: settingsForm.elements.namedItem('motion').value
+    motion: settingsForm.elements.namedItem('motion').value,
+    ...Object.fromEntries(UserSettings.homeSectionKeys.map((name) => [name, settingsForm.elements.namedItem(name).checked]))
   };
 }
 
@@ -56,6 +57,7 @@ function applySettings(settings) {
   settingsForm.elements.namedItem('preferredPet').value = settings.preferredPet;
   settingsForm.elements.namedItem('rememberKnowledgeFilters').checked = settings.rememberKnowledgeFilters;
   settingsForm.elements.namedItem('motion').value = settings.motion;
+  UserSettings.homeSectionKeys.forEach((name) => { settingsForm.elements.namedItem(name).checked = settings[name]; });
 }
 
 try {
