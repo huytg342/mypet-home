@@ -1,6 +1,7 @@
 const UserSettings = (() => {
   const homeSectionKeys = Object.freeze(['homeProfilePromo', 'homeCommunity', 'homeKnowledge']);
   const defaults = Object.freeze({ version: 1, loginDestination: 'profile', knowledgeSort: 'newest', preferredPet: '', rememberKnowledgeFilters: false, motion: 'system',
+    settingsTheme: 'light', settingsTextSize: 'normal', settingsDensity: 'comfortable',
     homeProfilePromo: true, homeCommunity: true, homeKnowledge: true, homeSectionOrder: homeSectionKeys });
   const validHomeOrder = (order) => Array.isArray(order) && order.length === homeSectionKeys.length
     && new Set(order).size === homeSectionKeys.length && order.every((name) => homeSectionKeys.includes(name));
@@ -34,6 +35,9 @@ const UserSettings = (() => {
       || (settings.rememberKnowledgeFilters !== undefined && typeof settings.rememberKnowledgeFilters !== 'boolean')
       || homeSectionKeys.some((name) => settings[name] !== undefined && typeof settings[name] !== 'boolean')
       || (settings.homeSectionOrder !== undefined && !validHomeOrder(settings.homeSectionOrder))
+      || (settings.settingsTheme !== undefined && !['light', 'dark'].includes(settings.settingsTheme))
+      || (settings.settingsTextSize !== undefined && !['normal', 'large'].includes(settings.settingsTextSize))
+      || (settings.settingsDensity !== undefined && !['comfortable', 'compact'].includes(settings.settingsDensity))
       || (settings.motion !== undefined && !['system', 'reduce'].includes(settings.motion))) {
       throw new TypeError('Cài đặt tài khoản không hợp lệ.');
     }
@@ -60,6 +64,9 @@ const UserSettings = (() => {
       || typeof settings.preferredPet !== 'string' || typeof settings.rememberKnowledgeFilters !== 'boolean'
       || homeSectionKeys.some((name) => typeof settings[name] !== 'boolean')
       || !validHomeOrder(settings.homeSectionOrder)
+      || !['light', 'dark'].includes(settings.settingsTheme)
+      || !['normal', 'large'].includes(settings.settingsTextSize)
+      || !['comfortable', 'compact'].includes(settings.settingsDensity)
       || !['system', 'reduce'].includes(settings.motion)) {
       throw new TypeError('Cài đặt tài khoản không hợp lệ.');
     }
@@ -69,6 +76,19 @@ const UserSettings = (() => {
 
   const systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let reducedMotion = systemMotion.matches;
+
+  function applySettingsDisplay() {
+    if (!location.pathname.endsWith('/account-settings.html')) return;
+    try {
+      const userId = sessionId();
+      const settings = userId ? read(userId).settings : defaults;
+      document.documentElement.dataset.settingsTheme = settings.settingsTheme;
+      document.documentElement.dataset.settingsTextSize = settings.settingsTextSize;
+      document.documentElement.dataset.settingsDensity = settings.settingsDensity;
+    } catch (error) {
+      console.error('[MyPet] Không thể tải giao diện cài đặt.', error);
+    }
+  }
 
   function applyMotion() {
     let accountReduce = false;
@@ -87,12 +107,16 @@ const UserSettings = (() => {
   }
 
   window.addEventListener('storage', (event) => {
-    if (event.key === null || event.key === 'mypet_session' || event.key.startsWith('mypet_settings_')) applyMotion();
+    if (event.key === null || event.key === 'mypet_session' || event.key.startsWith('mypet_settings_')) {
+      applyMotion();
+      applySettingsDisplay();
+    }
   });
   systemMotion.addEventListener('change', applyMotion);
   applyMotion();
+  applySettingsDisplay();
 
-  return { defaults, destinations, homeSectionKeys, key, sessionId, read, readPets, save, applyMotion,
+  return { defaults, destinations, homeSectionKeys, key, sessionId, read, readPets, save, applyMotion, applySettingsDisplay,
     prefersReducedMotion: () => reducedMotion,
     scrollBehavior: () => reducedMotion ? 'instant' : 'smooth' };
 })();

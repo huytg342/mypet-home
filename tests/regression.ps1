@@ -808,15 +808,91 @@ update('LOC kien thuc');
 const filtered = visibleFields().map(field => field.htmlFor).join(',') === 'settings-remember-filters'
   && document.querySelector('#settings-search-status').textContent.includes('1 cài đặt');
 update('tro nang');
-const groupMatch = visibleFields().map(field => field.htmlFor).join(',') === 'settings-motion';
+const groupMatch = visibleFields().map(field => field.htmlFor).join(',')
+  === 'settings-theme,settings-text-size,settings-density,settings-motion';
 update('cu nhat');
 const optionMatch = visibleFields().map(field => field.htmlFor).join(',') === 'settings-sort';
 update('khong tim thay 123');
 const empty = visibleFields().length === 0
   && document.querySelector('#settings-search-status').textContent.includes('Không tìm thấy');
 update('');
-return filtered && groupMatch && optionMatch && empty && visibleFields().length === 9
+return filtered && groupMatch && optionMatch && empty && visibleFields().length === 12
   && document.querySelector('#settings-search-status').textContent === '';
+'@
+  Test-Page 'Settings: display preferences preserve defaults and apply on save' @'
+const form = document.querySelector('#account-settings-form');
+const root = document.documentElement;
+const field = document.querySelector('label[for="settings-motion"]');
+const originalSize = parseFloat(getComputedStyle(field).fontSize);
+const originalMargin = parseFloat(getComputedStyle(field).marginTop);
+const defaults = root.dataset.settingsTheme === 'light' && root.dataset.settingsTextSize === 'normal'
+  && root.dataset.settingsDensity === 'comfortable';
+form.elements.settingsTheme.value = 'dark';
+form.elements.settingsTextSize.value = 'large';
+form.elements.settingsDensity.value = 'compact';
+const unchanged = root.dataset.settingsTheme === 'light';
+form.requestSubmit();
+const stored = JSON.parse(localStorage.getItem('mypet_settings_u1'));
+return defaults && unchanged && stored.settingsTheme === 'dark' && stored.settingsTextSize === 'large'
+  && stored.settingsDensity === 'compact' && root.dataset.settingsTheme === 'dark'
+  && parseFloat(getComputedStyle(field).fontSize) >= originalSize * 1.24
+  && parseFloat(getComputedStyle(field).marginTop) < originalMargin;
+'@
+  $displayMobile = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1], frames = [];
+const timer = setTimeout(() => { frames.forEach(frame => frame.remove()); done(false); }, 7000);
+function frameFor(src) {
+  return new Promise(resolve => {
+    const frame = document.createElement('iframe');
+    frames.push(frame);
+    frame.style = 'width:375px;height:800px;border:0;position:absolute;left:-10000px';
+    frame.onload = () => resolve(frame);
+    frame.src = src;
+    document.body.appendChild(frame);
+  });
+}
+function contrast(foreground, background) {
+  const luminance = color => {
+    const channels = color.match(/\d+/g).slice(0, 3).map(Number).map(n => {
+      const v = n / 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  };
+  const a = luminance(foreground), b = luminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+Promise.all([frameFor('account-settings.html'), frameFor('index.html')]).then(([settings, home]) => {
+  const doc = settings.contentDocument, win = settings.contentWindow, root = doc.documentElement;
+  const panel = doc.querySelector('.account-settings__panel');
+  const label = doc.querySelector('label[for="settings-theme"]');
+  const select = doc.querySelector('#settings-theme');
+  const search = doc.querySelector('#settings-search');
+  search.value = 'tro nang';
+  search.dispatchEvent(new Event('input', { bubbles: true }));
+  const status = doc.querySelector('#settings-search-status');
+  const panelStyle = win.getComputedStyle(panel), labelStyle = win.getComputedStyle(label), selectStyle = win.getComputedStyle(select);
+  const ok = root.dataset.settingsTheme === 'dark' && root.dataset.settingsTextSize === 'large'
+    && root.dataset.settingsDensity === 'compact' && !home.contentDocument.documentElement.hasAttribute('data-settings-theme')
+    && root.scrollWidth <= win.innerWidth && select.getBoundingClientRect().height >= 44
+    && contrast(labelStyle.color, panelStyle.backgroundColor) >= 4.5
+    && contrast(win.getComputedStyle(status).color, panelStyle.backgroundColor) >= 4.5
+    && contrast(selectStyle.color, selectStyle.backgroundColor) >= 4.5;
+  clearTimeout(timer);
+  frames.forEach(frame => frame.remove());
+  done(ok);
+});
+'@; args = @() }).value
+  if (-not $displayMobile) { throw 'FAIL: Settings display preferences on mobile' }
+  Write-Output 'PASS: Settings: display preferences persist, fit mobile and retain contrast'
+  Test-Page 'Settings: restore display defaults' @'
+const form = document.querySelector('#account-settings-form');
+form.elements.settingsTheme.value = 'light';
+form.elements.settingsTextSize.value = 'normal';
+form.elements.settingsDensity.value = 'comfortable';
+form.requestSubmit();
+return document.documentElement.dataset.settingsTheme === 'light'
+  && document.documentElement.dataset.settingsTextSize === 'normal';
 '@
   Test-Page 'Settings: save homepage sections per account' @'
 const form = document.querySelector('#account-settings-form');

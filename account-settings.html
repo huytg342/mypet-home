@@ -88,6 +88,26 @@
       </section>
       <section class="account-settings__group" data-settings-group aria-labelledby="settings-accessibility-title">
         <h3 id="settings-accessibility-title">Giao diện và trợ năng</h3>
+        <p class="account-settings__scope">Các tùy chọn giao diện dưới đây hiện chỉ áp dụng cho nội dung trang Cài đặt; các trang khác sẽ được hỗ trợ sau.</p>
+        <label class="account-settings__field" for="settings-theme">Giao diện trang Cài đặt
+          <select id="settings-theme" name="settingsTheme">
+            <option value="light">Sáng</option>
+            <option value="dark">Tối</option>
+          </select>
+        </label>
+        <label class="account-settings__field" for="settings-text-size">Cỡ chữ trang Cài đặt
+          <select id="settings-text-size" name="settingsTextSize">
+            <option value="normal">Bình thường</option>
+            <option value="large">Lớn hơn</option>
+          </select>
+        </label>
+        <label class="account-settings__field" for="settings-density">Mật độ trang Cài đặt
+          <select id="settings-density" name="settingsDensity">
+            <option value="comfortable">Thoáng</option>
+            <option value="compact">Gọn</option>
+          </select>
+          <span>Mật độ gọn giảm khoảng cách, không thu nhỏ nút và ô nhập.</span>
+        </label>
         <label class="account-settings__field" for="settings-motion">Chuyển động
           <select id="settings-motion" name="motion">
             <option value="system">Theo cài đặt thiết bị</option>

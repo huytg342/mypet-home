@@ -111,6 +111,9 @@ function formSettings() {
     preferredPet: settingsForm.elements.namedItem('preferredPet').value,
     rememberKnowledgeFilters: settingsForm.elements.namedItem('rememberKnowledgeFilters').checked,
     motion: settingsForm.elements.namedItem('motion').value,
+    settingsTheme: settingsForm.elements.namedItem('settingsTheme').value,
+    settingsTextSize: settingsForm.elements.namedItem('settingsTextSize').value,
+    settingsDensity: settingsForm.elements.namedItem('settingsDensity').value,
     ...Object.fromEntries(UserSettings.homeSectionKeys.map((name) => [name, settingsForm.elements.namedItem(name).checked])),
     homeSectionOrder: $$('[data-home-order]', homeOrder).map((item) => item.dataset.homeOrder)
   };
@@ -122,6 +125,9 @@ function applySettings(settings) {
   settingsForm.elements.namedItem('preferredPet').value = settings.preferredPet;
   settingsForm.elements.namedItem('rememberKnowledgeFilters').checked = settings.rememberKnowledgeFilters;
   settingsForm.elements.namedItem('motion').value = settings.motion;
+  settingsForm.elements.namedItem('settingsTheme').value = settings.settingsTheme;
+  settingsForm.elements.namedItem('settingsTextSize').value = settings.settingsTextSize;
+  settingsForm.elements.namedItem('settingsDensity').value = settings.settingsDensity;
   UserSettings.homeSectionKeys.forEach((name) => { settingsForm.elements.namedItem(name).checked = settings[name]; });
   settings.homeSectionOrder.forEach((name) => homeOrder.appendChild($(`[data-home-order="${name}"]`, homeOrder)));
   updateHomeOrderButtons();
@@ -178,6 +184,7 @@ settingsForm.addEventListener('submit', (event) => {
       settingsRaw = UserSettings.read(settingsUserId).raw;
       initialSettings = JSON.stringify(formSettings());
       UserSettings.applyMotion();
+      UserSettings.applySettingsDisplay();
       showSettingsMessage('Đã lưu cài đặt trên thiết bị này.');
     }
   } catch (error) {

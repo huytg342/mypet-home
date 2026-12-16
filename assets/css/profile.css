@@ -382,6 +382,43 @@
 .home-order button { min-width: 44px; min-height: 44px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--white); color: var(--green-darker); font-size: 20px; font-weight: 700; }
 .home-order button:disabled { opacity: .4; cursor: not-allowed; }
 .account-settings__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.account-settings__scope { margin-top: 8px; color: var(--text-2); }
+
+html[data-settings-theme="dark"] body { background: #101D2B; }
+html[data-settings-theme="dark"] .account-settings {
+  color-scheme: dark;
+  --white: #1B2B3D;
+  --bg: #101D2B;
+  --navy: #EFF6FF;
+  --text: #E9F1FB;
+  --text-2: #C3D0DD;
+  --muted: #B8C5D5;
+  --line: #3D5065;
+  --line-2: #62788D;
+  --green-dark: #8CDAB3;
+  --green-darker: #A8EDC8;
+  --mint: #28463D;
+  color: var(--text);
+}
+html[data-settings-theme="dark"] .account-settings .btn--primary { color: #0B2419; }
+html[data-settings-theme="dark"] .account-settings .account-profile__message[data-state="error"] { color: #FFB4A9; }
+
+html[data-settings-text-size="large"] .account-settings { font-size: 20px; }
+html[data-settings-text-size="large"] .account-settings .breadcrumb,
+html[data-settings-text-size="large"] .account-settings .eyebrow { font-size: 16.25px; }
+html[data-settings-text-size="large"] .account-settings .page-title { font-size: 40px; }
+html[data-settings-text-size="large"] .account-settings__panel h2 { font-size: 25px; }
+html[data-settings-text-size="large"] .account-settings__group h3 { font-size: 21.25px; }
+html[data-settings-text-size="large"] .account-settings__field span { font-size: 16.25px; }
+html[data-settings-text-size="large"] .account-settings__field .account-settings__check { font-size: 20px; }
+html[data-settings-text-size="large"] .account-settings__field .home-order__label { font-size: 18.75px; }
+html[data-settings-text-size="large"] .account-settings__field .home-order__handle { font-size: 30px; }
+html[data-settings-text-size="large"] .account-settings__actions .btn { height: auto; min-height: 52px; padding-block: 10px; font-size: 20px; white-space: normal; }
+html[data-settings-text-size="large"] .account-settings .account-profile__message { font-size: 16.25px; }
+
+html[data-settings-density="compact"] .account-settings__group { margin-top: 16px; padding-top: 14px; }
+html[data-settings-density="compact"] .account-settings__field { margin-top: 12px; }
+html[data-settings-density="compact"] .account-settings__search { margin-top: 12px; }
 @media (max-width: 900px) {
   .account-profile__grid { grid-template-columns: 1fr; }
 }

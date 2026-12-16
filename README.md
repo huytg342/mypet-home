@@ -108,6 +108,7 @@ mypet-home/
    Bộ lọc kiến thức đã ghi nhớ được lưu riêng tại `mypet_knowledge_filters_<userId>`.
    Giảm chuyển động cũng tuân theo cài đặt thiết bị; khi tắt tùy chọn, một số hiệu ứng trở lại sau khi tải lại trang.
    Trang cài đặt có tìm nhanh không phân biệt dấu; lọc chỉ thay đổi phần hiển thị, không làm mất các lựa chọn chưa lưu.
+   Tùy chọn nền tối, chữ lớn và mật độ gọn hiện chỉ áp dụng cho nội dung trang Cài đặt; các trang khác chưa hỗ trợ.
    Trang quay lại sau đăng nhập và thứ tự được ghi trong URL luôn được ưu tiên hơn cài đặt mặc định.
    Tùy chọn ghi nhớ bộ lọc Kiến thức lưu lựa chọn theo tài khoản, không lưu từ khóa; tắt tùy chọn không xóa bộ lọc đã lưu.
    Trang đặt lịch dùng thú cưng của tài khoản hiện tại; liên kết chỉ định thú cưng được ưu tiên và người dùng vẫn có thể chọn bé khác.
@@ -121,6 +122,8 @@ mypet-home/
    việc nhận nuôi không có giao dịch đa key thực sự vì đây vẫn là bản demo dùng `localStorage`.
 4. **Giỏ hàng** lưu số lượng trong `localStorage` của trình duyệt → bấm "Thêm vào giỏ" ở trang sản phẩm,
    chuyển sang trang Petshop khác số vẫn giữ. Bản thật thay bằng API giỏ hàng.
+
+Backend thật do bên khác phát triển: giữ lưu trữ demo hiện tại, không tự giả định endpoint hay tự chuyển dữ liệu người dùng. Khi có đặc tả, cần thống nhất xác thực, mô hình dữ liệu, xử lý lỗi, quyền truy cập và cách người dùng đồng ý di chuyển dữ liệu trước khi tích hợp.
 
 5. **Link chính:**
 
