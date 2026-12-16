@@ -389,7 +389,7 @@ function render() {
   grid.innerHTML = posts.length
     ? posts.map((post) => `
       <article class="card">
-        <div class="card__img card__img--warm">Ảnh minh họa</div>
+        ${KnowledgeImages.render(post)}
         <div class="card__body">
           <div class="knowledge-card__tags">${renderPostTags(post)}</div>
           <h3 class="card__title"><a class="link-strong knowledge-title-link" href="knowledge-detail.html?id=${encodeURIComponent(post.id)}">${esc(post.title)}</a></h3>

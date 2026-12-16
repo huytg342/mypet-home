@@ -341,7 +341,7 @@ $('#post-list').innerHTML = homePosts
   .slice(0, 4)
   .map((p) => `
   <article class="card">
-    <div class="card__img card__img--warm">Ảnh minh họa</div>
+    ${KnowledgeImages.render(p)}
     <div class="card__body">
       <a class="post-tag" href="knowledge.html?tags=${encodeURIComponent(p.tag)}">${esc(p.tag)}</a>
       <h3 class="card__title"><a class="link-strong knowledge-title-link" href="knowledge-detail.html?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></h3>

@@ -197,8 +197,10 @@ mypet-home/
   điền sẵn họ tên + SĐT từ hồ sơ người nuôi, nút gửi bị khóa khi đang gửi, màn hình xác nhận có mã yêu cầu + trạng thái "Chờ xác nhận".
 - **Hồ sơ mẫu:** bấm tab Tổng quan / Sức khỏe / Lịch sử (dùng được cả phím mũi tên).
 - **Sửa hồ sơ thú cưng:** từ hồ sơ của bé chọn “Sửa hồ sơ” để cập nhật thông tin cơ bản trong `add-pet.html`; PetID và dữ liệu sức khỏe hiện có không bị thay đổi.
+- **Ảnh thú cưng mẫu:** hồ sơ mẫu còn nguyên thông tin nhận diện có thể hiển thị ảnh minh họa từ Wikimedia Commons kèm nguồn và giấy phép; ảnh không được ghi vào dữ liệu thú cưng. Hồ sơ tự tạo, đã đổi thông tin nhận diện hoặc có ảnh riêng không được tự gán ảnh minh họa. Ảnh chọn trong biểu mẫu hiện chỉ dùng để xem trước, chưa được lưu.
 - **Form nhận tin:** kiểm tra định dạng email và ô đồng ý.
 - **Kiến thức:** nhấn tiêu đề để mở bài viết; nhấn tag để lọc. Đăng nhập để viết bài demo với tiêu đề, tóm tắt, nội dung và tag. Bộ chọn gợi ý tag có sẵn, cảnh báo tag gần giống và cho tạo tag mới; tag mới chỉ xuất hiện trong bộ lọc sau khi lưu bài. Bài được lưu cục bộ và xuất hiện trong bộ lọc, trang chi tiết và bốn bài mới nhất trên trang chủ.
+- Các bài mẫu dùng ảnh động vật từ Wikimedia Commons, lưu cục bộ; nguồn, tác giả, giấy phép và thay đổi được ghi ngay dưới ảnh. Ảnh chỉ mang tính minh họa; bài do người dùng đăng chưa có ảnh vẫn giữ ô trống.
 - **Petshop:** banner đổi slide, đồng hồ Flash sale, tab "Gợi ý hôm nay" + Xem thêm, bộ lọc trang danh sách
   (Hợp với Milo, độ tuổi, kích cỡ, Freeship, giảm giá), chọn khối lượng/hương vị, số lượng, thêm vào giỏ.
 - **Thất lạc:** lọc theo trạng thái và loài, chuyển Danh sách/Bản đồ, form báo mất 4 bước có kiểm tra ô bắt buộc

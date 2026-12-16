@@ -42,9 +42,11 @@
 .pet-add strong { font-size: 15px; }
 .petc { background: var(--white); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
 .petc__img { position: relative; aspect-ratio: 4 / 3; color: #6B5A2E; font-size: 13px; }   /* khung ảnh 8×6 (ngang, tỷ lệ 4:3) */
-.petc__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }   /* ảnh thật sau này: tự cắt vừa khung */
+.petc__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .petc__img .tag { position: absolute; top: 10px; left: 10px; }
 .petc__body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.pet-photo-credit { margin: 0; font-size: 11px; line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere; }
+.pet-photo-credit a { color: var(--green-darker); }
 .petc h2, .petc h3 { font-size: 18px; color: var(--navy); }
 .petc dl { display: grid; grid-template-columns: 72px 1fr; gap: 4px 8px; font-size: 13px; margin: 0; }
 .petc dt { color: var(--muted); }
@@ -94,7 +96,9 @@
 
 /* ---------- Hồ sơ chi tiết ---------- */
 .pet-head { padding: 22px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
-.pet-head__photo { flex: none; width: 176px; height: 176px; border-radius: 50%; background: #F4E3C8; border: 5px solid var(--mint); color: #6B5A2E; }
+.pet-head__visual { flex: none; width: 176px; display: flex; flex-direction: column; gap: 8px; }
+.pet-head__photo { position: relative; overflow: hidden; width: 176px; height: 176px; border-radius: 50%; background: #F4E3C8; border: 5px solid var(--mint); color: #6B5A2E; }
+.pet-head__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pet-head__info { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .pet-head h1 { font-size: 36px; line-height: 1.1; color: var(--navy); }
 .pet-head__kind { font-size: 16px; color: var(--text-2); }

@@ -132,6 +132,27 @@ return !document.querySelector('.quick-wrap')
   && vetNote.includes('chưa xác định vị trí hoặc khoảng cách')
   && lostNote.includes('dữ liệu minh họa') && !lostNote.includes('5 km');
 '@
+  $knowledgeImages = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const figures = [...document.querySelectorAll('#post-list .knowledge-image')];
+const images = figures.map(figure => figure.querySelector('img'));
+images.forEach(image => { image.loading = 'eager'; });
+Promise.all(images.map(image => image.decode())).then(() => {
+  const credits = figures.map(figure => figure.querySelector('figcaption').textContent).join(' ');
+  const valid = images.length === 4 && images.every(image => image.naturalWidth > 0)
+    && credits.includes('Rosentron') && credits.includes('CC BY-SA 4.0')
+    && credits.includes('Shixart1985') && credits.includes('CC BY 2.0')
+    && figures.every(figure => figure.querySelectorAll('figcaption a').length === 2);
+  const frame = images[0].parentElement;
+  images[0].dispatchEvent(new Event('error'));
+  done({valid, fallback:!frame.querySelector('img') && frame.textContent.includes('Ảnh minh họa'),
+    count:images.length, credits});
+}).catch(error => done({error:String(error), count:images.length}));
+'@; args = @() }).value
+  if (-not $knowledgeImages.valid -or -not $knowledgeImages.fallback) {
+    throw "FAIL: Homepage knowledge images, credits and fallback ($($knowledgeImages | ConvertTo-Json -Compress))"
+  }
+  Write-Output 'PASS: Homepage: knowledge images, credits and fallback'
   $homeMobile = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
 const done = arguments[arguments.length - 1];
 const sizes = [[375, 667], [880, 800], [1440, 900]];
@@ -200,6 +221,20 @@ return !!tag && !!document.querySelector(`[data-remove-selected-tag="${CSS.escap
 const ids = [...document.querySelectorAll('#knowledge-grid .link-strong')].map(a => new URL(a.href).searchParams.get('id'));
 return ids.length === 19 && ids.slice(0, 4).join(',') === 'vaccin-nhac-lich,huuan-luyen-thu-cung,meo-uong-nuoc,chai-long';
 '@
+  Test-Page 'Knowledge: licensed sample images and credits appear in the list' @'
+const figures = [...document.querySelectorAll('#knowledge-grid .knowledge-image')];
+return figures.length === 19
+  && new Set(figures.map(figure => figure.querySelector('img').getAttribute('src'))).size === 7
+  && figures.every(figure => figure.querySelector('img') && figure.querySelectorAll('figcaption a').length === 2);
+'@
+  $allKnowledgeImages = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const images = [...document.querySelectorAll('#knowledge-grid .knowledge-image img')];
+images.forEach(image => { image.loading = 'eager'; });
+Promise.all(images.map(image => image.decode())).then(() => done(images.every(image => image.naturalWidth > 0))).catch(() => done(false));
+'@; args = @() }).value
+  if (-not $allKnowledgeImages) { throw 'FAIL: Knowledge animal image files load' }
+  Write-Output 'PASS: Knowledge: all sample animal image files load'
   Test-Page 'Knowledge: article title links directly to the article' @'
 const cards = [...document.querySelectorAll('#knowledge-grid article')];
 const valid = cards.every(card => card.querySelector('h3 a.knowledge-title-link')
@@ -438,8 +473,35 @@ return true;
   Test-Page 'Profile: demo account and 10 pets' @'
 return JSON.parse(localStorage.getItem('mypet_session')).id === 'u1'
   && document.querySelectorAll('#pet-grid article').length === 10
+  && document.querySelectorAll('#pet-grid .petc__img img').length === 10
   && document.querySelector('#account-pet-count').textContent.trim() === '10';
 '@
+  $petPhotosMobile = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const pages = ['account-profile.html#pets', 'pet-profile.html?pet=milo'];
+const frames = [];
+const timer = setTimeout(() => { frames.forEach(frame => frame.remove()); done(false); }, 7000);
+Promise.all(pages.map(src => new Promise(resolve => {
+  const frame = document.createElement('iframe');
+  frames.push(frame);
+  frame.style = 'width:375px;height:800px;border:0;position:absolute;left:-10000px';
+  frame.onload = () => {
+    const doc = frame.contentDocument;
+    const credit = doc.querySelector('.pet-photo-credit');
+    const image = doc.querySelector('.petc__img img, .pet-head__photo img');
+    resolve(doc.documentElement.scrollWidth <= frame.contentWindow.innerWidth && !!image && !!credit
+      && credit.getBoundingClientRect().right <= credit.parentElement.getBoundingClientRect().right);
+  };
+  frame.src = src;
+  document.body.appendChild(frame);
+}))).then(results => {
+  clearTimeout(timer);
+  frames.forEach(frame => frame.remove());
+  done(results.every(Boolean));
+});
+'@; args = @() }).value
+  if (-not $petPhotosMobile) { throw 'FAIL: Profile demo photo layouts at 375px' }
+  Write-Output 'PASS: Profile: demo photo layouts fit mobile'
   $homePersonal = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
 const done = arguments[arguments.length - 1];
 const keys = ['mypet_pets_u1', 'mypet_settings_u1', 'mypet_session'];
@@ -1423,6 +1485,60 @@ const ok = pets.length === 11 && new Set(pets.map(p => p.id)).size === 11
 return ok || { count: pets.length, ids: pets.map(p => p.id), name: pets[0].name,
   migration: localStorage.getItem('mypet_demo_pets_v2_u1'), cards: document.querySelectorAll('#pet-grid article').length };
 '@
+  Test-Page 'Profile: demo photos load with attribution and leave edited and custom pets untouched' @'
+const cards = [...document.querySelectorAll('#pet-grid article')];
+const byName = name => cards.find(card => card.querySelector('h3').textContent === name);
+const photos = cards.filter(card => card.querySelector('.petc__img img'));
+const valid = photos.length === 9 && photos.every(card => {
+  const image = card.querySelector('.petc__img img');
+  const credit = card.querySelector('.pet-photo-credit');
+  return image.complete && image.naturalWidth > 0 && credit.textContent.includes('Ảnh minh họa')
+    && credit.querySelectorAll('a').length === 2;
+});
+const ok = valid && !byName('Milo đã sửa').querySelector('img') && !byName('Bé tự thêm').querySelector('img');
+localStorage.setItem('mypet_test_photo_pets', localStorage.getItem('mypet_pets_u1'));
+return ok;
+'@
+  Open-Page 'pet-profile.html' '?pet=bong'
+  Open-Page 'account-profile.html' '#pets'
+  Test-Page 'Profile: rendering photos does not change saved pets and failed photos fall back' @'
+const saved = localStorage.getItem('mypet_pets_u1');
+const card = [...document.querySelectorAll('#pet-grid article')].find(item => item.querySelector('h3').textContent === 'Bông');
+const img = card.querySelector('.petc__img img');
+img.dispatchEvent(new Event('error'));
+const fallback = !card.querySelector('.petc__img img') && card.querySelector('.pet-photo-credit').hidden
+  && card.querySelector('.petc__img').textContent.includes('Ảnh Bông');
+const pets = JSON.parse(saved);
+pets.find(p => p.id === 'mochi').color = 'Trắng';
+pets.find(p => p.id === 'nala').photoUrl = 'user-photo.jpg';
+localStorage.setItem('mypet_pets_u1', JSON.stringify(pets));
+return saved === localStorage.getItem('mypet_test_photo_pets') && fallback;
+'@
+  Open-Page 'pet-profile.html' '?pet=bong'
+  Open-Page 'account-profile.html' '#pets'
+  Test-Page 'Profile: changed identity and existing user photo do not receive demo images' @'
+const cards = [...document.querySelectorAll('#pet-grid article')];
+const byName = name => cards.find(card => card.querySelector('h3').textContent === name);
+return !byName('Mochi').querySelector('img') && !byName('Nala').querySelector('img')
+  && JSON.parse(localStorage.getItem('mypet_pets_u1')).find(p => p.id === 'nala').photoUrl === 'user-photo.jpg';
+'@
+  Open-Page 'pet-profile.html' '?pet=nala'
+  Test-Page 'Profile: detail does not replace a user photo with a demo image' @'
+return !document.querySelector('#pet-detail-photo img') && !document.querySelector('.pet-photo-credit');
+'@
+  Open-Page 'pet-profile.html' '?pet=bong'
+  Test-Page 'Profile: detail photo matches list, has credit and falls back on error' @'
+const image = document.querySelector('#pet-detail-photo img');
+const credit = document.querySelector('#pet-detail-photo-credit .pet-photo-credit');
+const loaded = image && image.complete && image.naturalWidth > 0 && image.getAttribute('src') === 'assets/images/pets/rabbit.jpg'
+  && credit && credit.textContent.includes('Ảnh minh họa') && credit.querySelectorAll('a').length === 2;
+image.dispatchEvent(new Event('error'));
+const fallback = !document.querySelector('#pet-detail-photo img') && credit.hidden
+  && document.querySelector('#pet-detail-photo').textContent.includes('Ảnh Bông');
+localStorage.setItem('mypet_pets_u1', localStorage.getItem('mypet_test_photo_pets'));
+localStorage.removeItem('mypet_test_photo_pets');
+return loaded && fallback;
+'@
   Open-Page 'pet-profile.html' '?pet=milo#p-vac'
   Test-Page 'Profile: edited pet and direct vaccine tab link' @'
 return document.querySelector('#pet-detail-name').textContent === 'Milo đã sửa'
@@ -2193,6 +2309,7 @@ return document.querySelector('#article-title').textContent === 'Bài viết th�
   Test-Page 'Knowledge: local article participates in tag filtering' @'
 return document.querySelectorAll('#knowledge-grid article').length === 1
   && document.querySelector('#knowledge-grid article h3').textContent === 'Bài viết thử nghiệm'
+  && !document.querySelector('#knowledge-grid article .knowledge-image')
   && new URL(document.querySelector('#knowledge-grid article h3 a').href).searchParams.get('id')
     === JSON.parse(localStorage.getItem('mypet_knowledge_posts'))[0].id
   && !!document.querySelector('[data-remove-selected-tag="Tag mới"]')
@@ -2208,6 +2325,7 @@ return true;
   Test-Page 'Knowledge: newest local article appears on homepage' @'
 return document.querySelectorAll('#post-list article').length === 4
   && document.querySelector('#post-list article h3').textContent === 'Bài viết thử nghiệm'
+  && !document.querySelector('#post-list article:first-child .knowledge-image')
   && new URL(document.querySelector('#post-list article h3 a').href).searchParams.get('id')
     === JSON.parse(localStorage.getItem('mypet_knowledge_posts'))[0].id
   && document.querySelector('#post-list article .knowledge-local-label').textContent.includes('trình duyệt');

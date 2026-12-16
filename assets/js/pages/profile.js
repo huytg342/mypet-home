@@ -121,12 +121,16 @@ function setupTodos(petFilter) {
 
 /* ---------- 3. TRANG DANH SÁCH ---------- */
 if ($('[data-profile="list"]') && getCurrentUser()) {
-  $('#pet-grid').insertAdjacentHTML('beforeend', PETS.map((p) => `
+  $('#pet-grid').insertAdjacentHTML('beforeend', PETS.map((p) => {
+    const photo = PetDemoImages.get(p);
+    return `
     <article class="petc">
       <div class="petc__img ph" style="background:${p.bg}">Ảnh ${esc(p.name)}
+        ${PetDemoImages.image(photo)}
         <span class="tag ${p.hasId ? 'tag--mint' : 'tag--orange'}">${p.hasId ? '✓ PetID đã kích hoạt' : 'Chưa có PetID'}</span>
       </div>
       <div class="petc__body">
+        ${PetDemoImages.credit(photo)}
         <h3>${esc(p.name)}</h3>
         <dl>
           <dt>Loài</dt><dd>${esc(p.species)}</dd>
@@ -137,7 +141,8 @@ if ($('[data-profile="list"]') && getCurrentUser()) {
         </dl>
         <div class="petc__btns"><a href="pet-profile.html?pet=${p.id}">Xem hồ sơ</a><a href="${p.ctaHref}">${p.cta}</a></div>
       </div>
-    </article>`).join(''));
+    </article>`;
+  }).join(''));
   setupTodos();
 }
 
@@ -155,6 +160,9 @@ if ($('[data-profile="detail"]') && getCurrentUser()) {
     $('#pet-detail-name').textContent = activePet.name;
     $('#pet-detail-breadcrumb').textContent = activePet.name;
     $('#pet-detail-photo').textContent = `Ảnh ${activePet.name}`;
+    const photo = PetDemoImages.get(activePet);
+    $('#pet-detail-photo').insertAdjacentHTML('beforeend', PetDemoImages.image(photo));
+    $('#pet-detail-photo-credit').innerHTML = PetDemoImages.credit(photo);
     $('#pet-detail-kind').textContent = `${activePet.species} · ${activePet.breed}`;
     $('#pet-detail-age').textContent = activePet.age;
     $$('[data-pet-detail-weight]').forEach((item) => { item.textContent = activePet.weight; });
