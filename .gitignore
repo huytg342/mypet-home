@@ -10,6 +10,10 @@ desktop.ini
 # File log
 *.log
 
+# Kiểm thử và công cụ nội bộ
+tests/
+tools/
+
 # Tài liệu nội bộ và dữ liệu công cụ AI
 docs/
 .kilo/
