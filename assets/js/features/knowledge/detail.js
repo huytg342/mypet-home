@@ -1,9 +1,21 @@
 const id = new URLSearchParams(location.search).get('id');
-const post = POSTS.find((item) => item.id === id);
+let knowledgePosts;
+let storageFailed = false;
+try {
+  knowledgePosts = KnowledgeStorage.loadAll();
+} catch (error) {
+  console.error('[MyPet] Không thể tải bài viết đã lưu.', error);
+  const notice = $('#knowledge-storage-error');
+  notice.textContent = 'Không thể tải bài viết đã lưu. Hãy kiểm tra dữ liệu và quyền lưu trữ của trình duyệt.';
+  notice.hidden = false;
+  storageFailed = true;
+  knowledgePosts = POSTS;
+}
+const post = knowledgePosts.find((item) => item.id === id);
 
 if (!post) {
   $('#knowledge-article').hidden = true;
-  $('#article-missing').hidden = false;
+  $('#article-missing').hidden = storageFailed;
 } else {
   document.title = `${post.title} – MyPet`;
   $('#article-crumb').textContent = post.title;
@@ -13,7 +25,9 @@ if (!post) {
   $('#article-tags').innerHTML = (post.tags || [post.tag]).map((tag) =>
     `<a class="post-tag" href="knowledge.html?tags=${encodeURIComponent(tag)}">${esc(tag)}</a>`
   ).join('');
-  $('#article-body').innerHTML = `
+  $('#article-body').innerHTML = post.source === 'local'
+    ? `<p class="knowledge-local-label">Bài viết demo, chỉ lưu trên trình duyệt này và không thể chia sẻ sang thiết bị khác.</p><div class="knowledge-user-content">${esc(post.content)}</div>`
+    : `
     ${post.content ? `<p>${esc(post.content)}</p>` : ''}
     <p>Bài viết này giúp chủ nuôi bắt đầu bằng những thao tác nhẹ nhàng, tránh ép thú cưng tiếp nhận quá nhanh. Quan sát trạng thái của bé và điều chỉnh nhịp độ theo phản ứng thực tế.</p>
     <h2>Chuẩn bị trước khi bắt đầu</h2>

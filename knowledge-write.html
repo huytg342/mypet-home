@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Viết bài chia sẻ – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="knowledge">
+<div id="site-header"></div>
+<main id="main" class="page-main">
+  <div class="container knowledge-editor">
+    <nav class="breadcrumb" aria-label="Đường dẫn">
+      <a href="index.html">Trang chủ</a> › <a href="knowledge.html">Kiến thức</a> › <span aria-current="page">Viết bài</span>
+    </nav>
+    <span class="eyebrow">CHIA SẺ KIẾN THỨC</span>
+    <h1>Viết bài chia sẻ</h1>
+    <p class="knowledge-editor__notice">Bản demo: bài viết chỉ được lưu trong trình duyệt này, không được chia sẻ với người khác và có thể mất khi xóa dữ liệu trình duyệt.</p>
+    <p class="knowledge-storage-error" id="knowledge-write-error" role="alert" hidden></p>
+
+    <section class="knowledge-editor__panel" id="knowledge-write-login" hidden>
+      <h2>Đăng nhập để viết bài</h2>
+      <p>Đăng nhập bằng tài khoản demo để ghi tên tác giả cho bài viết.</p>
+      <button type="button" class="btn btn--primary" id="knowledge-write-login-button">Đăng nhập</button>
+    </section>
+
+    <form class="knowledge-editor__panel knowledge-editor__form" id="knowledge-write-form" hidden>
+      <p class="knowledge-editor__author">Tác giả: <strong id="knowledge-write-author"></strong></p>
+      <label class="field" for="knowledge-write-title">Tiêu đề
+        <input id="knowledge-write-title" name="title" maxlength="160" required placeholder="Chia sẻ của bạn nói về điều gì?">
+      </label>
+      <label class="field" for="knowledge-write-summary">Tóm tắt
+        <textarea id="knowledge-write-summary" name="summary" rows="3" maxlength="300" required placeholder="Giới thiệu ngắn về bài viết"></textarea>
+      </label>
+      <label class="field" for="knowledge-write-content">Nội dung
+        <textarea id="knowledge-write-content" name="content" rows="12" maxlength="20000" required placeholder="Viết nội dung bài chia sẻ..."></textarea>
+      </label>
+      <fieldset class="knowledge-write-tags">
+        <legend>Tag</legend>
+        <p class="knowledge-editor__help" id="knowledge-write-tags-help">Chọn tối đa 10 tag. Tìm tag có sẵn trước khi tạo tag mới.</p>
+        <p class="knowledge-storage-error" id="knowledge-write-tags-error" role="alert" hidden></p>
+        <div class="knowledge-write-tags__selected" id="knowledge-write-tags-selected" aria-label="Tag đã chọn"></div>
+        <p class="knowledge-write-tags__count" id="knowledge-write-tags-count" aria-live="polite">Chưa chọn tag</p>
+        <label class="field" for="knowledge-write-tags">Tìm tag
+          <input type="search" id="knowledge-write-tags" maxlength="40" aria-describedby="knowledge-write-tags-help knowledge-write-tags-message" placeholder="Ví dụ: Dinh dưỡng" autocomplete="off">
+        </label>
+        <p class="knowledge-write-tags__message" id="knowledge-write-tags-message" role="status" aria-live="polite"></p>
+        <div class="knowledge-write-tags__options" id="knowledge-write-tags-options" role="group" aria-label="Tag có sẵn"></div>
+        <button type="button" class="btn btn--outline btn--sm knowledge-write-tags__create" id="knowledge-write-tags-create" hidden></button>
+      </fieldset>
+      <div class="knowledge-editor__actions">
+        <a class="btn btn--outline" href="knowledge.html">Hủy</a>
+        <button type="submit" class="btn btn--primary">Lưu bài viết demo</button>
+      </div>
+    </form>
+
+    <section class="knowledge-editor__panel knowledge-editor__success" id="knowledge-write-success" hidden>
+      <h2>Đã lưu bài viết demo</h2>
+      <p>Bài viết chỉ có trên trình duyệt này. Xóa dữ liệu trình duyệt sẽ xóa bài viết.</p>
+      <div class="knowledge-editor__actions">
+        <a class="btn btn--primary" id="knowledge-write-view" href="knowledge.html">Xem bài viết</a>
+        <a class="btn btn--outline" href="knowledge.html">Về danh sách</a>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/features/knowledge/filters.js"></script>
+<script src="assets/js/features/knowledge/storage.js"></script>
+<script src="assets/js/features/knowledge/write.js"></script>
+</body>
+</html>

@@ -196,7 +196,17 @@ $('#lost-list').innerHTML = LOST_PETS.map((p) => `
     </div>
   </article>`).join('');
 
-$('#post-list').innerHTML = [...POSTS]
+let homePosts;
+try {
+  homePosts = KnowledgeStorage.loadAll();
+} catch (error) {
+  console.error('[MyPet] Không thể tải bài viết đã lưu.', error);
+  const notice = $('#knowledge-storage-error');
+  notice.textContent = 'Không thể tải bài viết đã lưu. Trang chủ chỉ hiển thị bài mẫu; hãy kiểm tra dữ liệu và quyền lưu trữ.';
+  notice.hidden = false;
+  homePosts = [...POSTS];
+}
+$('#post-list').innerHTML = homePosts
   .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   .slice(0, 4)
   .map((p) => `
@@ -207,7 +217,8 @@ $('#post-list').innerHTML = [...POSTS]
       <h3 class="card__title">${esc(p.title)}</h3>
       <p class="post-desc">${esc(p.desc)}</p>
       <div class="knowledge-card__meta">${esc(p.author)} · ${new Date(`${p.createdAt}T00:00:00`).toLocaleDateString('vi-VN')}</div>
-      <a class="link-strong" href="knowledge-detail.html?id=${esc(p.id)}">Đọc tiếp →</a>
+      ${p.source === 'local' ? '<span class="knowledge-local-label">Bài viết demo · Chỉ trên trình duyệt này</span>' : ''}
+      <a class="link-strong" href="knowledge-detail.html?id=${encodeURIComponent(p.id)}">Đọc tiếp →</a>
     </div>
   </article>`).join('');
 

@@ -91,6 +91,18 @@ return !!tag && !!document.querySelector(`[data-remove-selected-tag="${CSS.escap
 const ids = [...document.querySelectorAll('#knowledge-grid .link-strong')].map(a => new URL(a.href).searchParams.get('id'));
 return ids.length === 19 && ids.slice(0, 4).join(',') === 'vaccin-nhac-lich,huuan-luyen-thu-cung,meo-uong-nuoc,chai-long';
 '@
+  Test-Page 'Knowledge: empty results preserve search width' @'
+const input = document.querySelector('#knowledge-search-input');
+const browser = document.querySelector('.knowledge-browser');
+const before = [input.getBoundingClientRect().width, browser.getBoundingClientRect().width];
+input.value = 'no-matching-article-123';
+input.dispatchEvent(new Event('input', { bubbles: true }));
+const after = [input.getBoundingClientRect().width, browser.getBoundingClientRect().width];
+const empty = !!document.querySelector('.knowledge-empty');
+document.querySelector('#knowledge-grid [data-clear-all]').click();
+return empty && before.every((width, i) => Math.abs(width - after[i]) < 1)
+  && Math.abs(after[1] - Math.min(innerWidth, 1120)) < 1;
+'@
   Test-Page 'Knowledge: words and exact phrase' @'
 const input = document.querySelector('#knowledge-search-input');
 input.value = 'mèo uống nước';
@@ -105,13 +117,19 @@ return ordinary.includes('meo-uong-nuoc') && !document.querySelectorAll('#knowle
 document.querySelector('#knowledge-grid [data-clear-all]').click();
 return document.querySelectorAll('#knowledge-grid article').length === 19 && !location.search;
 '@
-  Test-Page 'Knowledge: tag picker groups, search and close' @'
+  Test-Page 'Knowledge: flat tag picker, search and close' @'
 const toggle = document.querySelector('#knowledge-tag-toggle');
 const picker = document.querySelector('#knowledge-tag-picker');
 toggle.click();
 const rect = picker.getBoundingClientRect();
 const fitsViewport = rect.top >= 0 && rect.bottom <= innerHeight && rect.left >= 0 && rect.right <= innerWidth;
-const groups = [...picker.querySelectorAll('.knowledge-tag-group h3')].map(h => h.textContent);
+const tags = [...picker.querySelectorAll('#knowledge-chips [data-tag]')].map(b => b.dataset.tag);
+const flat = tags.length > 0 && !picker.querySelector('#knowledge-chips h3, #knowledge-chips section');
+const buttons = [...picker.querySelectorAll('#knowledge-chips [data-tag]')];
+const labelsOnly = buttons.every(b => b.textContent.trim() === b.dataset.tag);
+const compact = innerWidth <= 760 || (buttons[0].getBoundingClientRect().height <= 36
+  && buttons[0].getBoundingClientRect().width < picker.getBoundingClientRect().width / 2
+  && picker.querySelector('#knowledge-tag-search').getBoundingClientRect().height <= 40);
 const search = document.querySelector('#knowledge-tag-search');
 search.value = 'suc khoe'; search.dispatchEvent(new Event('input', { bubbles: true }));
 const matching = [...picker.querySelectorAll('[data-tag]')].map(b => b.dataset.tag);
@@ -119,9 +137,28 @@ search.value = 'khong co tag'; search.dispatchEvent(new Event('input', { bubbles
 const empty = !document.querySelector('#knowledge-tag-empty').hidden;
 search.value = ''; search.dispatchEvent(new Event('input', { bubbles: true }));
 picker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-return groups.includes('Loài thú cưng') && groups.includes('Chăm sóc')
-  && fitsViewport && matching.join(',') === 'Sức khỏe' && empty && !picker.open
+return flat && labelsOnly && compact && fitsViewport && matching.join(',') === 'Sức khỏe' && empty && !picker.open
   && toggle.getAttribute('aria-expanded') === 'false' && document.activeElement === toggle;
+'@
+  Test-Page 'Knowledge: upward picker remains visible over sticky header' @'
+const toggle = document.querySelector('#knowledge-tag-toggle');
+const picker = document.querySelector('#knowledge-tag-picker');
+const spacer = document.createElement('div');
+spacer.style.height = '800px';
+document.querySelector('.knowledge-browser').before(spacer);
+window.scrollTo(0, window.scrollY + toggle.getBoundingClientRect().top - innerHeight * 0.67);
+toggle.click();
+const pickerRect = picker.getBoundingClientRect();
+const headerBottom = document.querySelector('#site-header').getBoundingClientRect().bottom;
+const search = document.querySelector('#knowledge-tag-search');
+const searchRect = search.getBoundingClientRect();
+const visible = picker.classList.contains('is-above') && pickerRect.top < headerBottom
+  && pickerRect.top >= 0 && pickerRect.bottom <= innerHeight
+  && document.elementFromPoint(searchRect.left + searchRect.width / 2, searchRect.top + searchRect.height / 2) === search;
+toggle.click();
+spacer.remove();
+window.scrollTo(0, 0);
+return visible;
 '@
   Test-Page 'Knowledge: tags OR, AND, URL and removing one tag' @'
 document.querySelector('#knowledge-tag-toggle').click();
@@ -192,7 +229,7 @@ script.textContent = `
     date.setDate(date.getDate() + offset);
     return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
   };
-  [-6, -7, -29, -30, 1].forEach(offset => POSTS.push({
+  [-6, -7, -29, -30, 1].forEach(offset => knowledgePosts.push({
     id: 'test-date-' + offset, title: 'Date test', desc: '', tags: [],
     author: 'Test', createdAt: dateForTest(offset), minutes: 1
   }));
@@ -219,15 +256,18 @@ frame.onload = () => {
   const picker = doc.querySelector('#knowledge-tag-picker');
   const modal = picker.matches(':modal') && doc.body.classList.contains('knowledge-tag-modal-open');
   const fits = picker.getBoundingClientRect().width <= frame.contentWindow.innerWidth;
+  const tag = picker.querySelector('[data-tag]');
+  const touchSize = tag.getBoundingClientRect().height >= 44 && tag.getBoundingClientRect().width >= 44
+    && doc.querySelector('#knowledge-tag-search').getBoundingClientRect().height >= 44;
   doc.querySelector('#knowledge-tag-done').click();
   const unlocked = !doc.body.classList.contains('knowledge-tag-modal-open');
   doc.querySelector('#knowledge-advanced-toggle').click();
-  done({ width: frame.contentWindow.innerWidth, overflow: doc.documentElement.scrollWidth > frame.contentWindow.innerWidth, modal, fits, unlocked });
+  done({ width: frame.contentWindow.innerWidth, overflow: doc.documentElement.scrollWidth > frame.contentWindow.innerWidth, modal, fits, unlocked, touchSize });
 };
 frame.src = location.href;
 document.body.appendChild(frame);
 '@; args = @() }).value
-  if ($mobile.width -ne 375 -or $mobile.overflow -or -not $mobile.modal -or -not $mobile.fits -or -not $mobile.unlocked) { throw "FAIL: Knowledge mobile picker: $($mobile | ConvertTo-Json -Compress)" }
+  if ($mobile.width -ne 375 -or $mobile.overflow -or -not $mobile.modal -or -not $mobile.fits -or -not $mobile.unlocked -or -not $mobile.touchSize) { throw "FAIL: Knowledge mobile picker: $($mobile | ConvertTo-Json -Compress)" }
   Write-Output 'PASS: Knowledge: expanded filters fit 375px viewport'
   Open-Page 'knowledge-detail.html' '?id=meo-uong-nuoc'
   Test-Page 'Knowledge: article details and tag link' @'
@@ -866,6 +906,250 @@ const ok = document.querySelector('#appointment-list [role="alert"]').textConten
 localStorage.setItem('mypet_appointments', localStorage.getItem('test_appointments_backup'));
 localStorage.removeItem('test_appointments_backup');
 return ok;
+'@
+  Test-Page 'Knowledge: prepare demo author' @'
+localStorage.setItem('mypet_session', JSON.stringify({ id: 'writer-test', name: 'Tác giả thử nghiệm' }));
+return true;
+'@
+  Open-Page 'knowledge-write.html'
+  $editorMobile = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const frame = document.createElement('iframe');
+frame.style = 'width:375px;height:850px;border:0';
+frame.onload = () => {
+  const doc = frame.contentDocument;
+  const tag = doc.querySelector('[data-write-tag]');
+  const touchSize = tag.getBoundingClientRect().height >= 44 && tag.getBoundingClientRect().width >= 44
+    && doc.querySelector('#knowledge-write-tags').getBoundingClientRect().height >= 44;
+  const search = doc.querySelector('#knowledge-write-tags');
+  search.value = 'W'.repeat(40);
+  search.dispatchEvent(new Event('input', { bubbles: true }));
+  const create = doc.querySelector('#knowledge-write-tags-create');
+  const createFits = create.getBoundingClientRect().right <= frame.contentWindow.innerWidth;
+  create.click();
+  done({ width: frame.contentWindow.innerWidth, overflow: doc.documentElement.scrollWidth > frame.contentWindow.innerWidth,
+    form: !doc.querySelector('#knowledge-write-form').hidden, createFits, touchSize,
+    chipFits: doc.querySelector('[data-remove-write-tag]').getBoundingClientRect().right <= frame.contentWindow.innerWidth });
+};
+frame.src = location.href;
+document.body.appendChild(frame);
+'@; args = @() }).value
+  if ($editorMobile.width -ne 375 -or $editorMobile.overflow -or -not $editorMobile.form -or -not $editorMobile.createFits -or -not $editorMobile.chipFits -or -not $editorMobile.touchSize) { throw "FAIL: Knowledge editor mobile layout: $($editorMobile | ConvertTo-Json -Compress)" }
+  Write-Output 'PASS: Knowledge: editor fits 375px viewport'
+  Test-Page 'Knowledge: tag suggestions, duplicate prevention and draft tag' @'
+const search = document.querySelector('#knowledge-write-tags');
+const create = document.querySelector('#knowledge-write-tags-create');
+const firstOption = document.querySelector('[data-write-tag]');
+const labelsOnly = [...document.querySelectorAll('[data-write-tag]')].every(b => b.textContent.trim() === b.dataset.writeTag);
+const compact = innerWidth <= 760 || (firstOption.getBoundingClientRect().height <= 36 && search.getBoundingClientRect().height <= 40);
+const input = value => { search.value = value; search.dispatchEvent(new Event('input', { bubbles: true })); };
+input('cho');
+const suggested = [...document.querySelectorAll('[data-write-tag]')].some(b => b.dataset.writeTag === 'Chó')
+  && document.querySelector('#knowledge-write-tags-message').textContent.includes('tương tự') && !create.hidden;
+input('meoo');
+const typoSuggestion = [...document.querySelectorAll('[data-write-tag]')].some(b => b.dataset.writeTag === 'Mèo');
+input('chó');
+search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+input('  CHÓ  ');
+const noDuplicate = create.hidden && document.querySelectorAll('[data-remove-write-tag]').length === 1;
+input('Chó con');
+const overlap = !create.hidden && document.querySelector('#knowledge-write-tags-message').textContent.includes('tương tự');
+create.click();
+const canRemove = !!document.querySelector('[data-remove-write-tag="Chó con"]');
+document.querySelector('[data-remove-write-tag="Chó con"]').click();
+input('Tag mới');
+create.click();
+return compact && labelsOnly && suggested && typoSuggestion && noDuplicate && overlap && canRemove
+  && [...document.querySelectorAll('[data-remove-write-tag]')].map(b => b.dataset.removeWriteTag).join(',') === 'Chó,Tag mới'
+  && !localStorage.getItem('mypet_knowledge_posts');
+'@
+  Test-Page 'Knowledge: tag limit and unconfirmed input' @'
+const selected = () => [...document.querySelectorAll('[data-remove-write-tag]')].map(b => b.dataset.removeWriteTag);
+const original = selected();
+while (selected().length < 10) {
+  const option = [...document.querySelectorAll('[data-write-tag]')].find(b => b.getAttribute('aria-pressed') === 'false');
+  if (!option) return false;
+  option.click();
+}
+const remaining = [...document.querySelectorAll('[data-write-tag]')].find(b => b.getAttribute('aria-pressed') === 'false');
+remaining.click();
+const limited = selected().length === 10 && document.querySelector('#knowledge-write-tags-message').textContent.includes('tối đa 10');
+selected().filter(tag => !original.includes(tag)).forEach(tag => {
+  [...document.querySelectorAll('[data-remove-write-tag]')].find(b => b.dataset.removeWriteTag === tag).click();
+});
+const form = document.querySelector('#knowledge-write-form');
+form.elements.title.value = 'Chưa xác nhận tag';
+form.elements.summary.value = 'Tóm tắt';
+form.elements.content.value = 'Nội dung';
+const search = document.querySelector('#knowledge-write-tags');
+search.value = 'Tag đang nhập'; search.dispatchEvent(new Event('input', { bubbles: true }));
+form.requestSubmit();
+const blocked = !form.hidden && document.querySelector('#knowledge-write-error').textContent.includes('xác nhận tạo tag')
+  && !localStorage.getItem('mypet_knowledge_posts');
+search.value = ''; search.dispatchEvent(new Event('input', { bubbles: true }));
+return limited && blocked && selected().join(',') === original.join(',');
+'@
+  Test-Page 'Knowledge: failed post save keeps form and permits retry' @'
+const form = document.querySelector('#knowledge-write-form');
+form.elements.title.value = 'Bài viết thử nghiệm';
+form.elements.summary.value = 'Tóm tắt thử nghiệm';
+form.elements.content.value = 'Dòng thứ nhất\n<img src=x onerror=alert(1)>\nDòng thứ ba';
+const script = document.createElement('script');
+script.textContent = `
+  window.testOriginalSetItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(key, value) {
+    if (key === 'mypet_knowledge_posts') throw new DOMException('Test quota error', 'QuotaExceededError');
+    return window.testOriginalSetItem.call(this, key, value);
+  };
+`;
+document.head.appendChild(script);
+form.requestSubmit();
+const failed = !form.hidden && document.querySelector('#knowledge-write-success').hidden
+  && document.querySelector('#knowledge-write-error').textContent.includes('Không thể lưu')
+  && form.elements.title.value === 'Bài viết thử nghiệm' && !localStorage.getItem('mypet_knowledge_posts');
+const restore = document.createElement('script');
+restore.textContent = 'Storage.prototype.setItem = window.testOriginalSetItem;';
+document.head.appendChild(restore);
+form.requestSubmit();
+const posts = JSON.parse(localStorage.getItem('mypet_knowledge_posts'));
+return failed && !document.querySelector('#knowledge-write-success').hidden && form.hidden
+  && posts.length === 1 && posts[0].author === 'Tác giả thử nghiệm'
+  && posts[0].tags.join(',') === 'Chó,Tag mới'
+  && document.querySelector('#knowledge-write-view').href.includes(posts[0].id);
+'@
+  $writtenPostId = (Send-Command 'WebDriver:ExecuteScript' @{ script = "return JSON.parse(localStorage.getItem('mypet_knowledge_posts'))[0].id;"; args = @() }).value
+  Open-Page 'knowledge-detail.html' ("?id=" + [uri]::EscapeDataString($writtenPostId))
+  Test-Page 'Knowledge: local article detail renders exact text safely' @'
+const body = document.querySelector('#article-body');
+return document.querySelector('#article-title').textContent === 'Bài viết thử nghiệm'
+  && body.querySelector('.knowledge-user-content').textContent === 'Dòng thứ nhất\n<img src=x onerror=alert(1)>\nDòng thứ ba'
+  && !body.querySelector('img') && !body.textContent.includes('Chuẩn bị trước khi bắt đầu')
+  && body.textContent.includes('chỉ lưu trên trình duyệt này');
+'@
+  Open-Page 'knowledge.html' ('?tags=' + [uri]::EscapeDataString('Tag mới'))
+  Test-Page 'Knowledge: local article participates in tag filtering' @'
+return document.querySelectorAll('#knowledge-grid article').length === 1
+  && document.querySelector('#knowledge-grid article h3').textContent === 'Bài viết thử nghiệm'
+  && !!document.querySelector('[data-remove-selected-tag="Tag mới"]')
+  && [...document.querySelector('#knowledge-author').options].some(o => o.value === 'Tác giả thử nghiệm');
+'@
+  Test-Page 'Knowledge: prepare newer local article for homepage' @'
+const posts = JSON.parse(localStorage.getItem('mypet_knowledge_posts'));
+posts[0].createdAt = '2099-01-01';
+localStorage.setItem('mypet_knowledge_posts', JSON.stringify(posts));
+return true;
+'@
+  Open-Page 'index.html'
+  Test-Page 'Knowledge: newest local article appears on homepage' @'
+return document.querySelectorAll('#post-list article').length === 4
+  && document.querySelector('#post-list article h3').textContent === 'Bài viết thử nghiệm'
+  && document.querySelector('#post-list article .knowledge-local-label').textContent.includes('trình duyệt');
+'@
+  Open-Page 'knowledge.html' ('?q=' + [uri]::EscapeDataString('dongbo-test') + '&tags=' + [uri]::EscapeDataString('Chó'))
+  $tagSync = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const frame = document.createElement('iframe');
+frame.style = 'width:1px;height:1px;position:absolute;left:-10000px';
+const key = 'mypet_knowledge_posts';
+const original = localStorage.getItem(key);
+const initialUrl = location.href;
+const initialCount = document.querySelector('#knowledge-result-count').textContent;
+document.querySelector('#knowledge-tag-toggle').click();
+const dog = [...document.querySelectorAll('#knowledge-chips [data-tag]')].find(b => b.dataset.tag === 'Chó');
+dog.focus();
+let phase = 0, success = false;
+const timeout = setTimeout(() => finish(false, 'storage event timeout'), 7000);
+function finish(ok, reason) {
+  clearTimeout(timeout);
+  window.removeEventListener('storage', onStorage);
+  frame.remove();
+  done({ ok, reason });
+}
+function onStorage(event) {
+  if (event.key !== key) return;
+  if (phase === 1) {
+    const newTag = [...document.querySelectorAll('#knowledge-chips [data-tag]')].find(b => b.dataset.tag === 'Đồng bộ mới');
+    const dogNow = [...document.querySelectorAll('#knowledge-chips [data-tag]')].find(b => b.dataset.tag === 'Chó');
+    success = location.href === initialUrl && document.querySelector('#knowledge-search-input').value === 'dongbo-test'
+      && !!document.querySelector('[data-remove-selected-tag="Chó"]')
+      && !!newTag && newTag.textContent.trim() === 'Đồng bộ mới'
+      && !!dogNow && dogNow.textContent.trim() === 'Chó'
+      && document.querySelectorAll('#knowledge-grid article').length === 1
+      && document.activeElement === dogNow
+      && [...document.querySelector('#knowledge-author').options].some(o => o.value === 'Tác giả đồng bộ');
+    phase = 2;
+    frame.contentWindow.localStorage.setItem(key, '{invalid json');
+  } else if (phase === 2) {
+    success = success && !document.querySelector('#knowledge-storage-error').hidden
+      && document.querySelectorAll('#knowledge-grid article').length === 1 && location.href === initialUrl;
+    phase = 3;
+    frame.contentWindow.localStorage.setItem(key, original);
+  } else if (phase === 3) {
+    success = success && document.querySelector('#knowledge-storage-error').hidden
+      && document.querySelector('#knowledge-result-count').textContent === initialCount && location.href === initialUrl;
+    finish(success, success ? '' : 'filters, counts, focus or recovery did not match');
+  }
+}
+window.addEventListener('storage', onStorage);
+frame.onload = () => {
+  const posts = JSON.parse(original);
+  posts.unshift({ id:'local-sync-test', source:'local', title:'dongbo-test', desc:'Kiểm tra', content:'Nội dung',
+    tags:['Chó', 'Đồng bộ mới'], tag:'Chó', author:'Tác giả đồng bộ', authorId:'sync-user',
+    createdAt:'2026-12-16', minutes:1 });
+  phase = 1;
+  frame.contentWindow.localStorage.setItem(key, JSON.stringify(posts));
+};
+frame.src = 'knowledge-write.html';
+document.body.appendChild(frame);
+'@; args = @() }).value
+  if (-not $tagSync.ok) { throw "FAIL: Knowledge cross-tab updates: $($tagSync | ConvertTo-Json -Compress)" }
+  Write-Output 'PASS: Knowledge: cross-tab tag updates preserve filters and recover from storage errors'
+  Open-Page 'knowledge-write.html'
+  Test-Page 'Knowledge: changed account cannot publish as original author' @'
+const form = document.querySelector('#knowledge-write-form');
+form.elements.title.value = 'Không được lưu';
+form.elements.summary.value = 'Tóm tắt';
+form.elements.content.value = 'Nội dung';
+document.querySelector('[data-write-tag="Chó"]').click();
+localStorage.setItem('mypet_session', JSON.stringify({ id: 'other-user', name: 'Người khác' }));
+form.requestSubmit();
+return !form.hidden && document.querySelector('#knowledge-write-error').textContent.includes('Tài khoản đã thay đổi')
+  && JSON.parse(localStorage.getItem('mypet_knowledge_posts')).length === 1;
+'@
+  Test-Page 'Knowledge: prepare corrupt article storage' @'
+localStorage.setItem('mypet_knowledge_posts', '{invalid json');
+return true;
+'@
+  Open-Page 'knowledge.html'
+  Test-Page 'Knowledge: corrupt article storage is reported' @'
+return !document.querySelector('#knowledge-storage-error').hidden
+  && document.querySelectorAll('#knowledge-grid article').length === 19
+  && localStorage.getItem('mypet_knowledge_posts') === '{invalid json';
+'@
+  Open-Page 'knowledge-detail.html' ("?id=" + [uri]::EscapeDataString($writtenPostId))
+  Test-Page 'Knowledge: corrupt storage is not reported as missing article' @'
+return !document.querySelector('#knowledge-storage-error').hidden
+  && document.querySelector('#article-missing').hidden;
+'@
+  Open-Page 'knowledge-write.html'
+  Test-Page 'Knowledge: corrupt data cannot be overwritten' @'
+const form = document.querySelector('#knowledge-write-form');
+form.elements.title.value = 'Không được lưu';
+form.elements.summary.value = 'Tóm tắt';
+form.elements.content.value = 'Nội dung';
+document.querySelector('[data-write-tag="Chó"]').click();
+form.requestSubmit();
+return !form.hidden && document.querySelector('#knowledge-write-error').textContent.includes('Không thể đọc')
+  && localStorage.getItem('mypet_knowledge_posts') === '{invalid json';
+'@
+  Test-Page 'Knowledge: prepare guest writer' @'
+localStorage.removeItem('mypet_knowledge_posts');
+localStorage.removeItem('mypet_session');
+return true;
+'@
+  Open-Page 'knowledge-write.html'
+  Test-Page 'Knowledge: guest must sign in to write' @'
+return document.querySelector('#knowledge-write-form').hidden && !document.querySelector('#knowledge-write-login').hidden;
 '@
   Test-Page 'Profile: prepare guest session' @'
 localStorage.removeItem('mypet_session');

@@ -29,6 +29,7 @@ mypet-home/
 ├── appointment-lookup.html Thú y – tra cứu trạng thái lịch hẹn
 ├── emergency.html         Thú y – triage cấp cứu trước khi tìm cơ sở
 ├── knowledge-detail.html Kiến thức – trang chi tiết bài viết
+├── knowledge-write.html  Kiến thức – viết bài chia sẻ demo
 ├── pet-transfer.html    PetID – yêu cầu chuyển chủ có xác nhận
 ├── pet-document.html    Hồ sơ – xem phiếu khám, sổ tiêm và giấy tờ
 ├── support.html         Hỗ trợ – trung tâm trợ giúp
@@ -64,7 +65,7 @@ mypet-home/
 │   │   │   └── ambassador-data.js  Đại sứ, vai trò đại sứ
 │   │   ├── features/
 │   │   │   ├── adoption/     Dữ liệu minh họa và lưu trữ nhận nuôi
-│   │   │   ├── knowledge/    Bộ lọc và giao diện danh sách/chi tiết bài viết
+│   │   │   ├── knowledge/    Bộ lọc, đăng bài demo và giao diện danh sách/chi tiết bài viết
 │   │   │   ├── lost/         Dữ liệu demo, lưu báo tìm thấy và quyền hiển thị PetID
 │   │   │   ├── profile/      Dữ liệu minh họa và lưu trữ hồ sơ thú cưng
 │   │   │   └── vets/         Dữ liệu minh họa và lưu trữ lịch hẹn
@@ -93,8 +94,10 @@ mypet-home/
 3. **`<body data-page="...">`** cho biết đang ở khu nào:
    `home` (trang chủ), `petshop` (hiện nút Giỏ hàng, tô sáng mục Petshop), `lost` (tô sáng nút Báo mất), `profile` (tô sáng nút Hồ sơ thú cưng), `congdong` (tô sáng mục Cộng đồng), `thuy` (tô sáng mục Thú y).
    Trang Thú y nạp thêm `clinic.js` sau `layout.js`: `data.js` → `layout.js` → `clinic.js` → `vets.js`.
-   Trang Kiến thức dùng `data.js` → `layout.js` → `features/knowledge/filters.js` → `features/knowledge/list.js`.
-   Dữ liệu `POSTS` vẫn dùng chung với trang chủ và chi tiết trong `data.js`.
+   Trang Kiến thức dùng `data.js` → `layout.js` → `features/knowledge/filters.js` → `features/knowledge/storage.js` → `features/knowledge/list.js`.
+   Các trang danh sách, chi tiết và trang chủ nạp `features/knowledge/storage.js` trước script hiển thị bài viết.
+   `POSTS` trong `data.js` là bài mẫu; bài viết mới lưu trong `localStorage` với key `mypet_knowledge_posts`.
+   Bài viết demo chỉ hiển thị trong trình duyệt này, không được chia sẻ qua thiết bị khác và có thể mất khi xóa dữ liệu trình duyệt.
    Các trang hồ sơ nạp `features/profile/demo-data.js` và `features/profile/storage.js` trước `pages/profile.js`.
    Danh sách thú cưng vẫn lưu bằng key `mypet_pets_<userId>` và giữ nguyên migration demo hiện có.
    Các trang nhận nuôi nạp `features/adoption/demo-data.js` và `storage.js` trước `pages/adoption.js`;
@@ -180,6 +183,7 @@ mypet-home/
   điền sẵn họ tên + SĐT từ hồ sơ người nuôi, nút gửi bị khóa khi đang gửi, màn hình xác nhận có mã yêu cầu + trạng thái "Chờ xác nhận".
 - **Hồ sơ mẫu:** bấm tab Tổng quan / Sức khỏe / Lịch sử (dùng được cả phím mũi tên).
 - **Form nhận tin:** kiểm tra định dạng email và ô đồng ý.
+- **Kiến thức:** đăng nhập để viết bài demo với tiêu đề, tóm tắt, nội dung và tag. Bộ chọn gợi ý tag có sẵn, cảnh báo tag gần giống và cho tạo tag mới; tag mới chỉ xuất hiện trong bộ lọc sau khi lưu bài. Bài được lưu cục bộ và xuất hiện trong bộ lọc, trang chi tiết và bốn bài mới nhất trên trang chủ.
 - **Petshop:** banner đổi slide, đồng hồ Flash sale, tab "Gợi ý hôm nay" + Xem thêm, bộ lọc trang danh sách
   (Hợp với Milo, độ tuổi, kích cỡ, Freeship, giảm giá), chọn khối lượng/hương vị, số lượng, thêm vào giỏ.
 - **Thất lạc:** lọc theo trạng thái và loài, chuyển Danh sách/Bản đồ, form báo mất 4 bước có kiểm tra ô bắt buộc

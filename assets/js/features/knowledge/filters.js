@@ -12,6 +12,14 @@ const KnowledgeFilters = (() => {
     return normalizeText(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
   }
 
+  function cleanTag(value) {
+    return value.normalize('NFC').trim().replace(/\s+/g, ' ');
+  }
+
+  function tagIdentity(value) {
+    return cleanTag(value).toLocaleLowerCase('vi');
+  }
+
   function isValidDate(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false;
     const date = new Date(`${value}T00:00:00Z`);
@@ -93,5 +101,5 @@ const KnowledgeFilters = (() => {
     return filtered;
   }
 
-  return { getPostTags, normalizeText, normalizeTagSearch, isValidDate, getDateRangeError, filterPosts };
+  return { getPostTags, normalizeText, normalizeTagSearch, cleanTag, tagIdentity, isValidDate, getDateRangeError, filterPosts };
 })();

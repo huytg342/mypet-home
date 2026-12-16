@@ -15,9 +15,11 @@
     <span class="eyebrow">KIẾN THỨC MYPET</span>
     <h1>Chăm thú cưng dễ dàng hơn</h1>
     <p>Chọn chủ đề phù hợp để đọc hướng dẫn chăm sóc, dinh dưỡng và sức khỏe.</p>
+    <a class="btn btn--primary knowledge-write-link" href="knowledge-write.html">Viết bài chia sẻ</a>
   </section>
 
   <section class="container knowledge-browser" aria-label="Tìm kiếm và lọc bài viết">
+    <p class="knowledge-storage-error" id="knowledge-storage-error" role="alert" hidden></p>
     <div class="knowledge-toolbar">
       <div class="knowledge-search">
         <label class="visually-hidden" for="knowledge-search-input">Tìm trong tiêu đề và nội dung</label>
@@ -139,6 +141,7 @@
 <script src="assets/js/data/data.js"></script>
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/features/knowledge/filters.js"></script>
+<script src="assets/js/features/knowledge/storage.js"></script>
 <script src="assets/js/features/knowledge/list.js"></script>
 </body>
 </html>

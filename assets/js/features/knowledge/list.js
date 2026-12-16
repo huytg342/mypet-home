@@ -27,30 +27,26 @@ const sortSelect = $('#knowledge-sort');
 const resultCount = $('#knowledge-result-count');
 const grid = $('#knowledge-grid');
 
+let knowledgePosts;
+try {
+  knowledgePosts = KnowledgeStorage.loadAll();
+} catch (error) {
+  console.error('[MyPet] Không thể tải bài viết đã lưu.', error);
+  const notice = $('#knowledge-storage-error');
+  notice.textContent = 'Không thể tải bài viết đã lưu. Danh sách chỉ hiển thị bài mẫu; hãy kiểm tra dữ liệu và quyền lưu trữ.';
+  notice.hidden = false;
+  knowledgePosts = [...POSTS];
+}
+
 const { getPostTags, normalizeText, normalizeTagSearch, isValidDate } = KnowledgeFilters;
-const allTags = [...new Set(POSTS.flatMap(getPostTags))].sort((a, b) => a.localeCompare(b, 'vi'));
-const allAuthors = [...new Set(POSTS.map((post) => post.author).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
-const tagSet = new Set(allTags);
-const authorSet = new Set(allAuthors);
-const tagCounts = new Map();
+let allTags = [];
+let tagSet = new Set();
+let authorSet = new Set();
+let knowledgeSnapshot = JSON.stringify(knowledgePosts);
 const selectedTags = new Set();
 const validTimes = new Set(['all', '7d', '30d', 'year', 'custom']);
 const validSorts = new Set(['newest', 'oldest', 'relevance']);
-const tagGroups = [
-  { label: 'Loài thú cưng', tags: ['Chó', 'Mèo', 'Chó & mèo', 'Thú nhỏ'] },
-  { label: 'Chăm sóc', tags: ['Chăm sóc', 'Dinh dưỡng', 'Huấn luyện', 'Sức khỏe', 'Thú y', 'Tiêm phòng'] },
-  { label: 'Thông tin', tags: ['PetID', 'Pháp lý'] }
-];
-const groupedTags = new Set(tagGroups.flatMap((group) => group.tags));
 const mobilePicker = window.matchMedia('(max-width: 760px)');
-
-POSTS.forEach((post) => new Set(getPostTags(post)).forEach((tag) => {
-  tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
-}));
-
-authorSelect.insertAdjacentHTML('beforeend', allAuthors.map((author) =>
-  `<option value="${esc(author)}">${esc(author)}</option>`
-).join(''));
 
 let state = {
   q: '',
@@ -65,6 +61,45 @@ let state = {
   sort: 'newest'
 };
 let searchHistoryEntryOpen = false;
+
+function rebuildKnowledgeCatalog() {
+  allTags = [...new Set(knowledgePosts.flatMap(getPostTags))].sort((a, b) => a.localeCompare(b, 'vi'));
+  const authors = [...new Set(knowledgePosts.map((post) => post.author).filter(Boolean))];
+  if (state.author && !authors.includes(state.author)) authors.push(state.author);
+  authors.sort((a, b) => a.localeCompare(b, 'vi'));
+  tagSet = new Set(allTags);
+  authorSet = new Set(authors);
+  authorSelect.innerHTML = '<option value="">Tất cả tác giả</option>' + authors.map((author) =>
+    `<option value="${esc(author)}">${esc(author)}</option>`
+  ).join('');
+}
+
+function refreshKnowledgeCatalog() {
+  let posts;
+  const notice = $('#knowledge-storage-error');
+  try {
+    posts = KnowledgeStorage.loadAll();
+  } catch (error) {
+    console.error('[MyPet] Không thể cập nhật bài viết đã lưu.', error);
+    notice.textContent = 'Không thể cập nhật bài viết đã lưu. Danh sách có thể chưa đầy đủ; hãy kiểm tra dữ liệu và quyền lưu trữ.';
+    notice.hidden = false;
+    return;
+  }
+  notice.hidden = true;
+  const snapshot = JSON.stringify(posts);
+  if (snapshot === knowledgeSnapshot) return;
+  const focusedTag = chips.contains(document.activeElement) ? document.activeElement.dataset.tag : null;
+  knowledgePosts = posts;
+  knowledgeSnapshot = snapshot;
+  rebuildKnowledgeCatalog();
+  renderTagFilters();
+  render();
+  if (focusedTag) {
+    const button = $$('[data-tag]', chips).find((item) => item.dataset.tag === focusedTag);
+    if (button) button.focus();
+    else tagSearchInput.focus();
+  }
+}
 
 function hasSearchQuery() {
   return Boolean(normalizeText(state.q));
@@ -177,20 +212,11 @@ function getTimeLabel() {
 function renderTagFilters() {
   const query = normalizeTagSearch(tagSearchInput.value);
   const visibleTags = allTags.filter((tag) => normalizeTagSearch(tag).includes(query));
-  const groups = [...tagGroups, { label: 'Khác', tags: allTags.filter((tag) => !groupedTags.has(tag)) }];
-  chips.innerHTML = groups.map((group) => {
-    const tags = visibleTags.filter((tag) => group.tags.includes(tag));
-    if (!tags.length) return '';
-    return `<section class="knowledge-tag-group">
-      <h3>${esc(group.label)}</h3>
-      <div class="knowledge-tag-group__items">${tags.map((tag) => `
-        <button type="button" class="chip" data-tag="${esc(tag)}" aria-pressed="false">
-          <span class="knowledge-tag-label"><span class="knowledge-tag-check" aria-hidden="true">✓</span>${esc(tag)}</span>
-          <span class="chip__count" aria-label="${tagCounts.get(tag)} bài viết">${tagCounts.get(tag)}</span>
-        </button>
-      `).join('')}</div>
-    </section>`;
-  }).join('');
+  chips.innerHTML = visibleTags.map((tag) => `
+    <button type="button" class="chip" data-tag="${esc(tag)}" aria-pressed="false">
+      <span>${esc(tag)}</span>
+    </button>
+  `).join('');
   tagEmpty.hidden = visibleTags.length > 0;
   $$('[data-tag]', chips).forEach((button) => {
     button.setAttribute('aria-pressed', String(selectedTags.has(button.dataset.tag)));
@@ -264,9 +290,9 @@ function render() {
   dateError.textContent = dateRangeError;
   dateError.hidden = !dateRangeError;
 
-  const posts = KnowledgeFilters.filterPosts(POSTS, state);
+  const posts = KnowledgeFilters.filterPosts(knowledgePosts, state);
 
-  resultCount.textContent = `${posts.length} / ${POSTS.length} bài viết`;
+  resultCount.textContent = `${posts.length} / ${knowledgePosts.length} bài viết`;
   const emptyHint = dateRangeError
     || (state.exact ? 'Thử tắt chế độ khớp chính xác hoặc xóa bớt bộ lọc.' : 'Thử từ khóa khác hoặc bỏ chọn một số bộ lọc.');
   grid.innerHTML = posts.length
@@ -278,6 +304,7 @@ function render() {
           <h3 class="card__title">${esc(post.title)}</h3>
           <p class="post-desc">${esc(post.desc)}</p>
           <div class="knowledge-card__meta">${esc(post.author)} · ${new Date(`${post.createdAt}T00:00:00`).toLocaleDateString('vi-VN')} · ${post.minutes} phút đọc</div>
+          ${post.source === 'local' ? '<span class="knowledge-local-label">Bài viết demo · Chỉ trên trình duyệt này</span>' : ''}
           <a class="link-strong" href="knowledge-detail.html?id=${encodeURIComponent(post.id)}">Đọc tiếp →</a>
         </div>
       </article>`).join('')
@@ -330,6 +357,7 @@ function removeFilter(key, value) {
   commitState();
 }
 
+rebuildKnowledgeCatalog();
 renderTagFilters();
 loadStateFromURL();
 setAdvancedOpen(hasAdvancedFilters());
@@ -451,3 +479,7 @@ window.addEventListener('popstate', () => {
   setAdvancedOpen(hasAdvancedFilters());
   render();
 });
+window.addEventListener('storage', (event) => {
+  if (event.key === KnowledgeStorage.storageKey || event.key === null) refreshKnowledgeCatalog();
+});
+window.addEventListener('focus', refreshKnowledgeCatalog);
