@@ -39,5 +39,5 @@ const KnowledgeStorage = (() => {
     localStorage.setItem(key, JSON.stringify([post, ...posts]));
   }
 
-  return { storageKey: key, loadAll, addPost };
+  return { storageKey: key, loadLocalPosts, loadAll, addPost };
 })();

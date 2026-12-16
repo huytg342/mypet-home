@@ -99,8 +99,10 @@ mypet-home/
    Các trang danh sách, chi tiết và trang chủ nạp `features/knowledge/storage.js` trước script hiển thị bài viết.
    `POSTS` trong `data.js` là bài mẫu; bài viết mới lưu trong `localStorage` với key `mypet_knowledge_posts`.
    Bài viết demo chỉ hiển thị trong trình duyệt này, không được chia sẻ qua thiết bị khác và có thể mất khi xóa dữ liệu trình duyệt.
+   Một số bài mẫu do MyPet tóm tắt từ tài liệu thú y tiếng Anh, có liên kết nguồn trong bài; ngày bài mẫu không phải ngày xuất bản của nguồn.
    Các trang hồ sơ nạp `features/profile/demo-data.js` và `features/profile/storage.js` trước `pages/profile.js`.
    Hồ sơ tài khoản dùng thêm `features/profile/account-storage.js`, giữ các key `mypet_users` và `mypet_session` hiện có.
+   Mục hoạt động trong hồ sơ chỉ hiển thị bài viết, tin và đơn nhận nuôi gắn với ID tài khoản hiện tại; lịch hẹn và tin thất lạc chưa có ID chủ sở hữu tin cậy nên không được tổng hợp.
    Việc lưu hai key không phải giao dịch nguyên tử; nếu chỉ lưu được tài khoản, trang báo lỗi cập nhật phiên và cho phép thử lại.
    Cài đặt demo lưu theo tài khoản tại `mypet_settings_<userId>`: trang sau đăng nhập, thứ tự bài kiến thức, tùy chọn ghi nhớ bộ lọc, thú cưng ưu tiên và giảm chuyển động.
    Bộ lọc kiến thức đã ghi nhớ được lưu riêng tại `mypet_knowledge_filters_<userId>`.

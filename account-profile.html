@@ -25,6 +25,7 @@
     <div class="account-profile__hero-actions">
       <a class="btn btn--outline" href="account-settings.html">Cài đặt tài khoản</a>
       <a class="btn btn--outline" href="#pets">Xem thú cưng của tôi</a>
+      <a class="btn btn--outline" href="#activity">Hoạt động của tôi</a>
     </div>
   </header>
 
@@ -107,6 +108,29 @@
       </section>
     </div>
   </section>
+
+  <section class="account-profile__activity" id="activity" aria-labelledby="account-activity-title" hidden>
+    <div class="account-profile__pets-heading">
+      <h2 id="account-activity-title">Hoạt động của tôi</h2>
+      <p>Dữ liệu demo trên trình duyệt này; một số tin nhận nuôi có thể là dữ liệu mẫu.</p>
+    </div>
+    <p class="account-profile__message" id="activity-session-message" role="alert" hidden></p>
+    <div class="account-activity__grid" id="activity-groups">
+      <section class="panel account-activity__group" aria-labelledby="activity-articles-title">
+        <h3 id="activity-articles-title">Bài viết của tôi</h3>
+        <div id="activity-articles" aria-live="polite"></div>
+      </section>
+      <section class="panel account-activity__group" aria-labelledby="activity-posts-title">
+        <h3 id="activity-posts-title">Tin cho nhận nuôi</h3>
+        <div id="activity-posts" aria-live="polite"></div>
+      </section>
+      <section class="panel account-activity__group" aria-labelledby="activity-applications-title">
+        <h3 id="activity-applications-title">Đơn nhận nuôi</h3>
+        <div id="activity-applications" aria-live="polite"></div>
+      </section>
+    </div>
+    <p class="account-activity__note">Lịch hẹn và tin thất lạc chưa hiển thị vì dữ liệu hiện tại chưa xác định được chủ tài khoản một cách tin cậy.</p>
+  </section>
 </main>
 
 <div id="site-footer"></div>
@@ -116,7 +140,11 @@
 <script src="assets/js/features/profile/demo-data.js"></script>
 <script src="assets/js/features/profile/storage.js"></script>
 <script src="assets/js/features/profile/account-storage.js"></script>
+<script src="assets/js/features/knowledge/storage.js"></script>
+<script src="assets/js/features/adoption/demo-data.js"></script>
+<script src="assets/js/features/adoption/storage.js"></script>
 <script src="assets/js/pages/profile.js"></script>
 <script src="assets/js/pages/account-profile.js"></script>
+<script src="assets/js/pages/account-activity.js"></script>
 </body>
 </html>

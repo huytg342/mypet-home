@@ -11,10 +11,14 @@ const AdoptionStorage = (() => {
   }
 
   function loadPosts() {
-    const posts = readList(postsKey);
+    const posts = loadSavedPosts();
     if (posts.length) return posts;
     localStorage.setItem(postsKey, JSON.stringify(DEFAULT_POSTS));
     return DEFAULT_POSTS.map((post) => ({ ...post }));
+  }
+
+  function loadSavedPosts() {
+    return readList(postsKey);
   }
 
   function savePosts(posts) {
@@ -29,5 +33,5 @@ const AdoptionStorage = (() => {
     localStorage.setItem(applicationsKey, JSON.stringify(applications));
   }
 
-  return { loadPosts, savePosts, loadApplications, saveApplications };
+  return { postsKey, applicationsKey, loadPosts, loadSavedPosts, savePosts, loadApplications, saveApplications };
 })();

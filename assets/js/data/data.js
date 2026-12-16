@@ -234,16 +234,18 @@ const POSTS = [
   {
     id: 'vaccin-nhac-lich', tag: 'Tiêm phòng', tags: ['Chó', 'Tiêm phòng', 'Sức khỏe'],
     title: 'Lịch nhắc vaccine cho chó sau mũi đầu tiên',
-    desc: 'Cách theo dõi các mũi nhắc để chó con hoàn tất lịch tiêm đúng hạn.',
-    content: 'Mũi nhắc vaccine cần thực hiện đúng lịch để chó con được bảo vệ tốt hơn.',
-    author: 'Trần Thị Bình', createdAt: '2026-12-15', minutes: 5
+    desc: 'Những thông tin cần ghi lại và trao đổi với bác sĩ thú y về lịch tiêm của chó.',
+    content: 'Sau mỗi lần tiêm, hãy giữ sổ hoặc giấy xác nhận để bác sĩ biết chó đã được tiêm loại vaccine nào và khi nào cần hẹn lại.\n\nHướng dẫn của AAHA phân biệt vaccine thiết yếu với những vaccine cần cân nhắc theo nguy cơ và môi trường sống. Lịch cụ thể phụ thuộc vào tuổi, tiền sử tiêm và đánh giá của bác sĩ thú y.\n\nNếu đã lỡ lịch hoặc không rõ lịch sử tiêm, hãy mang các giấy tờ hiện có đến cơ sở thú y để được tư vấn. Khuyến nghị và quy định tại Việt Nam có thể khác nguồn tham khảo nước ngoài; không tự thay thế lịch do bác sĩ chỉ định.',
+    references: [{ label: 'AAHA — Hướng dẫn tiêm vaccine cho chó (cập nhật 2024)', url: 'https://www.aaha.org/resources/2022-aaha-canine-vaccination-guidelines/' }],
+    author: 'MyPet tổng hợp', createdAt: '2026-12-15', minutes: 3
   },
   {
     id: 'meo-uong-nuoc', tag: 'Mèo', tags: ['Mèo', 'Dinh dưỡng'],
     title: 'Mẹo giúp mèo uống đủ nước mỗi ngày',
     desc: 'Thử thay đổi vị trí bát nước và cách phục vụ để mèo chủ động uống hơn.',
-    content: 'Nếu mèo ít uống nước, hãy đặt nhiều bát ở nơi yên tĩnh hoặc thử đài phun nước.',
-    author: 'Lê Minh Tâm', createdAt: '2026-12-10', minutes: 4
+    content: 'Mèo nhận nước từ cả thức ăn lẫn nước uống. Lượng uống từ bát vì vậy có thể khác nhau tùy khẩu phần; hãy hỏi bác sĩ thú y nếu bạn lo bé uống quá ít hoặc lượng uống thay đổi bất thường.\n\nLuôn chuẩn bị nước sạch ở nơi mèo dễ tiếp cận. Nếu có nhiều thú cưng, hãy quan sát xem một bé có bị ngăn tiếp cận bát nước hay không. Một số mèo thích vòi nước tuần hoàn, nhưng sở thích của từng bé có thể khác nhau.\n\nNếu nghi ngờ mèo mất nước hoặc mèo có biểu hiện yếu, bỏ ăn hay bất thường, hãy liên hệ bác sĩ thú y sớm.',
+    references: [{ label: 'Cornell Feline Health Center — Hydration', url: 'https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/hydration' }],
+    author: 'MyPet tổng hợp', createdAt: '2026-12-10', minutes: 3
   },
   {
     id: 'tieu-chay-thu-cung', tag: 'Sức khỏe', tags: ['Chó & mèo', 'Sức khỏe', 'Thú y'],
@@ -270,8 +272,9 @@ const POSTS = [
     id: 'can-nang-meo', tag: 'Mèo', tags: ['Mèo', 'Dinh dưỡng', 'Sức khỏe'],
     title: 'Kiểm soát cân nặng cho mèo sống trong nhà',
     desc: 'Điều chỉnh khẩu phần và tăng thời gian vận động để duy trì thể trạng phù hợp.',
-    content: 'Khẩu phần ăn nên được cân theo hướng dẫn của bác sĩ thú y, không cắt bữa đột ngột.',
-    author: 'Nguyễn Văn An', createdAt: '2025-12-11', minutes: 7
+    content: 'Cân nặng chỉ là một phần của việc đánh giá thể trạng. Bác sĩ thú y có thể kiểm tra cơ thể mèo và giúp xác định mục tiêu phù hợp với từng bé.\n\nNếu mèo cần giảm cân, hãy trao đổi về khẩu phần, cách theo dõi và vận động phù hợp. Không tự cho mèo nhịn ăn hoặc cắt khẩu phần đột ngột vì có thể gây vấn đề sức khỏe nghiêm trọng.\n\nTheo dõi cân nặng theo hướng dẫn và báo bác sĩ khi mèo bỏ ăn hoặc có biểu hiện bất thường.',
+    references: [{ label: 'Cornell Feline Health Center — Obesity', url: 'https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/obesity' }],
+    author: 'MyPet tổng hợp', createdAt: '2025-12-11', minutes: 3
   },
   {
     id: 'cho-so-hai-tieng-on', tag: 'Huấn luyện', tags: ['Chó', 'Huấn luyện'],

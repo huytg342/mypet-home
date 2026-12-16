@@ -692,6 +692,12 @@ body.knowledge-tag-modal-open { overflow: hidden; }
 .knowledge-article__body li {
   margin-bottom: 8px;
 }
+.knowledge-article__sources {
+  margin-top: 32px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.knowledge-article__sources a { overflow-wrap: anywhere; text-decoration: underline; }
 .knowledge-article__callout {
   margin-top: 32px;
   padding: 20px 0;

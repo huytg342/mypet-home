@@ -245,7 +245,7 @@ return all.includes('hamster-an-gi') && ids().length === 0
 const author = document.querySelector('#knowledge-author');
 author.value = 'Trần Thị Bình'; author.dispatchEvent(new Event('change', { bubbles: true }));
 const ids = [...document.querySelectorAll('#knowledge-grid .link-strong')].map(a => new URL(a.href).searchParams.get('id'));
-return ids.includes('vaccin-nhac-lich') && !ids.includes('meo-uong-nuoc')
+return ids.includes('cho-con-moi') && !ids.includes('meo-uong-nuoc')
   && new URLSearchParams(location.search).get('author') === 'Trần Thị Bình';
 '@
   Open-Page 'knowledge.html' '?q=PetID&sort=relevance'
@@ -319,6 +319,19 @@ document.body.appendChild(frame);
   Test-Page 'Knowledge: article details and tag link' @'
 return document.querySelector('#article-title').textContent.includes('mèo uống đủ nước')
   && [...document.querySelectorAll('#article-tags a')].some(a => new URL(a.href).searchParams.get('tags') === 'Mèo');
+'@
+  Test-Page 'Knowledge: curated summary identifies its original source' @'
+const source = document.querySelector('.knowledge-article__sources a');
+return document.querySelector('#article-meta').textContent.includes('Ngày bài mẫu')
+  && document.querySelector('.knowledge-article__sources').textContent.includes('không thay thế tư vấn')
+  && source.href === 'https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/hydration'
+  && source.target === '_blank' && source.rel.includes('noopener') && source.rel.includes('noreferrer');
+'@
+  Open-Page 'knowledge-detail.html' '?id=vaccin-nhac-lich'
+  Test-Page 'Knowledge: vaccination summary links to AAHA guidelines' @'
+const source = document.querySelector('.knowledge-article__sources a');
+return source.href === 'https://www.aaha.org/resources/2022-aaha-canine-vaccination-guidelines/'
+  && document.querySelector('#article-body').textContent.includes('Việt Nam');
 '@
   Open-Page 'knowledge-detail.html' '?id=khai-bao-thu-cung'
   Test-Page 'Knowledge: declaration guide matches its title' @'
@@ -942,6 +955,110 @@ return true;
 localStorage.removeItem('mypet_settings_u1');
 return location.hash === '#pets' && JSON.parse(localStorage.getItem('mypet_session')).id === 'u1';
 '@
+  Test-Page 'Activity: prepare owner-scoped records' @'
+const keys = ['mypet_knowledge_posts', 'mypet_adoption_posts', 'mypet_adoption_applications', 'mypet_session'];
+localStorage.setItem('test_activity_backup', JSON.stringify(Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)]))));
+const article = (id, authorId, title) => ({ id, authorId, title, source:'local', desc:'Tóm tắt', content:'Nội dung',
+  author:'Người viết', createdAt:'2026-12-15', tag:'Chó', tags:['Chó'], minutes:1 });
+localStorage.setItem('mypet_knowledge_posts', JSON.stringify([
+  article('local-own', 'u1', 'Bài của tôi'), article('local-other', 'u2', 'Bài người khác')]));
+localStorage.setItem('mypet_adoption_posts', JSON.stringify([
+  {id:'post-own', name:'Bé của tôi', ownerId:'u1'}, {id:'post-other', name:'Bé người khác', ownerId:'u2'},
+  {id:'post-legacy', name:'Bé không rõ chủ'}]));
+localStorage.setItem('mypet_adoption_applications', JSON.stringify([
+  {petName:'Đơn của tôi', applicantId:'u1', status:'pending'},
+  {petName:'Đơn người khác', applicantId:'u2', status:'accepted'}, {petName:'Đơn không rõ chủ'}]));
+return true;
+'@
+  Open-Page 'account-profile.html' '?activity-test=first#activity'
+  Test-Page 'Activity: show only records belonging to the current account' @'
+const section = document.querySelector('#activity');
+const text = section.textContent;
+const valid = !section.hidden && text.includes('Bài của tôi') && text.includes('Bé của tôi')
+  && text.includes('Đơn của tôi') && text.includes('Chờ xem xét')
+  && !text.includes('người khác') && !text.includes('không rõ chủ')
+  && new URL(document.querySelector('#activity-articles a').href).searchParams.get('id') === 'local-own'
+  && new URL(document.querySelector('#activity-posts a').href).searchParams.get('id') === 'post-own'
+  && text.includes('chưa xác định được chủ tài khoản');
+if (!valid) throw new Error(`Unexpected activity: hidden=${section.hidden}, text=${text}`);
+return true;
+'@
+  Test-Page 'Activity: empty data is displayed without creating records' @'
+const keys = ['mypet_knowledge_posts', 'mypet_adoption_posts', 'mypet_adoption_applications'];
+const saved = keys.map(key => localStorage.getItem(key));
+keys.forEach(key => { localStorage.removeItem(key); window.dispatchEvent(new StorageEvent('storage', {key})); });
+const empty = ['#activity-articles', '#activity-posts', '#activity-applications']
+  .every(selector => document.querySelector(selector).textContent.includes('Chưa có'))
+  && keys.every(key => localStorage.getItem(key) === null);
+keys.forEach((key, index) => {
+  localStorage.setItem(key, saved[index]);
+  window.dispatchEvent(new StorageEvent('storage', {key}));
+});
+return empty;
+'@
+  $activitySync = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const frame = document.createElement('iframe');
+frame.style = 'width:1px;height:1px;position:absolute;left:-10000px';
+const original = localStorage.getItem('mypet_knowledge_posts');
+let phase = 0, success = false;
+const timer = setTimeout(() => finish(false), 7000);
+function finish(ok) {
+  clearTimeout(timer);
+  window.removeEventListener('storage', onStorage);
+  frame.remove();
+  done(ok);
+}
+function onStorage(event) {
+  if (event.key !== 'mypet_knowledge_posts') return;
+  if (phase === 1) {
+    success = document.querySelector('#activity-articles [role="alert"]').textContent.includes('Không thể tải')
+      && document.querySelector('#activity-posts').textContent.includes('Bé của tôi')
+      && localStorage.getItem('mypet_knowledge_posts') === '{invalid json';
+    phase = 2;
+    frame.contentWindow.localStorage.setItem('mypet_knowledge_posts', original);
+  } else if (phase === 2) {
+    finish(success && document.querySelector('#activity-articles').textContent.includes('Bài của tôi'));
+  }
+}
+window.addEventListener('storage', onStorage);
+frame.onload = () => {
+  phase = 1;
+  frame.contentWindow.localStorage.setItem('mypet_knowledge_posts', '{invalid json');
+};
+frame.src = 'privacy.html';
+document.body.appendChild(frame);
+'@; args = @() }).value
+  if (-not $activitySync) { throw 'FAIL: Activity cross-tab corruption and recovery' }
+  Write-Output 'PASS: Activity: cross-tab errors remain isolated and recover'
+  Test-Page 'Activity: changing account hides the previous account records' @'
+localStorage.setItem('mypet_session', JSON.stringify({id:'u2', name:'Tài khoản khác'}));
+window.dispatchEvent(new StorageEvent('storage', {key:'mypet_session'}));
+return document.querySelector('#activity-groups').hidden
+  && document.querySelector('#activity-session-message').textContent.includes('Tài khoản đã thay đổi');
+'@
+  $activitySecondAccount = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const frame = document.createElement('iframe');
+frame.style = 'width:1px;height:1px;position:absolute;left:-10000px';
+const timer = setTimeout(() => { frame.remove(); done(false); }, 7000);
+frame.onload = () => {
+  const section = frame.contentDocument.querySelector('#activity');
+  const text = section ? section.textContent : '';
+  const isolated = section && !section.hidden && text.includes('Bài người khác') && text.includes('Bé người khác')
+    && text.includes('Đơn người khác') && !text.includes('Bài của tôi') && !text.includes('Bé của tôi');
+  const backup = JSON.parse(localStorage.getItem('test_activity_backup'));
+  Object.entries(backup).forEach(([key, value]) => value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value));
+  localStorage.removeItem('test_activity_backup');
+  clearTimeout(timer);
+  frame.remove();
+  done(!!isolated);
+};
+frame.src = 'account-profile.html?activity-test=second';
+document.body.appendChild(frame);
+'@; args = @() }).value
+  if (-not $activitySecondAccount) { throw 'FAIL: Activity second-account isolation' }
+  Write-Output 'PASS: Activity: second account sees only its own records'
   Open-Page 'account-profile.html'
   Test-Page 'Profile: prepare existing pet data for migration' @'
 const pets = JSON.parse(localStorage.getItem('mypet_pets_u1')).slice(0, 3);

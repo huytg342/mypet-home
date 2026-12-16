@@ -343,6 +343,15 @@
 .account-profile__pets-heading { margin-bottom: 18px; }
 .account-profile__pets-heading h2 { color: var(--navy); font-size: 24px; }
 .account-profile__pets-heading p { margin-top: 5px; color: var(--text-2); }
+.account-profile__activity { margin-top: 36px; scroll-margin-top: calc(var(--header-h, 0px) + 16px); }
+.account-activity__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.account-activity__group { min-width: 0; padding: 20px; }
+.account-activity__group h3 { color: var(--navy); font-size: 17px; }
+.account-activity__group ul { margin: 14px 0 0; padding-left: 20px; overflow-wrap: anywhere; }
+.account-activity__group li + li { margin-top: 10px; }
+.account-activity__group p { margin-top: 12px; color: var(--text-2); font-size: 14px; }
+.account-activity__group [role="alert"] { color: var(--state-error); }
+.account-activity__note { margin-top: 12px; color: var(--text-2); font-size: 13px; }
 .account-settings { max-width: 860px; padding-bottom: 64px; }
 .account-settings__intro { margin: 18px 0 22px; }
 .account-settings__intro p { margin-top: 8px; color: var(--text-2); }
