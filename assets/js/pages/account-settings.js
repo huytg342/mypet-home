@@ -15,7 +15,8 @@ function formSettings() {
     loginDestination: settingsForm.elements.namedItem('loginDestination').value,
     knowledgeSort: settingsForm.elements.namedItem('knowledgeSort').value,
     preferredPet: settingsForm.elements.namedItem('preferredPet').value,
-    rememberKnowledgeFilters: settingsForm.elements.namedItem('rememberKnowledgeFilters').checked
+    rememberKnowledgeFilters: settingsForm.elements.namedItem('rememberKnowledgeFilters').checked,
+    motion: settingsForm.elements.namedItem('motion').value
   };
 }
 
@@ -24,6 +25,7 @@ function applySettings(settings) {
   settingsForm.elements.namedItem('knowledgeSort').value = settings.knowledgeSort;
   settingsForm.elements.namedItem('preferredPet').value = settings.preferredPet;
   settingsForm.elements.namedItem('rememberKnowledgeFilters').checked = settings.rememberKnowledgeFilters;
+  settingsForm.elements.namedItem('motion').value = settings.motion;
 }
 
 try {
@@ -71,6 +73,7 @@ settingsForm.addEventListener('submit', (event) => {
     } else {
       settingsRaw = UserSettings.read(settingsUserId).raw;
       initialSettings = JSON.stringify(formSettings());
+      UserSettings.applyMotion();
       showSettingsMessage('Đã lưu cài đặt trên thiết bị này.');
     }
   } catch (error) {

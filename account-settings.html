@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cài đặt tài khoản – MyPet</title>
+  <script src="assets/js/features/profile/settings.js"></script>
   <link rel="stylesheet" href="assets/css/design-tokens.css">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/profile.css">
@@ -20,7 +21,7 @@
     <p>Tùy chỉnh trải nghiệm theo cách của bạn.</p>
   </header>
   <section class="panel account-settings__panel" aria-labelledby="settings-preferences-title">
-    <h2 id="settings-preferences-title">Điều hướng và đọc bài</h2>
+    <h2 id="settings-preferences-title">Tùy chọn trải nghiệm</h2>
     <p>Cài đặt dành riêng cho tài khoản demo này, lưu trong trình duyệt hiện tại.</p>
     <form id="account-settings-form">
       <label class="account-settings__field" for="settings-destination">Trang sau khi đăng nhập
@@ -49,6 +50,13 @@
         </select>
         <span>Tự chọn khi đặt lịch thú y; bạn có thể thay đổi trước khi gửi.</span>
       </label>
+      <label class="account-settings__field" for="settings-motion">Chuyển động
+        <select id="settings-motion" name="motion">
+          <option value="system">Theo cài đặt thiết bị</option>
+          <option value="reduce">Giảm chuyển động</option>
+        </select>
+        <span>Giảm hiệu ứng, cuộn mượt và banner tự chạy. Một số hiệu ứng trở lại sau khi tải lại trang.</span>
+      </label>
       <p class="account-profile__message" id="account-settings-message" role="status" aria-live="polite"></p>
       <div class="account-settings__actions">
         <button type="submit" class="btn btn--primary">Lưu cài đặt</button>
@@ -63,7 +71,6 @@
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/features/profile/demo-data.js"></script>
 <script src="assets/js/features/profile/storage.js"></script>
-<script src="assets/js/features/profile/settings.js"></script>
 <script src="assets/js/pages/account-settings.js"></script>
 </body>
 </html>

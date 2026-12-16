@@ -539,7 +539,7 @@ if ($('[data-profile="detail"]') && getCurrentUser()) {
     if (!a) return;
     e.preventDefault();
     selectTab($('#t-vac'));
-    $('#pet-tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('#pet-tabs').scrollIntoView({ behavior: UserSettings.scrollBehavior(), block: 'start' });
   });
 
   setupTodos(activePet.id);
@@ -749,7 +749,7 @@ if ($('[data-profile="add"]')) {
     $('#btn-next').hidden = i === steps.length - 1;
     $('#btn-submit').hidden = i !== steps.length - 1;
     $('#btn-skip').hidden = !steps[i].hasAttribute('data-skippable');   // bước có data-skippable (Sức khỏe) bỏ qua được
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: UserSettings.scrollBehavior() });
     paint();
   }
   function stepValid() {

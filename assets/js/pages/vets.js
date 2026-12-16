@@ -247,7 +247,7 @@ if ($('[data-vets="list"]')) {
   SiteSearch.onSearch = (q) => {
     state.q = q;
     if (loaded) render();
-    $('#vresults').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('#vresults').scrollIntoView({ behavior: UserSettings.scrollBehavior(), block: 'start' });
   };
 
   const dialog = $('#area-dialog');
@@ -583,7 +583,7 @@ if ($('[data-vets="booking"]')) {
   }
   function goTo(i) {
     showStep(i);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: UserSettings.scrollBehavior() });
     const first = $('input:not(:disabled), select, textarea', steps[i]);
     if (first) first.focus({ preventScroll: true });
   }
@@ -693,7 +693,7 @@ if ($('[data-vets="booking"]')) {
     $('#booking-aside').hidden = true;
     $('#booking-layout').classList.add('is-done');
     $('#booking-done').hidden = false;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: UserSettings.scrollBehavior() });
     $('#booking-done h1').focus({ preventScroll: true });
   }
 

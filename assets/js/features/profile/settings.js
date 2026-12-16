@@ -1,5 +1,5 @@
 const UserSettings = (() => {
-  const defaults = Object.freeze({ version: 1, loginDestination: 'profile', knowledgeSort: 'newest', preferredPet: '', rememberKnowledgeFilters: false });
+  const defaults = Object.freeze({ version: 1, loginDestination: 'profile', knowledgeSort: 'newest', preferredPet: '', rememberKnowledgeFilters: false, motion: 'system' });
   const destinations = Object.freeze({
     profile: 'account-profile.html',
     pets: 'account-profile.html#pets',
@@ -27,7 +27,8 @@ const UserSettings = (() => {
       || !Object.hasOwn(destinations, settings.loginDestination)
       || !['newest', 'oldest'].includes(settings.knowledgeSort)
       || (settings.preferredPet !== undefined && typeof settings.preferredPet !== 'string')
-      || (settings.rememberKnowledgeFilters !== undefined && typeof settings.rememberKnowledgeFilters !== 'boolean')) {
+      || (settings.rememberKnowledgeFilters !== undefined && typeof settings.rememberKnowledgeFilters !== 'boolean')
+      || (settings.motion !== undefined && !['system', 'reduce'].includes(settings.motion))) {
       throw new TypeError('Cài đặt tài khoản không hợp lệ.');
     }
     return { raw, settings: { ...defaults, ...settings } };
@@ -50,12 +51,40 @@ const UserSettings = (() => {
     if (current.raw !== originalRaw) return 'conflict';
     if (!Object.hasOwn(destinations, settings.loginDestination)
       || !['newest', 'oldest'].includes(settings.knowledgeSort)
-      || typeof settings.preferredPet !== 'string' || typeof settings.rememberKnowledgeFilters !== 'boolean') {
+      || typeof settings.preferredPet !== 'string' || typeof settings.rememberKnowledgeFilters !== 'boolean'
+      || !['system', 'reduce'].includes(settings.motion)) {
       throw new TypeError('Cài đặt tài khoản không hợp lệ.');
     }
     localStorage.setItem(key(userId), JSON.stringify({ ...current.settings, ...settings, version: 1 }));
     return 'saved';
   }
 
-  return { defaults, destinations, key, sessionId, read, readPets, save };
+  const systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let reducedMotion = systemMotion.matches;
+
+  function applyMotion() {
+    let accountReduce = false;
+    try {
+      const userId = sessionId();
+      accountReduce = !!userId && read(userId).settings.motion === 'reduce';
+    } catch (error) {
+      console.error('[MyPet] Không thể tải cài đặt chuyển động.', error);
+    }
+    document.documentElement.toggleAttribute('data-reduce-motion', accountReduce);
+    const next = accountReduce || systemMotion.matches;
+    if (reducedMotion !== next) {
+      reducedMotion = next;
+      window.dispatchEvent(new Event('mypet-motion-change'));
+    }
+  }
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === null || event.key === 'mypet_session' || event.key.startsWith('mypet_settings_')) applyMotion();
+  });
+  systemMotion.addEventListener('change', applyMotion);
+  applyMotion();
+
+  return { defaults, destinations, key, sessionId, read, readPets, save, applyMotion,
+    prefersReducedMotion: () => reducedMotion,
+    scrollBehavior: () => reducedMotion ? 'instant' : 'smooth' };
 })();

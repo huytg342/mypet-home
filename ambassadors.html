@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Đại sứ MyPet – MyPet</title>
+  <script src="assets/js/features/profile/settings.js"></script>
   <link rel="stylesheet" href="assets/css/design-tokens.css">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/ambassador.css">
   <!-- Banner phủ kín màn hình + chuyển cảnh bằng GSAP, giống trang chủ (assets/js/pages/home-fullscreen.js).
        Bật trước khi vẽ trang để không bị nháy. Máy bật "giảm chuyển động" thì giữ trang như cũ. -->
-  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('home-fs');</script>
+  <script>if (!UserSettings.prefersReducedMotion()) document.documentElement.classList.add('home-fs');</script>
 </head>
 <body data-page="congdong">
 

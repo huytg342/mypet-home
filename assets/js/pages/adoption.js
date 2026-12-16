@@ -233,7 +233,7 @@ if (ADOPTION_POSTS && $('[data-adoption-post]')) {
     $('#btn-next').hidden = i === steps.length - 1;
     $('#btn-submit').hidden = i !== steps.length - 1;
     $('#btn-submit').disabled = i !== steps.length - 1;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: UserSettings.scrollBehavior() });
   }
 
   function stepValid() {
@@ -325,7 +325,7 @@ if (ADOPTION_POSTS && $('[data-adoption-apply]')) {
     $('#btn-next').hidden = i === steps.length - 1;
     $('#btn-submit').hidden = i !== steps.length - 1;
     $('#btn-submit').disabled = i !== steps.length - 1;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: UserSettings.scrollBehavior() });
   }
 
   function stepValid() {

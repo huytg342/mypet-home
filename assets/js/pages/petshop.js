@@ -167,7 +167,7 @@ if ($('#shop-list')) {
     if (!b) return;
     $$('#pager button[data-page]').forEach((x) => x.removeAttribute('aria-current'));
     b.setAttribute('aria-current', 'page');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: UserSettings.scrollBehavior() });
   });
   paint();
 }

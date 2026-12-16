@@ -16,7 +16,6 @@ let elapsed = 0;
 let lastTime = null;
 let pausedByHover = false;
 let pausedByFocus = false;
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function goTo(index) {
   current = (index + slides.length) % slides.length;
@@ -43,7 +42,7 @@ function tick(time) {
   if (lastTime === null) lastTime = time;
   const delta = time - lastTime;
   lastTime = time;
-  const paused = reduceMotion || pausedByHover || pausedByFocus || document.hidden;
+  const paused = UserSettings.prefersReducedMotion() || pausedByHover || pausedByFocus || document.hidden;
   if (!paused) {
     elapsed += delta;
     if (elapsed >= SLIDE_MS) goTo(current + 1);

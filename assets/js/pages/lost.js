@@ -202,7 +202,7 @@ if ($('#report-form')) {
     $('#btn-next').hidden = i === steps.length - 1;
     $('#btn-submit').hidden = i !== steps.length - 1;
     const firstField = $('input, select, textarea', steps[i]);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: UserSettings.scrollBehavior() });
     if (firstField) firstField.focus({ preventScroll: true });
   }
 
@@ -378,7 +378,7 @@ if ($('#found-form')) {
     $('#btn-back').hidden = i === 0;
     $('#btn-next').hidden = i === steps.length - 1;
     $('#btn-submit').hidden = i !== steps.length - 1;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: UserSettings.scrollBehavior() });
   }
   function stepValid() {
     const bad = $$('[required]', steps[current]).find((f) => !f.checkValidity());

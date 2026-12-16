@@ -37,5 +37,5 @@ form.addEventListener('submit', (e) => {
   const danger = $$('input[name="danger"]:checked').length > 0;
   const soon = $$('input[name="soon"]:checked').length > 0;
   setResult(danger ? 'danger' : soon ? 'soon' : 'watch');
-  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  result.scrollIntoView({ behavior: UserSettings.scrollBehavior(), block: 'nearest' });
 });

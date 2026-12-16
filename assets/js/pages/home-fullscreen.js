@@ -34,6 +34,8 @@
   let heroMode = true;
   let animating = false;
   let quietUntil = 0;
+  let disabled = false;
+  let transition;
 
   // Ở banner: cuộn / vuốt xuống → sang nội dung. (wheelSpeed -1 để chuột và vuốt cùng chiều: "lên" = đi tiếp)
   const heroObs = Observer.create({
@@ -54,12 +56,12 @@
 
   // Banner → nội dung
   function showContent() {
-    if (!heroMode || animating) return;
+    if (disabled || !heroMode || animating) return;
     animating = true;
     root.classList.add('home-locked');
     const h = hero.offsetHeight;
     gsap.set(cover, { y: RISE - h, opacity: 0 });        // đặt sẵn nội dung đúng chỗ banner (thấp hơn 40px), trong suốt
-    gsap.timeline({
+    transition = gsap.timeline({
       onComplete: () => {
         hero.hidden = true;                                // gỡ banner…
         gsap.set(cover, { clearProps: 'transform,opacity' });   // …bỏ dịch chuyển cùng lúc → màn hình không đổi
@@ -78,7 +80,7 @@
 
   // Nội dung → banner
   function showHero() {
-    if (heroMode || animating) return;
+    if (disabled || heroMode || animating) return;
     animating = true;
     root.classList.add('home-locked');
     window.scrollTo(0, 0);
@@ -86,7 +88,7 @@
     const h = hero.offsetHeight;
     gsap.set(cover, { y: -h, opacity: 1 });               // …nội dung vẫn phủ đúng chỗ → màn hình chưa đổi gì
     gsap.set(shade, { opacity: 0.5 });
-    gsap.timeline({
+    transition = gsap.timeline({
       onComplete: () => {
         gsap.set(cover, { clearProps: 'transform,opacity' });   // đưa nội dung về chỗ cũ (dưới banner)
         root.classList.remove('home-locked');
@@ -107,9 +109,23 @@
     setMode(false);
   }
 
+  window.addEventListener('mypet-motion-change', () => {
+    if (disabled || !UserSettings.prefersReducedMotion()) return;
+    disabled = true;
+    const previousTop = cover[1].getBoundingClientRect().top;
+    if (transition) transition.kill();
+    heroObs.disable();
+    topObs.disable();
+    hero.hidden = false;
+    gsap.set([...cover, shade], { clearProps: 'transform,opacity' });
+    root.classList.remove('home-fs', 'home-locked');
+    window.scrollBy(0, cover[1].getBoundingClientRect().top - previousTop);
+  });
+
   // Chặn trang tự cuộn khi đang ở banner / đang chuyển / vừa chuyển xong.
   // Tự chặn wheel + touchmove (không chặn touchstart) để vẫn bấm được nút trên banner bằng điện thoại.
   const blockScroll = (e) => {
+    if (disabled) return;
     if (e.target.closest && e.target.closest(IGNORE)) return;
     if ((heroMode || animating || performance.now() < quietUntil) && e.cancelable) e.preventDefault();
   };
@@ -118,6 +134,7 @@
 
   // Bàn phím
   window.addEventListener('keydown', (e) => {
+    if (disabled) return;
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target;
     if (t.closest && t.closest(IGNORE)) return;
@@ -132,7 +149,7 @@
 
   // Đang ở banner mà trang vẫn bị cuộn (kéo thanh cuộn, Tab tới nút bên dưới, Ctrl+F…) → chuyển hẳn sang nội dung
   window.addEventListener('scroll', () => {
-    if (heroMode && !animating && window.scrollY > 0) dropHero(window.scrollY);
+    if (!disabled && heroMode && !animating && window.scrollY > 0) dropHero(window.scrollY);
   });
 
   // Mở trang: luôn bắt đầu ở banner; riêng link có #… tới một khối nội dung (VD index.html#blog) thì vào thẳng nội dung
