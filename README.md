@@ -105,6 +105,7 @@ mypet-home/
    Cài đặt demo lưu theo tài khoản tại `mypet_settings_<userId>`: trang sau đăng nhập, thứ tự bài kiến thức, tùy chọn ghi nhớ bộ lọc, thú cưng ưu tiên và giảm chuyển động.
    Bộ lọc kiến thức đã ghi nhớ được lưu riêng tại `mypet_knowledge_filters_<userId>`.
    Giảm chuyển động cũng tuân theo cài đặt thiết bị; khi tắt tùy chọn, một số hiệu ứng trở lại sau khi tải lại trang.
+   Trang cài đặt có tìm nhanh không phân biệt dấu; lọc chỉ thay đổi phần hiển thị, không làm mất các lựa chọn chưa lưu.
    Trang quay lại sau đăng nhập và thứ tự được ghi trong URL luôn được ưu tiên hơn cài đặt mặc định.
    Tùy chọn ghi nhớ bộ lọc Kiến thức lưu lựa chọn theo tài khoản, không lưu từ khóa; tắt tùy chọn không xóa bộ lọc đã lưu.
    Trang đặt lịch dùng thú cưng của tài khoản hiện tại; liên kết chỉ định thú cưng được ưu tiên và người dùng vẫn có thể chọn bé khác.

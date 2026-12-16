@@ -1,6 +1,15 @@
 const settingsForm = $('#account-settings-form');
 const settingsMessage = $('#account-settings-message');
 const defaultsButton = $('#settings-defaults');
+const settingsSearch = $('#settings-search');
+const settingsSearchStatus = $('#settings-search-status');
+const settingsGroups = $$('[data-settings-group]', settingsForm).map((group) => ({
+  element: group,
+  fields: $$('.account-settings__field', group).map((field) => ({
+    element: field,
+    searchText: KnowledgeFilters.normalizeTagSearch(`${group.querySelector('h3').textContent} ${field.textContent}`)
+  }))
+}));
 let settingsUserId;
 let settingsRaw;
 let initialSettings;
@@ -9,6 +18,27 @@ function showSettingsMessage(message, state = 'success') {
   settingsMessage.textContent = message;
   settingsMessage.dataset.state = state;
 }
+
+function filterSettings() {
+  const query = KnowledgeFilters.normalizeTagSearch(settingsSearch.value);
+  const words = query ? query.split(' ') : [];
+  let count = 0;
+  settingsGroups.forEach(({ element, fields }) => {
+    let visible = 0;
+    fields.forEach((field) => {
+      const matches = words.every((word) => field.searchText.includes(word));
+      field.element.hidden = !matches;
+      if (matches) visible++;
+    });
+    element.hidden = visible === 0;
+    count += visible;
+  });
+  settingsSearchStatus.textContent = !query ? '' : count
+    ? `Tìm thấy ${count} cài đặt.`
+    : 'Không tìm thấy cài đặt. Các thay đổi chưa lưu vẫn được giữ.';
+}
+
+settingsSearch.addEventListener('input', filterSettings);
 
 function formSettings() {
   return {
@@ -62,7 +92,12 @@ settingsForm.addEventListener('submit', (event) => {
   try {
     const preferredPet = formSettings().preferredPet;
     if (preferredPet && !UserSettings.readPets(settingsUserId).some((pet) => pet.id === preferredPet)) {
+      if (settingsForm.elements.namedItem('preferredPet').closest('[hidden]')) {
+        settingsSearch.value = '';
+        filterSettings();
+      }
       showSettingsMessage('Thú cưng ưu tiên không còn trong danh sách. Hãy chọn lại.', 'error');
+      settingsForm.elements.namedItem('preferredPet').focus();
       return;
     }
     const result = UserSettings.save(settingsUserId, settingsRaw, formSettings());

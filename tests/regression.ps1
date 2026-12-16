@@ -530,6 +530,40 @@ const settings = JSON.parse(localStorage.getItem('mypet_settings_u1'));
 return migrated && settings.version === 1 && settings.loginDestination === 'knowledge' && settings.knowledgeSort === 'oldest' && settings.preferredPet === 'luna'
   && document.querySelector('#account-settings-message').textContent.includes('Đã lưu');
 '@
+  Test-Page 'Settings: search matches groups and Vietnamese text without accents' @'
+const search = document.querySelector('#settings-search');
+const update = value => { search.value = value; search.dispatchEvent(new Event('input', { bubbles: true })); };
+const visibleFields = () => [...document.querySelectorAll('.account-settings__field')].filter(field => !field.closest('[hidden]'));
+update('LOC kien thuc');
+const filtered = visibleFields().map(field => field.htmlFor).join(',') === 'settings-remember-filters'
+  && document.querySelector('#settings-search-status').textContent.includes('1 cài đặt');
+update('tro nang');
+const groupMatch = visibleFields().map(field => field.htmlFor).join(',') === 'settings-motion';
+update('cu nhat');
+const optionMatch = visibleFields().map(field => field.htmlFor).join(',') === 'settings-sort';
+update('khong tim thay 123');
+const empty = visibleFields().length === 0
+  && document.querySelector('#settings-search-status').textContent.includes('Không tìm thấy');
+update('');
+return filtered && groupMatch && optionMatch && empty && visibleFields().length === 5
+  && document.querySelector('#settings-search-status').textContent === '';
+'@
+  Test-Page 'Settings: filtering preserves unsaved fields and saving includes hidden values' @'
+const form = document.querySelector('#account-settings-form');
+const search = document.querySelector('#settings-search');
+form.elements.knowledgeSort.value = 'newest';
+search.value = 'thu cung';
+search.dispatchEvent(new Event('input', { bubbles: true }));
+const retained = form.elements.knowledgeSort.closest('[hidden]') && form.elements.knowledgeSort.value === 'newest'
+  && !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+form.requestSubmit();
+const saved = JSON.parse(localStorage.getItem('mypet_settings_u1')).knowledgeSort === 'newest';
+form.elements.knowledgeSort.value = 'oldest';
+form.requestSubmit();
+search.value = '';
+search.dispatchEvent(new Event('input', { bubbles: true }));
+return !!retained && saved && form.elements.knowledgeSort.value === 'oldest';
+'@
   Test-Page 'Settings: preserve data after storage failure or account change' @'
 const form = document.querySelector('#account-settings-form');
 const before = localStorage.getItem('mypet_settings_u1');
@@ -590,14 +624,15 @@ frame.style = 'width:375px;height:800px;border:0;position:absolute;left:-10000px
 frame.onload = () => {
   const doc = frame.contentDocument;
   const result = { width: frame.contentWindow.innerWidth, scrollWidth: doc.documentElement.scrollWidth,
-    selectHeight: doc.querySelector('#settings-destination').getBoundingClientRect().height };
+    selectHeight: doc.querySelector('#settings-destination').getBoundingClientRect().height,
+    searchHeight: doc.querySelector('#settings-search').getBoundingClientRect().height };
   frame.remove();
   done(result);
 };
 frame.src = 'account-settings.html';
 document.body.appendChild(frame);
 '@; args = @() }).value
-  if ($settingsMobile.width -ne 375 -or $settingsMobile.scrollWidth -gt $settingsMobile.width -or $settingsMobile.selectHeight -lt 44) {
+  if ($settingsMobile.width -ne 375 -or $settingsMobile.scrollWidth -gt $settingsMobile.width -or $settingsMobile.selectHeight -lt 44 -or $settingsMobile.searchHeight -lt 44) {
     throw "FAIL: Settings mobile layout ($($settingsMobile | ConvertTo-Json -Compress))"
   }
   Write-Output 'PASS: Settings: layout fits a 375px viewport'
@@ -655,9 +690,13 @@ return !document.querySelector('#booking-form').elements.pet.value
   Test-Page 'Settings: removed preferred pet requires a new choice' @'
 const before = localStorage.getItem('mypet_settings_u1');
 const form = document.querySelector('#account-settings-form');
+const search = document.querySelector('#settings-search');
+search.value = 'kien thuc';
+search.dispatchEvent(new Event('input', { bubbles: true }));
 form.requestSubmit();
 const blocked = localStorage.getItem('mypet_settings_u1') === before
-  && document.querySelector('#account-settings-message').textContent.includes('không còn');
+  && document.querySelector('#account-settings-message').textContent.includes('không còn')
+  && !search.value && !form.elements.preferredPet.closest('[hidden]') && document.activeElement === form.elements.preferredPet;
 localStorage.setItem('mypet_pets_u1', localStorage.getItem('mypet_test_preferred_pets'));
 localStorage.removeItem('mypet_test_preferred_pets');
 return blocked;

@@ -23,40 +23,56 @@
   <section class="panel account-settings__panel" aria-labelledby="settings-preferences-title">
     <h2 id="settings-preferences-title">Tùy chọn trải nghiệm</h2>
     <p>Cài đặt dành riêng cho tài khoản demo này, lưu trong trình duyệt hiện tại.</p>
+    <label class="account-settings__search" for="settings-search">Tìm cài đặt
+      <input id="settings-search" type="search" placeholder="Ví dụ: thú cưng, chuyển động" autocomplete="off" aria-describedby="settings-search-status">
+    </label>
+    <p class="account-settings__search-status" id="settings-search-status" role="status" aria-live="polite"></p>
     <form id="account-settings-form">
-      <label class="account-settings__field" for="settings-destination">Trang sau khi đăng nhập
-        <select id="settings-destination" name="loginDestination">
-          <option value="profile">Hồ sơ của tôi</option>
-          <option value="pets">Thú cưng của tôi</option>
-          <option value="knowledge">Kiến thức</option>
-          <option value="home">Trang chủ</option>
-        </select>
-        <span>Nếu cần đăng nhập để tiếp tục một trang, bạn vẫn quay lại trang đó.</span>
-      </label>
-      <label class="account-settings__field" for="settings-sort">Sắp xếp bài kiến thức mặc định
-        <select id="settings-sort" name="knowledgeSort">
-          <option value="newest">Mới nhất</option>
-          <option value="oldest">Cũ nhất</option>
-        </select>
-        <span>Một thứ tự được chỉ định trong liên kết sẽ được ưu tiên.</span>
-      </label>
-      <label class="account-settings__field" for="settings-remember-filters">
-        <span class="account-settings__check"><input id="settings-remember-filters" name="rememberKnowledgeFilters" type="checkbox"> Ghi nhớ bộ lọc kiến thức</span>
-        <span>Lưu các bộ lọc, không lưu từ khóa tìm kiếm. Liên kết có bộ lọc được ưu tiên; tắt tùy chọn không xóa bộ lọc đã lưu.</span>
-      </label>
-      <label class="account-settings__field" for="settings-pet">Thú cưng ưu tiên
-        <select id="settings-pet" name="preferredPet">
-          <option value="">Không chọn</option>
-        </select>
-        <span>Tự chọn khi đặt lịch thú y; bạn có thể thay đổi trước khi gửi.</span>
-      </label>
-      <label class="account-settings__field" for="settings-motion">Chuyển động
-        <select id="settings-motion" name="motion">
-          <option value="system">Theo cài đặt thiết bị</option>
-          <option value="reduce">Giảm chuyển động</option>
-        </select>
-        <span>Giảm hiệu ứng, cuộn mượt và banner tự chạy. Một số hiệu ứng trở lại sau khi tải lại trang.</span>
-      </label>
+      <section class="account-settings__group" data-settings-group aria-labelledby="settings-navigation-title">
+        <h3 id="settings-navigation-title">Điều hướng</h3>
+        <label class="account-settings__field" for="settings-destination">Trang sau khi đăng nhập
+          <select id="settings-destination" name="loginDestination">
+            <option value="profile">Hồ sơ của tôi</option>
+            <option value="pets">Thú cưng của tôi</option>
+            <option value="knowledge">Kiến thức</option>
+            <option value="home">Trang chủ</option>
+          </select>
+          <span>Nếu cần đăng nhập để tiếp tục một trang, bạn vẫn quay lại trang đó.</span>
+        </label>
+      </section>
+      <section class="account-settings__group" data-settings-group aria-labelledby="settings-knowledge-title">
+        <h3 id="settings-knowledge-title">Kiến thức</h3>
+        <label class="account-settings__field" for="settings-sort">Sắp xếp bài kiến thức mặc định
+          <select id="settings-sort" name="knowledgeSort">
+            <option value="newest">Mới nhất</option>
+            <option value="oldest">Cũ nhất</option>
+          </select>
+          <span>Một thứ tự được chỉ định trong liên kết sẽ được ưu tiên.</span>
+        </label>
+        <label class="account-settings__field" for="settings-remember-filters">
+          <span class="account-settings__check"><input id="settings-remember-filters" name="rememberKnowledgeFilters" type="checkbox"> Ghi nhớ bộ lọc kiến thức</span>
+          <span>Lưu các bộ lọc, không lưu từ khóa tìm kiếm. Liên kết có bộ lọc được ưu tiên; tắt tùy chọn không xóa bộ lọc đã lưu.</span>
+        </label>
+      </section>
+      <section class="account-settings__group" data-settings-group aria-labelledby="settings-pets-title">
+        <h3 id="settings-pets-title">Thú cưng</h3>
+        <label class="account-settings__field" for="settings-pet">Thú cưng ưu tiên
+          <select id="settings-pet" name="preferredPet">
+            <option value="">Không chọn</option>
+          </select>
+          <span>Tự chọn khi đặt lịch thú y; bạn có thể thay đổi trước khi gửi.</span>
+        </label>
+      </section>
+      <section class="account-settings__group" data-settings-group aria-labelledby="settings-accessibility-title">
+        <h3 id="settings-accessibility-title">Giao diện và trợ năng</h3>
+        <label class="account-settings__field" for="settings-motion">Chuyển động
+          <select id="settings-motion" name="motion">
+            <option value="system">Theo cài đặt thiết bị</option>
+            <option value="reduce">Giảm chuyển động</option>
+          </select>
+          <span>Giảm hiệu ứng, cuộn mượt và banner tự chạy. Một số hiệu ứng trở lại sau khi tải lại trang.</span>
+        </label>
+      </section>
       <p class="account-profile__message" id="account-settings-message" role="status" aria-live="polite"></p>
       <div class="account-settings__actions">
         <button type="submit" class="btn btn--primary">Lưu cài đặt</button>
@@ -71,6 +87,7 @@
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/features/profile/demo-data.js"></script>
 <script src="assets/js/features/profile/storage.js"></script>
+<script src="assets/js/features/knowledge/filters.js"></script>
 <script src="assets/js/pages/account-settings.js"></script>
 </body>
 </html>

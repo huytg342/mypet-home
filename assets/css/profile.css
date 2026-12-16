@@ -349,6 +349,11 @@
 .account-settings__panel { padding: 22px; }
 .account-settings__panel h2 { color: var(--navy); font-size: 20px; }
 .account-settings__panel > p { margin-top: 6px; color: var(--text-2); }
+.account-settings__search { display: grid; gap: 7px; margin-top: 20px; color: var(--text); font-weight: 700; }
+.account-settings__search input { width: 100%; max-width: 400px; min-height: 46px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: var(--white); color: var(--text); font: inherit; font-weight: 400; }
+.account-settings__search-status:empty { display: none; }
+.account-settings__group { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.account-settings__group h3 { color: var(--navy); font-size: 17px; }
 .account-settings__field { display: grid; gap: 7px; margin-top: 20px; color: var(--text); font-weight: 700; }
 .account-settings__field select { width: 100%; max-width: 400px; min-height: 46px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: var(--white); color: var(--text); font: inherit; }
 .account-settings__field span { color: var(--text-2); font-size: 13px; font-weight: 400; }
