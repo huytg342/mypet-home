@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Thức ăn cho chó – MyPet Petshop</title>
+  <title>Mua sắm cho chó – MyPet Petshop</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,7 +16,18 @@
 <div id="site-header"></div>
 
 <main id="main" class="container page-main shop">
-  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="petshop.html">Petshop</a> › <a href="petshop-list.html">Chó</a> › <span aria-current="page">Thức ăn cho chó</span></nav>
+  <!-- Trang của 1 loài: ?loai=cho|meo|chim|bo-sat|thu-nho|ca (không ghi → Chó), ?danh-muc=… (danh mục đang chọn).
+       Tên trang, đường dẫn, thanh Danh mục do petshop.js tạo theo loài. Bản demo mới có sản phẩm mẫu cho Chó. -->
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="petshop.html">Petshop</a> › <span id="list-crumb"><span aria-current="page">Chó</span></span></nav>
+
+  <div class="list-head">
+    <h1 class="shop-title shop-title--lg" id="h-list">Mua sắm cho chó</h1>
+    <span class="muted" id="list-count" aria-live="polite"></span>
+  </div>
+
+  <!-- Danh mục của loài đang xem: thanh lối tắt, 5 mục + mũi tên nhỏ ở mép dưới kéo ra phần còn lại
+       (quickExpand() trong layout.js). Bấm 1 danh mục để lọc, bấm lại để bỏ lọc. -->
+  <div class="quick quick--expand" id="list-cats" role="group" aria-label="Danh mục"></div>
 
   <div class="list-layout" id="shop-list">
     <!-- Bộ lọc (220px) -->
@@ -32,12 +43,8 @@
       </fieldset>
     </aside>
 
-    <section class="list-main" aria-labelledby="h-list">
-      <div class="list-head">
-        <h1 class="shop-title shop-title--lg" id="h-list">Thức ăn cho chó</h1>
-        <span class="muted" id="list-count"></span>
-      </div>
-      <div class="sort-bar">
+    <section class="list-main" aria-label="Sản phẩm">
+      <div class="sort-bar" id="sort-wrap">
         <span class="muted">Sắp xếp theo</span>
         <div class="seg" id="sort-bar">
           <button type="button" class="seg__btn" aria-pressed="true">Phổ biến</button>

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thông tin cá nhân – Tài khoản MyPet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+  <link rel="stylesheet" href="assets/css/account.css">
+</head>
+<body data-page="account">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<main id="main" class="container page-main">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span aria-current="page">Tài khoản</span></nav>
+
+  <!-- Chưa đăng nhập (JS hiện khối này thay cho trang hồ sơ) -->
+  <section class="panel acc-gate" id="acc-gate" hidden>
+    <h1 class="acc-title">Bạn chưa đăng nhập</h1>
+    <p>Đăng nhập để xem và sửa thông tin tài khoản.</p>
+    <a class="btn btn--primary btn--sm" href="login.html">Đăng nhập</a>
+    <p class="muted">Bản demo: ở trang Đăng nhập nhập số điện thoại đúng định dạng và mật khẩu bất kỳ, hoặc thêm <code>?dangnhap=1</code> vào cuối link.</p>
+  </section>
+
+  <!-- Tài khoản: menu trái + nội dung phải. Màn hình ≤ 900px: menu thành hàng tab vuốt ngang ở trên.
+       CSS: assets/css/account.css · JS: assets/js/pages/account.js -->
+  <div class="acc" id="acc" hidden>
+    <aside class="panel acc-side" aria-label="Tài khoản của tôi">
+      <div class="acc-me" id="acc-me"></div>
+      <nav class="acc-nav" aria-label="Mục trong tài khoản">
+        <a href="account.html" aria-current="page">Thông tin cá nhân</a>
+        <a href="#" data-demo="Sổ địa chỉ (nhiều địa chỉ nhận hàng): mục này sẽ làm sau.">Sổ địa chỉ <span class="soon">Sắp có</span></a>
+        <a href="my-pets.html">Thú cưng của tôi</a>
+        <a href="#" data-demo="Lịch hẹn thú y: mục này sẽ làm sau.">Lịch hẹn thú y <span class="soon">Sắp có</span></a>
+        <a href="#" data-demo="Đơn hàng Petshop: mục này sẽ làm sau.">Đơn hàng Petshop <span class="soon">Sắp có</span></a>
+        <a href="#" data-demo="Tin thất lạc của tôi: mục này sẽ làm sau.">Tin thất lạc của tôi <span class="soon">Sắp có</span></a>
+        <a href="#" data-demo="Bảo mật (đổi mật khẩu, thiết bị đăng nhập): mục này sẽ làm sau.">Bảo mật <span class="soon">Sắp có</span></a>
+        <a href="#" data-demo="Thông báo (SMS, email, Zalo): mục này sẽ làm sau.">Thông báo <span class="soon">Sắp có</span></a>
+        <hr>
+        <button type="button" data-logout>Đăng xuất</button>
+      </nav>
+    </aside>
+
+    <div class="acc-main">
+      <div class="acc-head">
+        <h1 class="acc-title">Thông tin cá nhân</h1>
+        <p class="muted">Thông tin này được tự điền khi bạn tạo hồ sơ thú cưng, đặt lịch khám và đăng ký Đại sứ. Ô có dấu <span class="req">*</span> là bắt buộc.</p>
+      </div>
+
+      <!-- Mỗi ô: [Sửa] → ô đó chuyển thành form, Lưu / Hủy. data-card = tên ô trong account.js -->
+      <section class="panel acc-card" data-card="basic" aria-labelledby="h-basic">
+        <div class="acc-card__head">
+          <h2 id="h-basic">Thông tin cơ bản</h2>
+          <button type="button" class="btn-edit" data-edit aria-label="Sửa thông tin cơ bản">Sửa</button>
+        </div>
+        <div class="acc-photo">
+          <span id="acc-photo"></span>
+          <div class="acc-photo__btns">
+            <label class="acc-link file-btn">Đổi ảnh đại diện<input type="file" id="photo-input" accept="image/png,image/jpeg,image/webp"></label>
+            <button type="button" class="acc-link acc-link--muted" id="photo-remove" hidden>Xóa ảnh</button>
+            <span class="muted">Ảnh vuông, PNG / JPG / WebP</span>
+          </div>
+        </div>
+        <dl class="acc-dl" data-view></dl>
+        <form class="acc-form" data-form novalidate hidden>
+          <div class="grid-2">
+            <div class="fld">
+              <label class="field" for="f-name">Họ và tên <span class="req" aria-hidden="true">*</span></label>
+              <input class="inp" id="f-name" name="ownerName" autocomplete="name" placeholder="VD: Nguyễn Văn An" aria-describedby="e-ownerName" required>
+              <p class="f-err" id="e-ownerName"></p>
+            </div>
+            <div class="fld">
+              <label class="field" for="f-birthday">Ngày sinh</label>
+              <input class="inp" id="f-birthday" name="ownerBirthday" type="date" min="1900-01-01" autocomplete="bday" aria-describedby="e-ownerBirthday">
+              <p class="f-err" id="e-ownerBirthday"></p>
+            </div>
+          </div>
+          <fieldset class="radio-row">
+            <legend>Giới tính</legend>
+            <label class="check"><input type="radio" name="ownerGender" value="nam">Nam</label>
+            <label class="check"><input type="radio" name="ownerGender" value="nu">Nữ</label>
+            <label class="check"><input type="radio" name="ownerGender" value="khac">Khác</label>
+            <label class="check"><input type="radio" name="ownerGender" value="khong-noi">Không muốn nói</label>
+          </fieldset>
+          <div class="acc-form__btns"><button type="submit" class="btn btn--primary btn--sm">Lưu</button><button type="button" class="btn btn--outline btn--sm" data-cancel>Hủy</button></div>
+        </form>
+      </section>
+
+      <section class="panel acc-card" data-card="contact" aria-labelledby="h-contact">
+        <div class="acc-card__head">
+          <h2 id="h-contact">Liên hệ</h2>
+          <button type="button" class="btn-edit" data-edit aria-label="Sửa email">Sửa email</button>
+        </div>
+        <dl class="acc-dl" data-view></dl>
+        <form class="acc-form" data-form novalidate hidden>
+          <div class="fld">
+            <label class="field" for="f-email">Email</label>
+            <input class="inp" id="f-email" name="ownerEmail" type="email" autocomplete="email" placeholder="VD: ten@gmail.com" aria-describedby="e-ownerEmail">
+            <p class="f-err" id="e-ownerEmail"></p>
+          </div>
+          <div class="acc-form__btns"><button type="submit" class="btn btn--primary btn--sm">Lưu</button><button type="button" class="btn btn--outline btn--sm" data-cancel>Hủy</button></div>
+        </form>
+        <!-- Đổi số điện thoại: số mới → mã OTP 6 số → xác nhận (vì SĐT là tài khoản đăng nhập) -->
+        <div class="acc-sub" id="phone-flow" hidden>
+          <form id="phone-step1" novalidate>
+            <div class="fld">
+              <label class="field" for="f-newphone">Số điện thoại mới</label>
+              <input class="inp" id="f-newphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="VD: 0912 345 678" aria-describedby="e-newphone">
+              <p class="f-err" id="e-newphone"></p>
+            </div>
+            <div class="acc-form__btns"><button type="submit" class="btn btn--primary btn--sm">Gửi mã OTP</button><button type="button" class="btn btn--outline btn--sm" data-phone-cancel>Hủy</button></div>
+          </form>
+          <form id="phone-step2" novalidate hidden>
+            <p>Đã gửi mã 6 số tới <strong id="otp-to"></strong>. <span class="muted">(Bản demo: nhập 6 số bất kỳ.)</span></p>
+            <div class="fld">
+              <label class="field" for="f-otp">Mã OTP</label>
+              <input class="inp inp--otp" id="f-otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 số" aria-describedby="e-otp">
+              <p class="f-err" id="e-otp"></p>
+            </div>
+            <div class="acc-form__btns">
+              <button type="submit" class="btn btn--primary btn--sm">Xác nhận</button>
+              <button type="button" class="btn btn--outline btn--sm" id="otp-resend" disabled>Gửi lại mã</button>
+              <button type="button" class="acc-link" data-phone-cancel>Hủy</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel acc-card" data-card="address" aria-labelledby="h-address">
+        <div class="acc-card__head">
+          <h2 id="h-address">Địa chỉ</h2>
+          <button type="button" class="btn-edit" data-edit aria-label="Sửa địa chỉ">Sửa</button>
+        </div>
+        <dl class="acc-dl" data-view></dl>
+        <form class="acc-form" data-form novalidate hidden>
+          <div class="grid-2">
+            <div class="fld">
+              <label class="field" for="f-province">Tỉnh / Thành phố <span class="req" aria-hidden="true">*</span></label>
+              <input class="inp" id="f-province" name="ownerProvince" autocomplete="address-level1" placeholder="VD: Hà Nội" aria-describedby="e-ownerProvince" required>
+              <p class="f-err" id="e-ownerProvince"></p>
+            </div>
+            <div class="fld">
+              <label class="field" for="f-ward">Phường / Xã <span class="req" aria-hidden="true">*</span></label>
+              <input class="inp" id="f-ward" name="ownerWard" placeholder="VD: Phường Cầu Giấy" aria-describedby="e-ownerWard" required>
+              <p class="f-err" id="e-ownerWard"></p>
+            </div>
+          </div>
+          <div class="fld">
+            <label class="field" for="f-street">Số nhà, tên đường</label>
+            <input class="inp" id="f-street" name="ownerStreet" autocomplete="street-address" placeholder="VD: Số 12, ngõ 34 Trần Thái Tông">
+          </div>
+          <p class="hint">Từ 1/7/2025 không còn cấp quận / huyện, chỉ cần tỉnh / thành phố và phường / xã.</p>
+          <div class="acc-form__btns"><button type="submit" class="btn btn--primary btn--sm">Lưu</button><button type="button" class="btn btn--outline btn--sm" data-cancel>Hủy</button></div>
+        </form>
+      </section>
+
+      <section class="panel acc-card" data-card="emergency" aria-labelledby="h-emergency">
+        <div class="acc-card__head">
+          <h2 id="h-emergency">Người liên hệ khẩn cấp</h2>
+          <button type="button" class="btn-edit" data-edit aria-label="Sửa người liên hệ khẩn cấp">Sửa</button>
+        </div>
+        <p class="acc-card__note">MyPet chỉ gọi người này khi bé thất lạc mà không liên lạc được với bạn. Số này không hiện công khai. Bạn nên báo trước cho người đó.</p>
+        <dl class="acc-dl" data-view></dl>
+        <form class="acc-form" data-form novalidate hidden>
+          <div class="grid-2">
+            <div class="fld">
+              <label class="field" for="f-ename">Họ và tên</label>
+              <input class="inp" id="f-ename" name="emergencyName" placeholder="VD: Trần Thị Bình" aria-describedby="e-emergencyName">
+              <p class="f-err" id="e-emergencyName"></p>
+            </div>
+            <div class="fld">
+              <label class="field" for="f-ephone">Số điện thoại</label>
+              <input class="inp" id="f-ephone" name="emergencyPhone" type="tel" inputmode="tel" placeholder="VD: 0987 654 321" aria-describedby="e-emergencyPhone">
+              <p class="f-err" id="e-emergencyPhone"></p>
+            </div>
+          </div>
+          <div class="fld fld--half">
+            <label class="field" for="f-erel">Quan hệ với bạn</label>
+            <select class="inp" id="f-erel" name="emergencyRelation">
+              <option value="">Chọn quan hệ</option>
+              <option>Vợ / chồng</option><option>Bố / mẹ</option><option>Con</option>
+              <option>Anh / chị / em</option><option>Bạn bè</option><option>Hàng xóm</option><option>Khác</option>
+            </select>
+          </div>
+          <p class="muted">Muốn bỏ người liên hệ: xóa trống các ô rồi bấm Lưu.</p>
+          <div class="acc-form__btns"><button type="submit" class="btn btn--primary btn--sm">Lưu</button><button type="button" class="btn btn--outline btn--sm" data-cancel>Hủy</button></div>
+        </form>
+      </section>
+
+      <!-- Bật / tắt là lưu ngay, không cần nút Sửa -->
+      <section class="panel acc-card" aria-labelledby="h-qr">
+        <div class="acc-card__head"><h2 id="h-qr">Khi ai đó quét QR PetID của bé</h2></div>
+        <p class="acc-card__note">Chọn thông tin của bạn được hiện cho người nhặt được bé. Dù tắt hết, người đó vẫn bấm "Báo cho chủ nuôi" được: MyPet gửi tin cho bạn qua SMS và thông báo.</p>
+        <div class="qr-opts" id="qr-opts">
+          <label class="switch-row"><input type="checkbox" name="qrShowPhone"><span>Hiện số điện thoại của tôi<em>Người nhặt được gọi thẳng cho bạn. Mặc định tắt.</em></span></label>
+          <label class="switch-row"><input type="checkbox" name="qrShowArea"><span>Hiện khu vực (phường / xã, tỉnh)<em>Giúp người nhặt biết bé ở gần nhà hay đã đi xa. Không hiện số nhà.</em></span></label>
+          <label class="switch-row"><input type="checkbox" name="qrShowFullName"><span>Hiện họ tên đầy đủ<em>Tắt: chỉ hiện tên gọi, VD "An".</em></span></label>
+        </div>
+        <div class="qr-preview">
+          <span class="qr-preview__label">Người quét sẽ thấy</span>
+          <p id="qr-preview"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/account.js"></script>
+</body>
+</html>

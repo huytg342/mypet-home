@@ -179,7 +179,22 @@ if (PAGE === 'login') {
     if (!setError(idInput, $('#login-id-error'), msg)) return;
     if (!state.otp && !setError(pwInput, $('#login-pw-error'), pwInput.value ? '' : 'Vui lòng nhập mật khẩu.')) return;
     // BACKEND: POST /api/login (hoặc /api/otp/send) → nhận phiên đăng nhập
-    showToast(state.otp ? `Đã gửi mã OTP tới ${prettyPhone(v)} (demo).` : 'Đăng nhập cần backend kiểm tra tài khoản (demo).');
+    if (state.otp || state.partner) {
+      showToast(state.otp ? `Đã gửi mã OTP tới ${prettyPhone(v)} (demo).` : 'Đăng nhập đối tác cần backend kiểm tra tài khoản (demo).');
+      return;
+    }
+    // DEMO người nuôi: mật khẩu nào cũng được → ghi "đã đăng nhập" (key giống Account trong layout.js),
+    // hồ sơ chưa có SĐT / email thì điền số / email vừa nhập, rồi chuyển sang trang Tài khoản.
+    try {
+      localStorage.setItem('mypet_session', '1');
+      const owner = JSON.parse(localStorage.getItem('mypet_owner')) || {};
+      const key = state.email ? 'ownerEmail' : 'ownerPhone';
+      if (!owner[key]) {
+        owner[key] = state.email ? v : prettyPhone(v);
+        localStorage.setItem('mypet_owner', JSON.stringify(owner));
+      }
+    } catch (err) { /* trình duyệt chặn lưu: bỏ qua */ }
+    location.href = 'account.html';
   });
   paint();
 }

@@ -49,11 +49,9 @@ if ($('#shop-home')) {
   });
   paintBanner();
 
-  // Mua theo thú cưng + danh mục
-  $('#shop-pets').innerHTML = SHOP_PETS.map((p) =>
-    `<a class="pet-chip" href="petshop-list.html"><span class="pet-chip__dot" style="background:${p.bg}">${icon('i-paw', 'icon icon--sm')}</span>${esc(p.label)}</a>`).join('');
-  $('#shop-cats').innerHTML = SHOP_CATEGORIES.map((c) =>
-    `<a class="cat-tile" href="petshop-list.html"><span class="cat-tile__img ph" style="background:${c.bg}">Ảnh</span>${esc(c.label)}</a>`).join('');
+  // Mua theo thú cưng: hàng ô tròn ảnh to trượt ngang (circleRail() trong layout.js, dùng chung với Kiến thức).
+  // Bấm 1 loài → trang danh sách của loài đó, có thanh Danh mục để chọn tiếp
+  circleRail($('#shop-pets'), SHOP_PETS.map((p) => ({ ...p, href: `petshop-list.html?loai=${p.id}` })), { labelledby: 'h-pets' });
 
   // Flash sale: đồng hồ đếm ngược + thanh "đã bán"
   let left = 2 * 3600 + 14 * 60 + 9;   // thời gian còn lại (giây) – bản thật lấy từ backend
@@ -100,7 +98,56 @@ if ($('#shop-home')) {
 
 /* ---------- 3. TRANG DANH SÁCH ---------- */
 if ($('#shop-list')) {
-  const state = { fitOnly: false, checked: {}, sort: 0, page: 1 };
+  // Loài + danh mục đọc từ link, VD ?loai=cho&danh-muc=hat (không ghi loài → Chó; giá trị lạ thì bỏ qua)
+  const qs = new URLSearchParams(location.search);
+  const pet = SHOP_PETS.find((p) => p.id === qs.get('loai')) || SHOP_PETS[0];
+  const cats = SHOP_CATEGORIES.filter((c) => !c.pets || c.pets.includes(pet.id));   // danh mục của loài này
+  // Sản phẩm mẫu: bản demo mới có cho Chó (DOG_FOOD). Loài khác: ẩn bộ lọc, sắp xếp, phân trang và báo chưa có sản phẩm mẫu
+  const source = pet.id === 'cho' ? DOG_FOOD : [];
+  const state = { fitOnly: false, checked: {}, sort: 0, page: 1, cat: cats.some((c) => c.id === qs.get('danh-muc')) ? qs.get('danh-muc') : '' };
+  if (!source.length) {
+    $('#shop-filter').hidden = true;
+    $('#shop-list').classList.add('list-layout--full');
+    $('#sort-wrap').hidden = true;
+  }
+
+  // Thanh Danh mục: 5 mục + mũi tên kéo ra phần còn lại (quickExpand() trong layout.js). Bấm để lọc, bấm lại để bỏ
+  const catBox = $('#list-cats');
+  const openMoreCats = quickExpand(catBox, cats.map((c) => `
+    <button type="button" class="quick__item" data-cat="${c.id}">
+      <span class="quick__dot ph" style="background:${c.bg}">Ảnh</span>${esc(c.label)}
+    </button>`), { label: 'danh mục' });
+  openMoreCats(cats.slice(5).some((c) => c.id === state.cat));   // link chọn sẵn danh mục ở hàng ẩn → mở sẵn
+  catBox.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cat]');
+    if (!b) return;
+    state.cat = state.cat === b.dataset.cat ? '' : b.dataset.cat;
+    paint();
+  });
+  // Nút "Bỏ chọn danh mục" (khi danh mục đang chọn không có sản phẩm): bỏ lọc, đưa con trỏ về ô vừa bỏ
+  $('#list-grid').addEventListener('click', (e) => {
+    if (!e.target.closest('#cat-clear')) return;
+    const prev = state.cat;
+    state.cat = '';
+    paint();
+    $(`[data-cat="${prev}"]`, catBox).focus();
+  });
+
+  // Tên trang + đường dẫn theo loài / danh mục: "Mua sắm cho chó", "Thức ăn hạt cho chó"
+  function paintHead() {
+    const cat = cats.find((c) => c.id === state.cat);
+    const title = cat ? `${cat.label} cho ${pet.label.toLowerCase()}` : `Mua sắm cho ${pet.label.toLowerCase()}`;
+    $('#h-list').textContent = title;
+    document.title = `${title} – MyPet Petshop`;
+    $('#list-crumb').innerHTML = cat
+      ? `<a href="petshop-list.html?loai=${pet.id}">${esc(pet.label)}</a> › <span aria-current="page">${esc(cat.label)}</span>`
+      : `<span aria-current="page">${esc(pet.label)}</span>`;
+    $$('[data-cat]', catBox).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
+    // Ghi loài + danh mục lên link: tải lại trang hoặc gửi link vẫn giữ đúng
+    const p = new URLSearchParams({ loai: pet.id });
+    if (state.cat) p.set('danh-muc', state.cat);
+    try { history.replaceState(null, '', `?${p}`); } catch (err) { /* mở bằng file:// có trình duyệt chặn: bỏ qua */ }
+  }
 
   // Bộ lọc bên trái (nhóm thu gọn được bằng <details>)
   $('#filter-groups').innerHTML = LIST_FILTERS.map((g) => `
@@ -112,6 +159,7 @@ if ($('#shop-list')) {
     </details>`).join('');
 
   function matches(p) {
+    if (state.cat && p.cat !== state.cat) return false;
     if (state.fitOnly && !p.fit) return false;
     for (const [key, values] of Object.entries(state.checked)) {
       if (!values.length) continue;
@@ -128,10 +176,18 @@ if ($('#shop-list')) {
   }
 
   function paint() {
-    const list = DOG_FOOD.filter(matches);
+    paintHead();
+    const list = source.filter(matches);
     $('#list-count').textContent = `${list.length} sản phẩm`;
+    $('#pager').hidden = !list.length;                   // không có sản phẩm thì ẩn dãy số trang
     if (list.length) renderGrid($('#list-grid'), list);
-    else $('#list-grid').innerHTML = '<div class="empty-state"><strong>Chưa có sản phẩm phù hợp</strong><p class="muted">Thử bỏ bớt bộ lọc.</p></div>';
+    else if (!source.length) {
+      $('#list-grid').innerHTML = `<div class="empty-state"><strong>Chưa có sản phẩm mẫu cho ${esc(pet.label.toLowerCase())}</strong><p class="muted">Bản demo mới có sản phẩm mẫu cho Chó. Bản thật lấy sản phẩm từ hệ thống.</p><a class="btn btn--outline btn--sm" href="petshop-list.html?loai=cho">Xem đồ cho chó</a></div>`;
+    } else if (state.cat && !source.some((p) => p.cat === state.cat)) {
+      $('#list-grid').innerHTML = '<div class="empty-state"><strong>Chưa có sản phẩm trong danh mục này</strong><button type="button" class="btn btn--outline btn--sm" id="cat-clear">Bỏ chọn danh mục</button></div>';
+    } else {
+      $('#list-grid').innerHTML = '<div class="empty-state"><strong>Chưa có sản phẩm phù hợp</strong><p class="muted">Thử bỏ bớt bộ lọc.</p></div>';
+    }
 
     const chips = [];
     if (state.fitOnly) chips.push('Hợp với Milo');

@@ -203,7 +203,7 @@ $('#post-list').innerHTML = POSTS.map((p) => `
       <span class="post-tag">${esc(p.tag)}</span>
       <h3 class="card__title">${esc(p.title)}</h3>
       <p class="post-desc">${esc(p.desc)}</p>
-      <a class="link-strong" href="#">Đọc tiếp →</a>
+      <a class="link-strong" href="article.html?id=${p.id}">Đọc tiếp →</a>
     </div>
   </article>`).join('');
 

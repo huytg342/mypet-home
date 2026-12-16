@@ -9,9 +9,9 @@
 const NAV_ITEMS = [
   { id: 'petid', label: 'PetID', main: true, icon: 'i-qr' },
   { id: 'thuy', label: 'Thú y', main: true, icon: 'i-steth' },
-  { id: 'kienthuc', label: 'Kiến thức', sepBefore: true },
+  { id: 'kienthuc', label: 'Kiến thức', sepBefore: true, href: 'knowledge.html' },   // có href = link thẳng sang trang, không mở mega menu
   { id: 'congdong', label: 'Cộng đồng' }
-  // Petshop không mở mega menu: là link sang petshop.html (xem layout.js)
+  // Petshop cũng không mở mega menu: là link sang petshop.html (xem layout.js)
 ];
 
 /* Nội dung mega menu của từng mục.
@@ -49,20 +49,7 @@ const MEGA_MENUS = {
       'Dinh dưỡng', 'Huấn luyện'
     ]
   },
-  kienthuc: {
-    type: 'cols',
-    cols: [
-      { title: 'Chó', links: ['Mới nuôi chó', 'Dinh dưỡng', 'Huấn luyện', 'Các giống phổ biến'] },
-      { title: 'Mèo', links: ['Mới nuôi mèo', 'Dinh dưỡng', 'Hành vi', 'Các giống phổ biến'] },
-      { title: 'Vật nuôi khác', links: ['Chim', 'Bò sát', 'Thú nhỏ', 'Cá cảnh'] },
-      { title: 'Chủ đề', links: ['Sơ cứu tại nhà', 'Lịch tiêm theo tuổi', 'Nghĩa vụ của chủ nuôi', 'Du lịch cùng thú cưng'] }
-    ],
-    promo: {
-      title: 'Bài viết đúng với bé nhà bạn',
-      desc: 'Đăng nhập để xem kiến thức theo loài, giống và tuổi của từng bé.',
-      cta: 'Đăng nhập'
-    }
-  },
+  // Kiến thức không có mega menu: bấm "Kiến thức" là sang thẳng knowledge.html (xem NAV_ITEMS)
   congdong: {
     type: 'cards',
     cards: [
@@ -167,10 +154,20 @@ const LOST_PETS = [
   { name: null, kind: null, place: null, time: null }
 ];
 
-/* ---------- Bài viết (lấy từ trang chủ mypet.com.vn) ---------- */
+/* ---------- Bài viết (lấy từ trang chủ mypet.com.vn) ----------
+   Trang chủ hiện 4 bài này; trang Kiến thức dùng chung (knowledge-data.js nối thêm bài mẫu).
+   id        số trên link: article.html?id=1
+   species   'cho' | 'meo' | 'khac' (xem KT_SPECIES trong knowledge-data.js)
+   topic     chủ đề (KT_TOPICS) · ages: độ tuổi phù hợp (KT_AGES), [] = mọi độ tuổi
+   sections  tiêu đề các mục trong bài (lấy từ mô tả). Thân bài chưa có → trang hiện [placeholder]
+   products  id sản phẩm Petshop liên quan (PRODUCTS trong shop-data.js) */
 const POSTS = [
-  { tag: 'Chó & mèo', title: 'Chải lông cho chó mèo: xây dựng thói quen dễ chịu', desc: 'Bắt đầu nhẹ nhàng, chọn dụng cụ phù hợp và chia buổi chải ngắn.' },
-  { tag: 'Chó', title: 'Đón chó con về nhà: chuẩn bị gì trong tuần đầu?', desc: 'Góc nghỉ riêng, đồ dùng cơ bản và lịch sinh hoạt cho tuần đầu.' },
-  { tag: 'Chó & mèo', title: 'Góc ngủ an toàn và thoải mái cho thú cưng', desc: 'Vị trí yên tĩnh, bề mặt dễ vệ sinh và kích thước vừa với cơ thể.' },
-  { tag: 'Mèo', title: 'Mèo mới về nhà: giúp bé làm quen nhẹ nhàng', desc: 'Một căn phòng yên tĩnh và quyền tự khám phá là điểm khởi đầu tốt.' }
+  { id: 1, tag: 'Chó & mèo', title: 'Chải lông cho chó mèo: xây dựng thói quen dễ chịu', desc: 'Bắt đầu nhẹ nhàng, chọn dụng cụ phù hợp và chia buổi chải ngắn.',
+    species: ['cho', 'meo'], topic: 'hanh-vi', ages: [], sections: ['Bắt đầu nhẹ nhàng', 'Chọn dụng cụ phù hợp', 'Chia buổi chải ngắn'], products: [8] },
+  { id: 2, tag: 'Chó', title: 'Đón chó con về nhà: chuẩn bị gì trong tuần đầu?', desc: 'Góc nghỉ riêng, đồ dùng cơ bản và lịch sinh hoạt cho tuần đầu.',
+    species: ['cho'], topic: 'moi-nuoi', ages: ['con-non'], sections: ['Góc nghỉ riêng', 'Đồ dùng cơ bản', 'Lịch sinh hoạt tuần đầu'], products: [7, 12] },
+  { id: 3, tag: 'Chó & mèo', title: 'Góc ngủ an toàn và thoải mái cho thú cưng', desc: 'Vị trí yên tĩnh, bề mặt dễ vệ sinh và kích thước vừa với cơ thể.',
+    species: ['cho', 'meo'], topic: 'moi-nuoi', ages: [], sections: ['Vị trí yên tĩnh', 'Bề mặt dễ vệ sinh', 'Kích thước vừa với cơ thể'], products: [7] },
+  { id: 4, tag: 'Mèo', title: 'Mèo mới về nhà: giúp bé làm quen nhẹ nhàng', desc: 'Một căn phòng yên tĩnh và quyền tự khám phá là điểm khởi đầu tốt.',
+    species: ['meo'], topic: 'moi-nuoi', ages: [], sections: ['Một căn phòng yên tĩnh', 'Để bé tự khám phá'], products: [3, 10] }
 ];

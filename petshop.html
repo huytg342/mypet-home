@@ -54,14 +54,12 @@
 
   </div><!-- /.shop-first-screen -->
 
-  <section class="panel shop-sec" aria-labelledby="h-pets">
+  <!-- Mua theo thú cưng: hàng ô tròn ảnh to trượt ngang, giống "Khám phá theo loài" ở Kiến thức
+       (circleRail() trong layout.js vẽ ô + nút ‹ ›). Bấm 1 loài → petshop-list.html?loai=…, trang đó có thanh Danh mục.
+       Không có khối Danh mục riêng ở đây (danh mục nằm trong trang của từng loài). -->
+  <section class="shop-sec shop-sec--plain" aria-labelledby="h-pets">
     <h2 class="shop-title" id="h-pets">Mua theo thú cưng</h2>
-    <div class="pet-chips" id="shop-pets"></div>
-  </section>
-
-  <section class="panel shop-sec" aria-labelledby="h-cats">
-    <h2 class="shop-title" id="h-cats">Danh mục</h2>
-    <div class="cat-grid" id="shop-cats"></div>
+    <div class="circles" id="shop-pets"></div>
   </section>
 
   <!-- Flash sale -->

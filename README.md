@@ -18,11 +18,15 @@ mypet-home/
 ├── my-pets.html          Hồ sơ – danh sách thú cưng + việc sắp tới
 ├── pet-profile.html      Hồ sơ – hồ sơ 1 bé (5 tab + việc sắp tới)
 ├── add-pet.html          Hồ sơ – tạo hồ sơ / đăng ký PetID (5 bước, bước 1 là thông tin người nuôi)
+├── account.html          Tài khoản – hồ sơ người dùng: mục "Thông tin cá nhân" (các mục khác ở menu trái: Sắp có)
 ├── login.html            Tài khoản – đăng nhập (Người nuôi / Đối tác)
 ├── register.html         Tài khoản – đăng ký người nuôi (SĐT → OTP → thông tin)
 ├── register-partner.html Tài khoản – đăng ký đối tác (phòng khám, spa, hotel)
 ├── forgot-password.html  Tài khoản – quên mật khẩu
 ├── ambassadors.html      Cộng đồng – Đại sứ MyPet (giới thiệu, danh sách đại sứ, giấy chứng nhận mẫu, form đăng ký)
+├── knowledge.html        Kiến thức – trang chính (loài, dành cho bé, bài mới, hỏi đáp)
+├── knowledge-list.html   Kiến thức – trang 1 loài / danh sách bài: thanh chủ đề (5 + nút mở thêm 3), lưới bài viết
+├── article.html          Kiến thức – chi tiết 1 bài (?id=…): mục lục, sản phẩm liên quan, bài liên quan
 ├── assets/
 │   ├── css/
 │   │   ├── style.css         Dùng chung: màu, nút, header, footer, trang chủ
@@ -31,16 +35,19 @@ mypet-home/
 │   │   ├── vets.css          Chỉ cho 3 trang Dịch vụ thú y
 │   │   ├── profile.css       Chỉ cho 3 trang Hồ sơ thú cưng
 │   │   ├── ambassador.css    Chỉ cho trang Đại sứ MyPet
-│   │   └── auth.css          Chỉ cho 4 trang Tài khoản
+│   │   ├── knowledge.css     Chỉ cho 3 trang Kiến thức
+│   │   ├── account.css       Chỉ cho trang hồ sơ người dùng (account.html)
+│   │   └── auth.css          Chỉ cho 4 trang đăng nhập / đăng ký / quên mật khẩu
 │   ├── js/
 │   │   ├── core/             Dùng chung cho mọi trang
-│   │   │   ├── layout.js     Header, footer, icon, mega menu, giỏ hàng, tìm kiếm
+│   │   │   ├── layout.js     Header, footer, icon, mega menu, giỏ hàng, tìm kiếm, đăng nhập giả lập (Account)
 │   │   │   └── clinic.js     Thẻ cơ sở thú y, giờ mở cửa, sắp xếp (trang chủ + 3 trang Thú y)
 │   │   ├── data/             Dữ liệu mẫu (sau này thay bằng API backend)
 │   │   │   ├── data.js       Menu, mega menu, cơ sở thú y, bài viết
 │   │   │   ├── shop-data.js  Sản phẩm, banner, danh mục Petshop
 │   │   │   ├── lost-data.js  Tin thất lạc
-│   │   │   └── ambassador-data.js  Đại sứ, vai trò đại sứ
+│   │   │   ├── ambassador-data.js  Đại sứ, vai trò đại sứ
+│   │   │   └── knowledge-data.js   Kiến thức: loài, chủ đề, bài viết (POSTS + bài mẫu), hỏi đáp
 │   │   └── pages/            Tương tác riêng của từng khu
 │   │       ├── home.js       Trang chủ: banner, bộ lọc thú y, tab hồ sơ
 │   │       ├── home-fullscreen.js  Trang chủ + Đại sứ (bản thử): banner phủ kín màn hình, chuyển cảnh bằng GSAP
@@ -49,7 +56,9 @@ mypet-home/
 │   │       ├── vets.js       3 trang Dịch vụ thú y (danh sách, chi tiết, đặt lịch)
 │   │       ├── profile.js    3 trang Hồ sơ (kèm dữ liệu mẫu)
 │   │       ├── ambassador.js Trang Đại sứ: lọc đại sứ, xem giấy chứng nhận cỡ lớn, form đăng ký
-│   │       └── auth.js       4 trang Tài khoản (chạy riêng, không cần layout.js)
+│   │       ├── knowledge.js  3 trang Kiến thức (trang chính, danh sách, chi tiết bài)
+│   │       ├── account.js    Trang hồ sơ người dùng: các ô có nút Sửa, đổi SĐT bằng OTP, ảnh đại diện, quét QR
+│   │       └── auth.js       4 trang đăng nhập / đăng ký (chạy riêng, không cần layout.js)
 │   └── images/
 │       └── banners/          3 ảnh banner trang chủ
 ├── README.md
@@ -62,24 +71,36 @@ mypet-home/
    `<div id="site-header"></div>` và `<div id="site-footer"></div>`; `layout.js` tự chèn vào.
    → Sửa menu 1 chỗ, cả 7 trang đổi theo.
 2. **Thứ tự script ở cuối mỗi trang:** `data.js` → `layout.js` → script riêng của trang.
-   Script riêng dùng lại hàm của `layout.js` (`$`, `esc`, `icon`, `showToast`, `Cart`).
+   Script riêng dùng lại hàm của `layout.js` (`$`, `esc`, `icon`, `showToast`, `Cart`,
+   `quickExpand` = thanh lối tắt có mũi tên kéo ra (Chủ đề ở Kiến thức, Danh mục ở Petshop),
+   `circleRail` = hàng ô tròn ảnh to trượt ngang (Kiến thức "Khám phá theo loài", Petshop "Mua theo thú cưng"),
+   `Account` = đăng nhập giả lập + thông tin người nuôi dùng chung, xem mục 5).
 3. **`<body data-page="...">`** cho biết đang ở khu nào:
-   `home` (trang chủ), `petshop` (hiện nút Giỏ hàng, tô sáng mục Petshop), `lost` (tô sáng nút Báo mất), `profile` (tô sáng nút Hồ sơ thú cưng), `congdong` (tô sáng mục Cộng đồng), `thuy` (tô sáng mục Thú y).
+   `home` (trang chủ), `petshop` (hiện nút Giỏ hàng, tô sáng mục Petshop), `lost` (tô sáng nút Báo mất), `profile` (tô sáng nút Hồ sơ thú cưng), `congdong` (tô sáng mục Cộng đồng), `thuy` (tô sáng mục Thú y), `kienthuc` (tô sáng mục Kiến thức).
    Trang Thú y nạp thêm `clinic.js` sau `layout.js`: `data.js` → `layout.js` → `clinic.js` → `vets.js`.
 4. **Giỏ hàng** lưu số lượng trong `localStorage` của trình duyệt → bấm "Thêm vào giỏ" ở trang sản phẩm,
    chuyển sang trang Petshop khác số vẫn giữ. Bản thật thay bằng API giỏ hàng.
-5. **Link chính:**
+5. **Đăng nhập (giả lập, chưa có máy chủ):** `Account` trong `layout.js`, lưu trong `localStorage`.
+   - Vào trạng thái đã đăng nhập: ở `login.html` tab Người nuôi, nhập SĐT / email đúng định dạng + mật khẩu bất kỳ
+     → tự chuyển sang `account.html`; hoặc thêm `?dangnhap=1` vào link bất kỳ (`?dangnhap=0` = đăng xuất).
+   - Đã đăng nhập: nút "Xin chào" trên header có ảnh / chữ cái đầu + tên gọi, bấm mở menu (Hồ sơ của tôi, Thú cưng của tôi,
+     Lịch hẹn, Đơn hàng, Đăng xuất); mục "Dành cho bé nhà bạn" ở Kiến thức hiện ra.
+   - Thông tin người nuôi (`mypet_owner`) **dùng chung**: sửa ở `account.html` thì bước 1 tạo hồ sơ thú cưng,
+     form Đại sứ, form Đặt lịch khám tự điền theo; ngược lại điền ở bước 1 tạo hồ sơ cũng hiện trong `account.html`.
+6. **Link chính:**
 
 | Bấm ở | Đi tới |
 |---|---|
 | Menu **Petshop** (mọi trang), lối tắt "Mua sắm phụ kiện" | `petshop.html` |
-| Danh mục, "Xem thêm", chip thú cưng | `petshop-list.html` |
+| Ô tròn "Mua theo thú cưng" (trang chủ Petshop) | `petshop-list.html?loai=…` (trang của loài đó, có thanh Danh mục; `&danh-muc=…` = chọn sẵn danh mục) |
+| "Xem thêm" và các link Petshop khác không ghi loài | `petshop-list.html` (mặc định trang Chó) |
 | Thẻ sản phẩm | `product.html?id=…` |
 | Nút **Báo mất thú cưng** trên header, lối tắt "Tìm thú cưng thất lạc", mega menu Cộng đồng › Thất lạc | `lost.html` |
 | Nút "Báo mất thú cưng" (trang chủ, trang Thất lạc) | `lost-report.html` |
 | Thẻ tin thất lạc, nút "Tôi đã thấy bé" | `lost-detail.html?id=…` |
 | "Mua thẻ đeo QR PetID" (trang Thất lạc) | `petshop.html` |
-| "Xin chào / Đăng nhập" trên header (mọi trang) | `login.html` |
+| "Xin chào / Đăng nhập" trên header (mọi trang, chưa đăng nhập) | `login.html` |
+| Đăng nhập xong (tab Người nuôi, bản demo) · "Hồ sơ của tôi" trong menu tài khoản | `account.html` |
 | Nút **Đăng ký PetID** (header, mega menu, trang chủ), "Tạo hồ sơ thú cưng" | `add-pet.html` |
 | Nút **Hồ sơ thú cưng** trên header | `my-pets.html` |
 | "Xem hồ sơ" trên thẻ bé | `pet-profile.html` |
@@ -94,6 +115,9 @@ mypet-home/
 | "Đặt lịch khám" ở hồ sơ thú cưng, việc sắp tới | `vet-booking.html?pet=milo` (chọn sẵn bé) |
 | "Gặp đại sứ" (trang chủ), mega menu Cộng đồng › Đại sứ MyPet | `ambassadors.html` |
 | "Đăng ký đại sứ" (trang chủ) | `ambassadors.html#dang-ky` (cuộn tới form) |
+| Mục **Kiến thức** trên menu (mọi trang, không mở mega menu), lối tắt "Kiến thức nuôi thú cưng", "Xem tất cả bài viết" (trang chủ), footer "Kiến thức chăm sóc" | `knowledge.html` |
+| Ảnh loài Chó / Mèo / Chim / Bò sát / Thú nhỏ / Cá cảnh (trang Kiến thức) | `knowledge-list.html?loai=…&nhom=…&chu-de=…` (chọn sẵn bộ lọc) |
+| "Đọc tiếp" (bài viết ở trang chủ), thẻ bài viết | `article.html?id=…` |
 | Tab Người nuôi / Đối tác ở trang đăng ký | `register.html` ↔ `register-partner.html` |
 | "Đăng nhập" ở trang đăng ký đối tác | `login.html?role=partner` (mở sẵn tab Đối tác) |
 
@@ -110,14 +134,22 @@ mypet-home/
 | Lựa chọn bộ lọc thú y (dịch vụ, loài, khoảng cách, tỉnh) | `assets/js/data/data.js` | `FILTER_OPTIONS` |
 | Thẻ cơ sở thú y (trang chủ + trang Thú y) | `assets/js/core/clinic.js` | `clinicCard` |
 | Khung giờ đặt lịch, thú cưng mẫu | `assets/js/pages/vets.js` | `SLOTS`, `MY_PETS_SAMPLE` |
-| Bài viết | `assets/js/data/data.js` | `POSTS` |
 | Thời gian mỗi slide banner | `assets/js/pages/home.js` | `SLIDE_MS = 5000` |
 | Tốc độ chuyển banner ⇄ nội dung (bản thử GSAP) | `assets/js/pages/home-fullscreen.js` | `DURATION`, `FADE`, `RISE` |
 | Menu, header, footer (mọi trang) | `assets/js/core/layout.js` | `HEADER_HTML`, `FOOTER_HTML` |
-| Sản phẩm, banner, danh mục Petshop | `assets/js/data/shop-data.js` | `PRODUCTS`, `SHOP_BANNERS`, `SHOP_CATEGORIES` |
+| Sản phẩm, banner, danh mục Petshop | `assets/js/data/shop-data.js` | `PRODUCTS`, `DOG_FOOD` (sản phẩm mẫu trang Chó, `cat` = danh mục), `SHOP_BANNERS`, `SHOP_CATEGORIES` (`pets` = loài có danh mục đó) |
+| Ảnh loài trong ô tròn "Mua theo thú cưng" (Petshop) | `assets/js/data/shop-data.js` | `img` trong `SHOP_PETS` |
+| Cỡ ô tròn trượt ngang | Petshop: `assets/css/style.css` (160px) · Kiến thức: `assets/css/knowledge.css` (135px) | `--circle` |
 | Bộ lọc trang danh sách | `assets/js/data/shop-data.js` | `LIST_FILTERS` |
 | Tin thất lạc | `assets/js/data/lost-data.js` | `LOST_POSTS` |
 | Danh sách đại sứ, các vai trò | `assets/js/data/ambassador-data.js` | `AMBASSADORS`, `AMB_ROLES` |
+| 4 bài viết thật (trang chủ + Kiến thức) | `assets/js/data/data.js` | `POSTS` |
+| Bài mẫu, loài, chủ đề, độ tuổi, hỏi đáp | `assets/js/data/knowledge-data.js` | `ARTICLES`, `KT_TOPICS`, `KT_FAQ` |
+| Ảnh loài trong ô tròn Chó / Mèo / Chim… (trang Kiến thức) | `assets/js/data/knowledge-data.js` | `img` trong `KT_SPECIES`, `KT_GROUPS` |
+| Mục nào trên menu là link thẳng (không mở mega menu) | `assets/js/data/data.js` | `NAV_ITEMS`: thêm `href` |
+| Menu tài khoản trên header (khi đã đăng nhập) | `assets/js/core/layout.js` | `accountHeaderHTML` |
+| Các ô thông tin cá nhân: dòng hiện, báo lỗi | `assets/js/pages/account.js` | `CARDS` |
+| Mặc định quét QR (ẩn SĐT, hiện khu vực, ẩn họ tên đầy đủ) | `assets/js/pages/account.js` | `QR_DEFAULT` |
 
 ## Những gì đã chạy được (frontend)
 
@@ -142,9 +174,29 @@ mypet-home/
 - **Đặt lịch (`vet-booking.html`):** 4 bước có báo lỗi đỏ dưới ô, khung giờ tự khóa ngoài giờ mở cửa / giờ đã qua,
   điền sẵn họ tên + SĐT từ hồ sơ người nuôi, nút gửi bị khóa khi đang gửi, màn hình xác nhận có mã yêu cầu + trạng thái "Chờ xác nhận".
 - **Hồ sơ mẫu:** bấm tab Tổng quan / Sức khỏe / Lịch sử (dùng được cả phím mũi tên).
+- **Tài khoản (`account.html`, mục Thông tin cá nhân):** menu trái (ảnh, tên, SĐT + các mục; mục chưa làm ghi "Sắp có";
+  màn hình ≤ 900px thành hàng tab vuốt ngang). 5 ô: Thông tin cơ bản (ảnh đại diện, họ tên, ngày sinh, giới tính),
+  Liên hệ (SĐT đã xác minh, email), Địa chỉ (tỉnh + phường / xã, không có quận / huyện), Người liên hệ khẩn cấp,
+  Khi ai đó quét QR PetID (3 công tắc bật / tắt là lưu ngay + khung "Người quét sẽ thấy").
+  Bấm **Sửa** → chỉ ô đó thành form, Lưu / Hủy (`Esc` = Hủy), báo lỗi đỏ dưới ô; lưu xong tên / ảnh trên header đổi theo.
+  Đổi SĐT phải qua mã OTP (demo: 6 số bất kỳ, "Gửi lại mã" sau 60 giây). Ảnh đại diện được cắt vuông, thu về 192px rồi lưu.
+  Chưa đăng nhập → hiện khối "Bạn chưa đăng nhập" + nút Đăng nhập. Không thu số CCCD.
 - **Form nhận tin:** kiểm tra định dạng email và ô đồng ý.
-- **Petshop:** banner đổi slide, đồng hồ Flash sale, tab "Gợi ý hôm nay" + Xem thêm, bộ lọc trang danh sách
-  (Hợp với Milo, độ tuổi, kích cỡ, Freeship, giảm giá), chọn khối lượng/hương vị, số lượng, thêm vào giỏ.
+- **Petshop:** banner đổi slide, "Mua theo thú cưng" là hàng ô tròn ảnh to trượt ngang (giống Kiến thức), đồng hồ Flash sale,
+  tab "Gợi ý hôm nay" + Xem thêm. Bấm 1 loài → trang của loài đó ("Mua sắm cho chó"): thanh Danh mục riêng của loài
+  (5 mục + mũi tên kéo ra phần còn lại; bấm để lọc, bấm lại để bỏ; ghi lên link), bộ lọc bên trái
+  (Hợp với Milo, độ tuổi, kích cỡ, Freeship, giảm giá). Bản demo mới có sản phẩm mẫu cho Chó; loài khác báo "chưa có sản phẩm mẫu".
+  Trang sản phẩm: chọn khối lượng/hương vị, số lượng, thêm vào giỏ.
 - **Thất lạc:** lọc theo trạng thái và loài, chuyển Danh sách/Bản đồ, form báo mất 4 bước có kiểm tra ô bắt buộc
   và bản xem trước cập nhật khi gõ, báo "Tôi đã thấy bé", sao chép link, in tờ rơi, đánh dấu "Đã tìm thấy bé".
+- **Kiến thức:** bấm "Kiến thức" trên menu → trang chính (không banner): 1 khối (không khung viền) gồm
+  "Khám phá theo loài" (ô tròn ảnh 135×135, chỉ ghi tên, trượt ngang; thiếu chỗ thì hiện nút ‹ ›, điện thoại vuốt tay)
+  + Bài viết mới; "Dành cho bé nhà bạn" chỉ hiện khi đã đăng nhập, chọn bé → gợi ý bài đúng loài, độ tuổi
+  (demo: đăng nhập ở `login.html` hoặc thêm `?dangnhap=1` vào link); hỏi đáp bấm để mở. Trên máy tính khối Loài + Bài viết mới
+  giãn kín màn hình (thẻ bài nhỏ cao tối thiểu 150px nên màn hình thấp dưới ~820px phải cuộn nhẹ). Bấm 1 loài → trang loài: thanh chủ đề kiểu "Lối tắt" ở trang chủ, hiện 5 chủ đề, mũi tên nhỏ ở mép dưới
+  kéo ra 3 chủ đề còn lại (bấm chủ đề để lọc, bấm lại để bỏ, số bài tính theo loài đang xem); không có chip loài / độ tuổi;
+  ghi bộ lọc lên link, "Xem thêm" 8 bài / lần.
+  Trang bài viết có mục lục (dính bên phải; màn hình hẹp chuyển lên đầu bài), sản phẩm Petshop liên quan, bài liên quan,
+  nút "Bài này có hữu ích?". 15 bài có nhãn "Bài mẫu" và mọi nội dung y tế (thân bài, câu trả lời hỏi đáp) là `[placeholder]`
+  chờ bác sĩ thú y MyPet cung cấp.
 - Responsive: trên điện thoại các khối tự xếp lại, menu tầng 2 vuốt ngang được.

@@ -213,19 +213,18 @@ if ($('[data-profile="add"]')) {
   const steps = $$('.rstep', form);
   let current = 0;
 
-  // Thông tin người nuôi (bước 1): nhớ trên trình duyệt để lần sau tự điền sẵn.
-  // Bản thật: lấy từ tài khoản (GET /api/me) và lưu lại bằng PUT /api/me.
-  const OWNER_KEY = 'mypet_owner';
+  // Thông tin người nuôi (bước 1): dùng chung với trang Tài khoản (account.html) qua Account trong layout.js.
+  // Lưu chỉ ghi đè 6 ô này, các ô khác của hồ sơ (ngày sinh, ảnh, liên hệ khẩn cấp…) giữ nguyên.
+  // Bản thật: lấy từ tài khoản (GET /api/me) và lưu lại bằng PATCH /api/me.
   const OWNER_FIELDS = ['ownerName', 'ownerPhone', 'ownerEmail', 'ownerProvince', 'ownerWard', 'ownerStreet'];
   function loadOwner() {
-    let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(OWNER_KEY)) || {}; } catch (e) { /* không đọc được: để trống */ }
+    const saved = Account.get();
     OWNER_FIELDS.forEach((k) => { if (saved[k]) form[k].value = saved[k]; });
   }
   function saveOwner() {
     const data = {};
     OWNER_FIELDS.forEach((k) => { data[k] = form[k].value.trim(); });
-    try { localStorage.setItem(OWNER_KEY, JSON.stringify(data)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ }
+    Account.save(data);
   }
   loadOwner();
 

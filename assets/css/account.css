@@ -1,0 +1,105 @@
+/* =========================================================
+   TÀI KHOẢN – account.html (mục "Thông tin cá nhân")
+   Dùng cùng style.css (.panel, .btn, .field, .check, .avatar-me) + lost.css (.grid-2, .switch-row, .hint).
+   1. Bố cục 2 cột   2. Menu trái   3. Các ô thông tin   4. Form   5. Quét QR   6. Màn hình nhỏ
+   ========================================================= */
+
+/* ---------- 1. BỐ CỤC: menu trái 260px + nội dung giãn hết phần còn lại bên phải ---------- */
+.acc { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start; }
+.acc-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.acc-title { font-size: 30px; line-height: 1.15; letter-spacing: -.01em; }
+.acc-head .muted { margin-top: 6px; }
+.req { color: #B42318; }
+.acc-gate { padding: 32px; max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.acc-gate code { padding: 1px 6px; border-radius: 6px; background: #F2F6F9; font-size: 13px; }
+
+/* ---------- 2. MENU TRÁI (dính khi cuộn) ---------- */
+.acc-side { position: sticky; top: calc(var(--header-h, 126px) + 16px); padding: 20px 12px 12px; display: flex; flex-direction: column; gap: 12px; }
+.acc-me { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 8px 14px; border-bottom: 1px solid var(--line); text-align: center; }
+.acc-me__text { display: flex; flex-direction: column; min-width: 0; font-size: 13px; color: var(--muted); }
+.acc-me__text strong { font-size: 17px; color: var(--navy); overflow-wrap: anywhere; }
+.avatar-me--xl { width: 88px; height: 88px; font-size: 34px; }
+.avatar-me--xl .icon, .avatar-me--photo .icon { width: 45%; height: 45%; }   /* chưa có tên: icon người to theo ô */
+.acc-nav { display: flex; flex-direction: column; gap: 2px; }
+.acc-nav a, .acc-nav button {
+  display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 12px;
+  border: 0; border-radius: 10px; background: none; color: var(--text);
+  font: inherit; font-size: 15px; font-weight: 600; text-align: left; text-decoration: none;
+}
+.acc-nav a:hover, .acc-nav button:hover { background: var(--bg); }
+.acc-nav [aria-current="page"] { background: var(--mint); color: var(--green-darker); font-weight: 800; }
+.acc-nav .soon { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: #F2F6F9; color: var(--muted); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.acc-nav hr { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
+
+/* ---------- 3. CÁC Ô THÔNG TIN (xem) ---------- */
+.acc-card { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+.acc-card__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.acc-card__head h2 { font-size: 18px; }
+.acc-card__note { font-size: 14px; color: var(--text-2); line-height: 1.5; margin-top: -6px; }
+.btn-edit { flex: none; height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--white); color: var(--navy); font-size: 14px; font-weight: 700; }
+.btn-edit:hover { border-color: var(--green-dark); color: var(--green-darker); }
+.acc-dl { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px 16px; margin: 0; font-size: 15px; }
+.acc-dl dt { color: var(--muted); }
+.acc-dl dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--navy); font-weight: 600; overflow-wrap: anywhere; }
+.acc-empty { color: var(--muted); font-weight: 400; }
+.acc-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--green-darker); font-size: 13px; font-weight: 700; }
+.acc-tag { padding: 2px 8px; border-radius: 999px; background: var(--orange-bg); color: var(--orange-text); font-size: 12px; font-weight: 700; }
+.acc-link { padding: 0; border: 0; background: none; color: var(--green-dark); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.acc-link:hover { text-decoration: underline; }
+.acc-link--muted { color: var(--muted); }
+
+/* Ảnh đại diện: ô tròn + nút "Đổi ảnh" (ô chọn file ẩn bên trong, vẫn bấm / Tab tới được) */
+.acc-photo { display: flex; align-items: center; gap: 16px; }
+.avatar-me--photo { width: 72px; height: 72px; font-size: 28px; }
+.acc-photo__btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.file-btn { position: relative; }
+.file-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file-btn:focus-within { outline: 3px solid #2F6FEB; outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- 4. FORM (khi bấm Sửa) ---------- */
+.acc-form { display: flex; flex-direction: column; gap: 14px; }
+.fld { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fld > .field { display: block; }   /* nhãn + dấu * trên cùng 1 dòng (.field mặc định xếp dọc) */
+.fld--half { max-width: calc(50% - 7px); }
+.inp { width: 100%; height: 46px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: var(--white); color: var(--text); font: inherit; font-size: 16px; }   /* ≥16px: iPhone không tự phóng to */
+.inp[aria-invalid="true"] { border-color: #B42318; box-shadow: 0 0 0 1px #B42318; }
+.inp--otp { max-width: 200px; }
+.inp--otp:not(:placeholder-shown) { letter-spacing: .3em; }   /* đã gõ số thì giãn cách cho dễ đọc; chữ gợi ý "6 số" giữ bình thường */
+.f-err { margin: 0; font-size: 13px; font-weight: 600; color: #B42318; }
+.f-err:empty { display: none; }
+.radio-row { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 0; padding: 0; border: 0; }
+.radio-row legend { width: 100%; padding: 0; margin-bottom: 10px; font-size: 14px; font-weight: 700; color: var(--text); }
+.acc-form__btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* Khung đổi số điện thoại (OTP) */
+.acc-sub { max-width: 520px; padding: 16px; border-radius: 14px; background: var(--bg); }
+.acc-sub form { display: flex; flex-direction: column; gap: 12px; }
+.acc-sub p { font-size: 14px; }
+
+/* ---------- 5. QUÉT QR PETID ---------- */
+.qr-opts { display: flex; flex-direction: column; gap: 14px; }
+.qr-preview { padding: 14px 16px; border-radius: 14px; background: var(--navy); color: #D6E2F0; font-size: 14px; line-height: 1.7; }
+.qr-preview__label { display: block; margin-bottom: 4px; color: #8FE3BE; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.qr-preview strong { color: var(--white); }
+
+/* ---------- 6. MÀN HÌNH NHỎ ---------- */
+/* ≤ 900px: 1 cột; menu trái thành thẻ ngang (ảnh + tên) + hàng tab vuốt ngang */
+@media (max-width: 900px) {
+  .acc { grid-template-columns: minmax(0, 1fr); }
+  .acc-side { position: static; padding: 14px; }
+  .acc-me { flex-direction: row; text-align: left; padding: 0 0 12px; }
+  .avatar-me--xl { width: 56px; height: 56px; font-size: 22px; }
+  .acc-nav { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .acc-nav::-webkit-scrollbar { display: none; }
+  .acc-nav a, .acc-nav button { flex: none; white-space: nowrap; }
+  .acc-nav .soon { margin-left: 0; }
+  .acc-nav hr { display: none; }
+}
+@media (max-width: 760px) {
+  .fld--half { max-width: none; }
+}
+@media (max-width: 600px) {
+  .acc-title { font-size: 26px; }
+  .acc-card { padding: 16px; }
+  .acc-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .acc-dl dd { margin-bottom: 10px; }
+}
