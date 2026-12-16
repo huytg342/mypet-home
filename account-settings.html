@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cài đặt tài khoản – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/profile.css">
+</head>
+<body data-page="profile">
+<div id="site-header"></div>
+<main id="main" class="container page-main account-settings">
+  <nav class="breadcrumb" aria-label="Đường dẫn">
+    <a href="index.html">Trang chủ</a> › <a href="account-profile.html">Hồ sơ của tôi</a> › <span aria-current="page">Cài đặt</span>
+  </nav>
+  <header class="account-settings__intro">
+    <span class="eyebrow">TÀI KHOẢN MYPET</span>
+    <h1 class="page-title">Cài đặt tài khoản</h1>
+    <p>Tùy chỉnh trải nghiệm theo cách của bạn.</p>
+  </header>
+  <section class="panel account-settings__panel" aria-labelledby="settings-preferences-title">
+    <h2 id="settings-preferences-title">Điều hướng và đọc bài</h2>
+    <p>Cài đặt dành riêng cho tài khoản demo này, lưu trong trình duyệt hiện tại.</p>
+    <form id="account-settings-form">
+      <label class="account-settings__field" for="settings-destination">Trang sau khi đăng nhập
+        <select id="settings-destination" name="loginDestination">
+          <option value="profile">Hồ sơ của tôi</option>
+          <option value="pets">Thú cưng của tôi</option>
+          <option value="knowledge">Kiến thức</option>
+          <option value="home">Trang chủ</option>
+        </select>
+        <span>Nếu cần đăng nhập để tiếp tục một trang, bạn vẫn quay lại trang đó.</span>
+      </label>
+      <label class="account-settings__field" for="settings-sort">Sắp xếp bài kiến thức mặc định
+        <select id="settings-sort" name="knowledgeSort">
+          <option value="newest">Mới nhất</option>
+          <option value="oldest">Cũ nhất</option>
+        </select>
+        <span>Một thứ tự được chỉ định trong liên kết sẽ được ưu tiên.</span>
+      </label>
+      <p class="account-profile__message" id="account-settings-message" role="status" aria-live="polite"></p>
+      <div class="account-settings__actions">
+        <button type="submit" class="btn btn--primary">Lưu cài đặt</button>
+        <button type="button" class="btn btn--outline" id="settings-defaults">Khôi phục mặc định</button>
+        <a class="btn btn--outline" href="account-profile.html">Về hồ sơ</a>
+      </div>
+    </form>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/features/profile/settings.js"></script>
+<script src="assets/js/pages/account-settings.js"></script>
+</body>
+</html>

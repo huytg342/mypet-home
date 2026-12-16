@@ -303,6 +303,7 @@
 .account-profile { padding-bottom: 64px; }
 .account-profile__hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin: 18px 0 22px; }
 .account-profile__hero p { margin-top: 8px; color: var(--text-2); }
+.account-profile__hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .account-profile__hero .btn { flex: none; }
 .account-profile__grid { display: grid; grid-template-columns: minmax(260px, .8fr) minmax(0, 1.2fr); gap: 18px; align-items: start; }
 .account-profile__summary,
@@ -338,16 +339,29 @@
 .account-profile__pets-heading { margin-bottom: 18px; }
 .account-profile__pets-heading h2 { color: var(--navy); font-size: 24px; }
 .account-profile__pets-heading p { margin-top: 5px; color: var(--text-2); }
+.account-settings { max-width: 860px; padding-bottom: 64px; }
+.account-settings__intro { margin: 18px 0 22px; }
+.account-settings__intro p { margin-top: 8px; color: var(--text-2); }
+.account-settings__panel { padding: 22px; }
+.account-settings__panel h2 { color: var(--navy); font-size: 20px; }
+.account-settings__panel > p { margin-top: 6px; color: var(--text-2); }
+.account-settings__field { display: grid; gap: 7px; margin-top: 20px; color: var(--text); font-weight: 700; }
+.account-settings__field select { width: 100%; max-width: 400px; min-height: 46px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: var(--white); color: var(--text); font: inherit; }
+.account-settings__field span { color: var(--text-2); font-size: 13px; font-weight: 400; }
+.account-settings__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 @media (max-width: 900px) {
   .account-profile__grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
   .account-profile__hero { align-items: stretch; flex-direction: column; }
   .account-profile__hero .btn { justify-content: center; }
+  .account-profile__hero-actions { flex-direction: column; }
   .account-profile__summary,
   .account-profile__editor { padding: 18px; }
   .account-profile__fields { grid-template-columns: 1fr; }
   .account-profile__field--full { grid-column: auto; }
   .account-profile__actions { flex-direction: column; }
   .account-profile__actions .btn { justify-content: center; }
+  .account-settings__panel { padding: 18px; }
+  .account-settings__actions { flex-direction: column; }
 }

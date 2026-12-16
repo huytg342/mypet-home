@@ -47,6 +47,13 @@ const selectedTags = new Set();
 const validTimes = new Set(['all', '7d', '30d', 'year', 'custom']);
 const validSorts = new Set(['newest', 'oldest', 'relevance']);
 const mobilePicker = window.matchMedia('(max-width: 760px)');
+let defaultSort = 'newest';
+try {
+  const userId = UserSettings.sessionId();
+  if (userId) defaultSort = UserSettings.read(userId).settings.knowledgeSort;
+} catch (error) {
+  console.error('[MyPet] Không thể tải cài đặt sắp xếp bài viết; dùng thứ tự mới nhất.', error);
+}
 
 let state = {
   q: '',
@@ -58,7 +65,7 @@ let state = {
   to: '',
   author: '',
   scope: 'all',
-  sort: 'newest'
+  sort: defaultSort
 };
 let searchHistoryEntryOpen = false;
 
@@ -109,7 +116,7 @@ function loadStateFromURL() {
   const params = new URLSearchParams(location.search);
   const query = params.get('q') || '';
   const rawTime = params.get('time') || 'all';
-  const rawSort = params.get('sort') || 'newest';
+  const rawSort = params.get('sort') || defaultSort;
   const rawTags = params.get('tags') || params.get('tag') || '';
 
   state = {
@@ -129,7 +136,7 @@ function loadStateFromURL() {
     state.from = '';
     state.to = '';
   }
-  if (state.sort === 'relevance' && !normalizeText(state.q)) state.sort = 'newest';
+  if (state.sort === 'relevance' && !normalizeText(state.q)) state.sort = defaultSort;
   selectedTags.clear();
   state.tags.forEach((tag) => selectedTags.add(tag));
 }
@@ -145,7 +152,7 @@ function writeURL(method = 'replaceState') {
   if (state.to) params.set('to', state.to);
   if (state.author) params.set('author', state.author);
   if (state.scope !== 'all') params.set('scope', state.scope);
-  if (state.sort !== 'newest') params.set('sort', state.sort);
+  if (state.sort !== 'newest' || defaultSort !== 'newest') params.set('sort', state.sort);
 
   const query = params.toString();
   const url = `${location.pathname}${query ? `?${query}` : ''}${location.hash}`;
@@ -250,7 +257,7 @@ function syncControls() {
   } else if (!hasSearchQuery() && relevanceOption) {
     relevanceOption.remove();
   }
-  if (!hasSearchQuery() && state.sort === 'relevance') state.sort = 'newest';
+  if (!hasSearchQuery() && state.sort === 'relevance') state.sort = defaultSort;
   sortSelect.value = state.sort;
 
   renderSelectedTags();
@@ -268,7 +275,10 @@ function renderActiveFilters() {
   if (state.time !== 'all') filters.push({ label: getTimeLabel(), key: 'time' });
   if (state.author) filters.push({ label: `Tác giả: ${state.author}`, key: 'author' });
   if (state.scope === 'title') filters.push({ label: 'Chỉ tiêu đề', key: 'scope' });
-  if (state.sort !== 'newest') filters.push({ label: `Sắp xếp: ${state.sort === 'oldest' ? 'Cũ nhất' : 'Liên quan nhất'}`, key: 'sort' });
+  if (state.sort !== defaultSort) {
+    const sortLabels = { newest: 'Mới nhất', oldest: 'Cũ nhất', relevance: 'Liên quan nhất' };
+    filters.push({ label: `Sắp xếp: ${sortLabels[state.sort]}`, key: 'sort' });
+  }
 
   activeFiltersSection.hidden = !filters.length;
   activeChips.innerHTML = filters.map((filter) => `
@@ -317,7 +327,7 @@ function render() {
     && state.time === 'all'
     && !state.author
     && state.scope === 'all'
-    && state.sort === 'newest'
+    && state.sort === defaultSort
     && state.tagMode === 'OR';
 }
 
@@ -332,7 +342,7 @@ function clearAllFilters() {
     to: '',
     author: '',
     scope: 'all',
-    sort: 'newest'
+    sort: defaultSort
   };
   selectedTags.clear();
   searchHistoryEntryOpen = false;
@@ -353,7 +363,7 @@ function removeFilter(key, value) {
     state.to = '';
   } else if (key === 'author') state.author = '';
   else if (key === 'scope') state.scope = 'all';
-  else if (key === 'sort') state.sort = 'newest';
+  else if (key === 'sort') state.sort = defaultSort;
   commitState();
 }
 
@@ -418,7 +428,7 @@ searchInput.addEventListener('input', () => {
   state.q = searchInput.value;
   if (!hasSearchQuery()) {
     state.exact = false;
-    if (state.sort === 'relevance') state.sort = 'newest';
+    if (state.sort === 'relevance') state.sort = defaultSort;
   }
   writeURL('replaceState');
   render();

@@ -36,6 +36,7 @@ mypet-home/
 ├── privacy.html         Pháp lý – chính sách bảo mật
 ├── terms.html           Pháp lý – điều khoản sử dụng
 ├── account-profile.html  Hồ sơ – thông tin cá nhân, thú cưng và việc sắp tới
+├── account-settings.html Cài đặt điều hướng và thứ tự bài kiến thức
 ├── my-pets.html          Liên kết cũ chuyển đến mục thú cưng trong hồ sơ
 ├── pet-profile.html      Hồ sơ – hồ sơ 1 bé (5 tab + việc sắp tới)
 ├── add-pet.html          Hồ sơ – tạo hồ sơ / đăng ký PetID (5 bước, bước 1 là thông tin người nuôi)
@@ -101,6 +102,8 @@ mypet-home/
    Các trang hồ sơ nạp `features/profile/demo-data.js` và `features/profile/storage.js` trước `pages/profile.js`.
    Hồ sơ tài khoản dùng thêm `features/profile/account-storage.js`, giữ các key `mypet_users` và `mypet_session` hiện có.
    Việc lưu hai key không phải giao dịch nguyên tử; nếu chỉ lưu được tài khoản, trang báo lỗi cập nhật phiên và cho phép thử lại.
+   Cài đặt demo lưu theo tài khoản tại `mypet_settings_<userId>`: trang sau đăng nhập và thứ tự bài kiến thức.
+   Trang quay lại sau đăng nhập và thứ tự được ghi trong URL luôn được ưu tiên hơn cài đặt mặc định.
    Danh sách thú cưng vẫn lưu bằng key `mypet_pets_<userId>` và giữ nguyên migration demo hiện có.
    Các trang nhận nuôi nạp `features/adoption/demo-data.js` và `storage.js` trước `pages/adoption.js`;
    dữ liệu vẫn dùng các key `mypet_adoption_posts` và `mypet_adoption_applications`.

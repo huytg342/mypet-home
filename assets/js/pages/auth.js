@@ -121,7 +121,15 @@ function finishDemoLogin(user, onError) {
     onError('Không thể lưu phiên đăng nhập. Hãy kiểm tra quyền lưu trữ của trình duyệt.');
     return;
   }
-  const returnUrl = localStorage.getItem('mypet_return_url') || 'account-profile.html';
+  let returnUrl = localStorage.getItem('mypet_return_url');
+  if (!returnUrl) {
+    try {
+      returnUrl = UserSettings.destinations[UserSettings.read(user.id).settings.loginDestination];
+    } catch (error) {
+      console.error('[MyPet] Không thể tải trang đăng nhập mặc định; mở hồ sơ.', error);
+      returnUrl = 'account-profile.html';
+    }
+  }
   localStorage.removeItem('mypet_return_url');
   location.href = returnUrl;
 }

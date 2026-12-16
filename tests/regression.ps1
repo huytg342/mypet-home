@@ -448,6 +448,161 @@ localStorage.setItem('mypet_users', localStorage.getItem('mypet_test_users_backu
 localStorage.removeItem('mypet_test_users_backup');
 return ok;
 '@
+  Open-Page 'account-settings.html'
+  Test-Page 'Settings: save preferences per account' @'
+const form = document.querySelector('#account-settings-form');
+form.elements.loginDestination.value = 'knowledge';
+form.elements.knowledgeSort.value = 'oldest';
+form.requestSubmit();
+const settings = JSON.parse(localStorage.getItem('mypet_settings_u1'));
+return settings.version === 1 && settings.loginDestination === 'knowledge' && settings.knowledgeSort === 'oldest'
+  && document.querySelector('#account-settings-message').textContent.includes('Đã lưu');
+'@
+  Test-Page 'Settings: preserve data after storage failure or account change' @'
+const form = document.querySelector('#account-settings-form');
+const before = localStorage.getItem('mypet_settings_u1');
+const session = localStorage.getItem('mypet_session');
+const script = document.createElement('script');
+script.textContent = `
+  window.testSettingsSetItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(key, value) {
+    if (key === 'mypet_settings_u1') throw new DOMException('Test quota error', 'QuotaExceededError');
+    return window.testSettingsSetItem.call(this, key, value);
+  };
+`;
+document.head.appendChild(script);
+form.elements.loginDestination.value = 'home';
+form.requestSubmit();
+const failed = localStorage.getItem('mypet_settings_u1') === before
+  && document.querySelector('#account-settings-message').textContent.includes('Không thể lưu');
+Storage.prototype.setItem = window.testSettingsSetItem;
+localStorage.setItem('mypet_session', JSON.stringify({ id: 'u2', name: 'Tài khoản khác' }));
+form.requestSubmit();
+const switched = localStorage.getItem('mypet_settings_u1') === before
+  && localStorage.getItem('mypet_settings_u2') === null
+  && document.querySelector('#account-settings-message').textContent.includes('đăng nhập đã thay đổi');
+localStorage.setItem('mypet_session', session);
+form.elements.loginDestination.value = 'knowledge';
+return failed && switched;
+'@
+  Test-Page 'Settings: stale settings and corrupt data are not overwritten' @'
+const form = document.querySelector('#account-settings-form');
+const before = localStorage.getItem('mypet_settings_u1');
+localStorage.setItem('mypet_settings_u1', JSON.stringify({ version: 1, loginDestination: 'pets', knowledgeSort: 'newest' }));
+form.requestSubmit();
+const conflict = JSON.parse(localStorage.getItem('mypet_settings_u1')).loginDestination === 'pets'
+  && document.querySelector('#account-settings-message').textContent.includes('đã thay đổi');
+localStorage.setItem('mypet_settings_u1', '{invalid json');
+form.requestSubmit();
+const corrupt = localStorage.getItem('mypet_settings_u1') === '{invalid json'
+  && document.querySelector('#account-settings-message').textContent.includes('Không thể lưu');
+localStorage.setItem('mypet_settings_u1', before);
+return conflict && corrupt;
+'@
+  Test-Page 'Settings: defaults require explicit save' @'
+const form = document.querySelector('#account-settings-form');
+const before = localStorage.getItem('mypet_settings_u1');
+document.querySelector('#settings-defaults').click();
+const ok = form.elements.loginDestination.value === 'profile' && form.elements.knowledgeSort.value === 'newest'
+  && localStorage.getItem('mypet_settings_u1') === before;
+form.elements.loginDestination.value = 'knowledge';
+form.elements.knowledgeSort.value = 'oldest';
+return ok;
+'@
+  $settingsMobile = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const frame = document.createElement('iframe');
+frame.style = 'width:375px;height:800px;border:0;position:absolute;left:-10000px';
+frame.onload = () => {
+  const doc = frame.contentDocument;
+  const result = { width: frame.contentWindow.innerWidth, scrollWidth: doc.documentElement.scrollWidth,
+    selectHeight: doc.querySelector('#settings-destination').getBoundingClientRect().height };
+  frame.remove();
+  done(result);
+};
+frame.src = 'account-settings.html';
+document.body.appendChild(frame);
+'@; args = @() }).value
+  if ($settingsMobile.width -ne 375 -or $settingsMobile.scrollWidth -gt $settingsMobile.width -or $settingsMobile.selectHeight -lt 44) {
+    throw "FAIL: Settings mobile layout ($($settingsMobile | ConvertTo-Json -Compress))"
+  }
+  Write-Output 'PASS: Settings: layout fits a 375px viewport'
+  Test-Page 'Settings: prepare second account' @'
+localStorage.setItem('mypet_test_settings_session', localStorage.getItem('mypet_session'));
+const second = JSON.parse(localStorage.getItem('mypet_users')).find(u => u.id === 'u2');
+delete second.demoPassword;
+localStorage.setItem('mypet_session', JSON.stringify(second));
+return true;
+'@
+  Open-Page 'account-settings.html'
+  Test-Page 'Settings: accounts have independent preferences' @'
+const form = document.querySelector('#account-settings-form');
+const defaults = form.elements.loginDestination.value === 'profile' && form.elements.knowledgeSort.value === 'newest';
+form.elements.loginDestination.value = 'pets';
+form.requestSubmit();
+const isolated = JSON.parse(localStorage.getItem('mypet_settings_u2')).loginDestination === 'pets'
+  && JSON.parse(localStorage.getItem('mypet_settings_u1')).loginDestination === 'knowledge';
+localStorage.removeItem('mypet_settings_u2');
+localStorage.setItem('mypet_session', localStorage.getItem('mypet_test_settings_session'));
+localStorage.removeItem('mypet_test_settings_session');
+return defaults && isolated;
+'@
+  Open-Page 'knowledge.html'
+  Test-Page 'Settings: default knowledge sorting' @'
+return document.querySelector('#knowledge-sort').value === 'oldest'
+  && new URL(document.querySelector('#knowledge-grid .link-strong').href).searchParams.get('id') !== 'vaccin-nhac-lich';
+'@
+  Open-Page 'knowledge.html' '?sort=newest'
+  Test-Page 'Settings: URL sorting overrides preference and stays shareable' @'
+const sort = document.querySelector('#knowledge-sort');
+const override = sort.value === 'newest'
+  && new URL(document.querySelector('#knowledge-grid .link-strong').href).searchParams.get('id') === 'vaccin-nhac-lich';
+sort.value = 'oldest'; sort.dispatchEvent(new Event('change', { bubbles: true }));
+const oldestEncoded = new URLSearchParams(location.search).get('sort') === 'oldest';
+sort.value = 'newest'; sort.dispatchEvent(new Event('change', { bubbles: true }));
+return override && oldestEncoded && new URLSearchParams(location.search).get('sort') === 'newest';
+'@
+  Test-Page 'Settings: prepare login destination test' @'
+localStorage.removeItem('mypet_session');
+localStorage.removeItem('mypet_return_url');
+return true;
+'@
+  Open-Page 'login.html'
+  Test-Page 'Settings: submit login with preferred destination' @'
+document.querySelector('#use-demo-account').click();
+document.querySelector('#login-form').requestSubmit();
+return true;
+'@
+  $redirected = $false
+  for ($i = 0; $i -lt 50; $i++) {
+    Start-Sleep -Milliseconds 100
+    if ((Send-Command 'WebDriver:GetCurrentURL' @{}).value -match 'knowledge\.html') { $redirected = $true; break }
+  }
+  if (-not $redirected) { throw 'FAIL: Settings preferred login destination' }
+  Test-Page 'Settings: login uses preferred destination' @'
+return document.querySelector('#knowledge-sort').value === 'oldest';
+'@
+  Test-Page 'Settings: prepare return URL priority test' @'
+localStorage.removeItem('mypet_session');
+localStorage.setItem('mypet_return_url', 'account-profile.html#pets');
+return true;
+'@
+  Open-Page 'login.html'
+  Test-Page 'Settings: submit login with a return URL' @'
+document.querySelector('#use-demo-account').click();
+document.querySelector('#login-form').requestSubmit();
+return true;
+'@
+  $redirected = $false
+  for ($i = 0; $i -lt 50; $i++) {
+    Start-Sleep -Milliseconds 100
+    if ((Send-Command 'WebDriver:GetCurrentURL' @{}).value -match 'account-profile\.html#pets') { $redirected = $true; break }
+  }
+  if (-not $redirected) { throw 'FAIL: Settings login return URL priority' }
+  Test-Page 'Settings: return URL takes priority' @'
+localStorage.removeItem('mypet_settings_u1');
+return location.hash === '#pets' && JSON.parse(localStorage.getItem('mypet_session')).id === 'u1';
+'@
   Open-Page 'account-profile.html'
   Test-Page 'Profile: prepare existing pet data for migration' @'
 const pets = JSON.parse(localStorage.getItem('mypet_pets_u1')).slice(0, 3);
