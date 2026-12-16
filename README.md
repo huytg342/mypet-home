@@ -67,7 +67,7 @@ mypet-home/
 │   │   │   ├── adoption/     Dữ liệu minh họa và lưu trữ nhận nuôi
 │   │   │   ├── knowledge/    Bộ lọc, đăng bài demo và giao diện danh sách/chi tiết bài viết
 │   │   │   ├── lost/         Dữ liệu demo, lưu báo tìm thấy và quyền hiển thị PetID
-│   │   │   ├── profile/      Dữ liệu minh họa và lưu trữ hồ sơ thú cưng
+│   │   │   ├── profile/      Dữ liệu minh họa và lưu trữ tài khoản, thú cưng
 │   │   │   └── vets/         Dữ liệu minh họa và lưu trữ lịch hẹn
 │   │   └── pages/            Tương tác riêng của từng khu
 │   │       ├── home.js       Trang chủ: banner, bộ lọc thú y, tab hồ sơ
@@ -99,6 +99,8 @@ mypet-home/
    `POSTS` trong `data.js` là bài mẫu; bài viết mới lưu trong `localStorage` với key `mypet_knowledge_posts`.
    Bài viết demo chỉ hiển thị trong trình duyệt này, không được chia sẻ qua thiết bị khác và có thể mất khi xóa dữ liệu trình duyệt.
    Các trang hồ sơ nạp `features/profile/demo-data.js` và `features/profile/storage.js` trước `pages/profile.js`.
+   Hồ sơ tài khoản dùng thêm `features/profile/account-storage.js`, giữ các key `mypet_users` và `mypet_session` hiện có.
+   Việc lưu hai key không phải giao dịch nguyên tử; nếu chỉ lưu được tài khoản, trang báo lỗi cập nhật phiên và cho phép thử lại.
    Danh sách thú cưng vẫn lưu bằng key `mypet_pets_<userId>` và giữ nguyên migration demo hiện có.
    Các trang nhận nuôi nạp `features/adoption/demo-data.js` và `storage.js` trước `pages/adoption.js`;
    dữ liệu vẫn dùng các key `mypet_adoption_posts` và `mypet_adoption_applications`.

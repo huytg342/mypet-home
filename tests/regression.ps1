@@ -304,6 +304,151 @@ return JSON.parse(localStorage.getItem('mypet_session')).id === 'u1'
   && document.querySelectorAll('#pet-grid article').length === 10
   && document.querySelector('#account-pet-count').textContent.trim() === '10';
 '@
+  Test-Page 'Account: save profile and preserve session and account data' @'
+const form = document.querySelector('#account-profile-form');
+window.testOriginalAccount = localStorage.getItem('mypet_users');
+window.testOriginalSession = localStorage.getItem('mypet_session');
+form.elements.name.value = 'Tên thử nghiệm';
+form.elements.email.value = 'new-profile@example.com';
+form.requestSubmit();
+const account = JSON.parse(localStorage.getItem('mypet_users')).find(u => u.id === 'u1');
+const session = JSON.parse(localStorage.getItem('mypet_session'));
+return account.name === 'Tên thử nghiệm' && account.email === 'new-profile@example.com'
+  && !!account.demoPassword && session.name === account.name && !('demoPassword' in session)
+  && document.querySelector('.header-link--account').getAttribute('aria-label').includes(account.name)
+  && document.querySelector('#account-profile-message').textContent.includes('Đã lưu');
+'@
+  Test-Page 'Account: reject duplicate email without changing data' @'
+const form = document.querySelector('#account-profile-form');
+const before = localStorage.getItem('mypet_users');
+const other = JSON.parse(before).find(u => u.id === 'u2');
+form.elements.email.value = other.email.toUpperCase();
+form.requestSubmit();
+const ok = localStorage.getItem('mypet_users') === before
+  && document.querySelector('#account-profile-message').textContent.includes('Email đã được dùng');
+form.elements.email.value = 'new-profile@example.com';
+form.elements.email.dispatchEvent(new Event('input', { bubbles: true }));
+return ok;
+'@
+  Test-Page 'Account: stale profile and changed session cannot overwrite data' @'
+const form = document.querySelector('#account-profile-form');
+const before = localStorage.getItem('mypet_users');
+const users = JSON.parse(before);
+users.find(u => u.id === 'u1').address = 'Thay đổi ở tab khác';
+localStorage.setItem('mypet_users', JSON.stringify(users));
+form.elements.name.value = 'Không được lưu';
+form.requestSubmit();
+const conflict = JSON.parse(localStorage.getItem('mypet_users')).find(u => u.id === 'u1').address === 'Thay đổi ở tab khác'
+  && document.querySelector('#account-profile-message').textContent.includes('đã thay đổi');
+localStorage.setItem('mypet_users', before);
+const originalSession = localStorage.getItem('mypet_session');
+localStorage.setItem('mypet_session', JSON.stringify({ id: 'u2', name: 'Tài khoản khác' }));
+form.requestSubmit();
+const switched = localStorage.getItem('mypet_users') === before
+  && document.querySelector('#account-profile-message').textContent.includes('đăng nhập đã thay đổi');
+localStorage.setItem('mypet_session', originalSession);
+return conflict && switched;
+'@
+  Test-Page 'Account: failed writes and partial session update are reported' @'
+const form = document.querySelector('#account-profile-form');
+const beforeUsers = localStorage.getItem('mypet_users');
+const beforeSession = localStorage.getItem('mypet_session');
+const script = document.createElement('script');
+script.textContent = `
+  window.testAccountSetItem = Storage.prototype.setItem;
+  window.testAccountFailKey = 'mypet_users';
+  Storage.prototype.setItem = function(key, value) {
+    if (key === window.testAccountFailKey) throw new DOMException('Test quota error', 'QuotaExceededError');
+    return window.testAccountSetItem.call(this, key, value);
+  };
+`;
+document.head.appendChild(script);
+form.requestSubmit();
+const failed = localStorage.getItem('mypet_users') === beforeUsers && localStorage.getItem('mypet_session') === beforeSession
+  && document.querySelector('#account-profile-message').textContent.includes('Không thể lưu');
+window.testAccountFailKey = 'mypet_session';
+form.requestSubmit();
+const partial = JSON.parse(localStorage.getItem('mypet_users')).find(u => u.id === 'u1').name === 'Không được lưu'
+  && localStorage.getItem('mypet_session') === beforeSession
+  && document.querySelector('#account-profile-message').textContent.includes('chưa cập nhật được phiên');
+window.testAccountFailKey = '';
+form.requestSubmit();
+const retried = JSON.parse(localStorage.getItem('mypet_session')).name === 'Không được lưu'
+  && document.querySelector('#account-profile-message').textContent.includes('Đã lưu');
+Storage.prototype.setItem = window.testAccountSetItem;
+const original = JSON.parse(window.testOriginalSession);
+form.elements.name.value = original.name;
+form.elements.email.value = original.email;
+form.elements.dob.value = original.dob;
+form.elements.address.value = original.address;
+form.requestSubmit();
+return failed && partial && retried
+  && JSON.parse(localStorage.getItem('mypet_session')).name === original.name;
+'@
+  Test-Page 'Account: warn before leaving an edited profile' @'
+const form = document.querySelector('#account-profile-form');
+const original = form.elements.name.value;
+form.elements.name.value = 'Chưa lưu';
+const dirty = !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+form.elements.name.value = original;
+const clean = window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+return dirty && clean;
+'@
+  $accountSync = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const frame = document.createElement('iframe');
+frame.style = 'width:1px;height:1px;position:absolute;left:-10000px';
+const original = localStorage.getItem('mypet_users');
+const timeout = setTimeout(() => finish(false), 7000);
+function finish(ok) {
+  clearTimeout(timeout);
+  window.removeEventListener('storage', changed);
+  localStorage.setItem('mypet_users', original);
+  frame.remove();
+  done(ok);
+}
+function changed(event) {
+  if (event.key !== 'mypet_users') return;
+  const form = document.querySelector('#account-profile-form');
+  const warned = document.querySelector('#account-profile-message').textContent.includes('tab khác');
+  form.elements.name.value = 'Không ghi đè';
+  form.requestSubmit();
+  const account = JSON.parse(localStorage.getItem('mypet_users')).find(u => u.id === 'u1');
+  const blocked = account.address === 'Đã đổi trong tab khác'
+    && document.querySelector('#account-profile-message').textContent.includes('đã thay đổi');
+  form.elements.name.value = JSON.parse(localStorage.getItem('mypet_session')).name;
+  finish(warned && blocked);
+}
+window.addEventListener('storage', changed);
+frame.onload = () => {
+  const users = JSON.parse(original);
+  users.find(u => u.id === 'u1').address = 'Đã đổi trong tab khác';
+  frame.contentWindow.localStorage.setItem('mypet_users', JSON.stringify(users));
+};
+frame.src = 'index.html';
+document.body.appendChild(frame);
+'@; args = @() }).value
+  if (-not $accountSync) { throw 'FAIL: Account cross-tab conflict handling' }
+  Write-Output 'PASS: Account: cross-tab changes are reported and not overwritten'
+  Test-Page 'Account: prepare corrupt users data' @'
+localStorage.setItem('mypet_test_users_backup', localStorage.getItem('mypet_users'));
+localStorage.setItem('mypet_users', '{invalid json');
+return true;
+'@
+  Open-Page 'account-profile.html'
+  Test-Page 'Account: corrupt data disables editing without overwriting' @'
+return document.querySelector('#account-profile-form button[type=submit]').disabled
+  && document.querySelector('#account-profile-message').textContent.includes('Không thể tải dữ liệu')
+  && localStorage.getItem('mypet_users') === '{invalid json';
+'@
+  Open-Page 'login.html'
+  Test-Page 'Account: login initialization preserves corrupt data' @'
+const ok = localStorage.getItem('mypet_users') === '{invalid json';
+localStorage.setItem('mypet_users', localStorage.getItem('mypet_test_users_backup'));
+localStorage.removeItem('mypet_test_users_backup');
+return ok;
+'@
+  Open-Page 'account-profile.html'
   Test-Page 'Profile: prepare existing pet data for migration' @'
 const pets = JSON.parse(localStorage.getItem('mypet_pets_u1')).slice(0, 3);
 pets[0].name = 'Milo đã sửa';

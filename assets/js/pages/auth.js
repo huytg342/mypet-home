@@ -58,7 +58,13 @@ const STUB_USERS = [
 
 function initUsers() {
   try {
-    const storedUsers = getUsers();
+    const raw = localStorage.getItem(USERS_KEY);
+    const storedUsers = raw === null ? [] : JSON.parse(raw);
+    if (!Array.isArray(storedUsers) || storedUsers.some((user) => !user || typeof user !== 'object'
+      || Array.isArray(user) || typeof user.id !== 'string' || !user.id)
+      || new Set(storedUsers.map((user) => user.id)).size !== storedUsers.length) {
+      throw new TypeError('Danh sách tài khoản không hợp lệ.');
+    }
     const storedById = new Map(storedUsers.map((user) => [user.id, user]));
     const seededUsers = STUB_USERS.map((user) => ({ ...user, ...storedById.get(user.id) }));
     const additionalUsers = storedUsers.filter((user) => !STUB_USERS.some((stub) => stub.id === user.id));
