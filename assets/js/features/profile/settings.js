@@ -1,5 +1,5 @@
 const UserSettings = (() => {
-  const defaults = Object.freeze({ version: 1, loginDestination: 'profile', knowledgeSort: 'newest', preferredPet: '' });
+  const defaults = Object.freeze({ version: 1, loginDestination: 'profile', knowledgeSort: 'newest', preferredPet: '', rememberKnowledgeFilters: false });
   const destinations = Object.freeze({
     profile: 'account-profile.html',
     pets: 'account-profile.html#pets',
@@ -26,7 +26,8 @@ const UserSettings = (() => {
     if (!settings || typeof settings !== 'object' || Array.isArray(settings) || settings.version !== 1
       || !Object.hasOwn(destinations, settings.loginDestination)
       || !['newest', 'oldest'].includes(settings.knowledgeSort)
-      || (settings.preferredPet !== undefined && typeof settings.preferredPet !== 'string')) {
+      || (settings.preferredPet !== undefined && typeof settings.preferredPet !== 'string')
+      || (settings.rememberKnowledgeFilters !== undefined && typeof settings.rememberKnowledgeFilters !== 'boolean')) {
       throw new TypeError('Cài đặt tài khoản không hợp lệ.');
     }
     return { raw, settings: { ...defaults, ...settings } };
@@ -49,7 +50,7 @@ const UserSettings = (() => {
     if (current.raw !== originalRaw) return 'conflict';
     if (!Object.hasOwn(destinations, settings.loginDestination)
       || !['newest', 'oldest'].includes(settings.knowledgeSort)
-      || typeof settings.preferredPet !== 'string') {
+      || typeof settings.preferredPet !== 'string' || typeof settings.rememberKnowledgeFilters !== 'boolean') {
       throw new TypeError('Cài đặt tài khoản không hợp lệ.');
     }
     localStorage.setItem(key(userId), JSON.stringify({ ...current.settings, ...settings, version: 1 }));

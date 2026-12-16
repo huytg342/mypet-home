@@ -27,20 +27,7 @@ if (!post) {
   ).join('');
   $('#article-body').innerHTML = post.source === 'local'
     ? `<p class="knowledge-local-label">Bài viết demo, chỉ lưu trên trình duyệt này và không thể chia sẻ sang thiết bị khác.</p><div class="knowledge-user-content">${esc(post.content)}</div>`
-    : `
-    ${post.content ? `<p>${esc(post.content)}</p>` : ''}
-    <p>Bài viết này giúp chủ nuôi bắt đầu bằng những thao tác nhẹ nhàng, tránh ép thú cưng tiếp nhận quá nhanh. Quan sát trạng thái của bé và điều chỉnh nhịp độ theo phản ứng thực tế.</p>
-    <h2>Chuẩn bị trước khi bắt đầu</h2>
-    <ul>
-      <li>Chọn nơi yên tĩnh, ít tiếng ồn.</li>
-      <li>Chuẩn bị dụng cụ và phần thưởng phù hợp.</li>
-      <li>Không ép bé nếu đang căng thẳng, đau hoặc né tránh.</li>
-    </ul>
-    <h2>Thực hiện từng bước</h2>
-    <p>Bắt đầu với thời lượng ngắn, dừng lại nếu bé khó chịu và lặp lại vào thời điểm tiếp theo. Nếu mục tiêu liên quan sức khỏe hoặc thuốc, hãy hỏi bác sĩ thú y trước.</p>
-    <div class="knowledge-article__callout">
-      <strong>Cần tư vấn chuyên sâu?</strong>
-      <span>Nếu bé bỏ ăn, nôn, khó thở hoặc thay đổi đột ngột, hãy liên hệ cơ sở thú y gần nhất.</span>
-      <a class="btn btn--primary btn--sm" href="vets.html">Tìm cơ sở thú y</a>
-    </div>`;
+    : post.content
+      ? post.content.split(/\n{2,}/).map((paragraph) => `<p>${esc(paragraph)}</p>`).join('')
+      : '<p>Bài viết mẫu này chưa có nội dung chi tiết.</p>';
 }

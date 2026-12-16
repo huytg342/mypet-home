@@ -191,7 +191,8 @@ const POSTS = [
   {
     id: 'khai-bao-thu-cung', tag: 'PetID', tags: ['PetID', 'Pháp lý'],
     title: 'Hướng dẫn khai báo thú cưng',
-    desc: 'Các bước khai báo thú cưng với phường, xã để được cấp mã PetID và thẻ QR.',
+    desc: 'Cách chuẩn bị thông tin và tìm hiểu việc khai báo vật nuôi tại địa phương.',
+    content: '1. Liên hệ UBND xã, phường hoặc bộ phận thú y tại địa phương để hỏi loại vật nuôi cần khai báo, thời hạn, nơi tiếp nhận và mẫu biểu hiện hành. Quy định và cách thực hiện có thể khác nhau theo địa phương.\n\n2. Chuẩn bị thông tin chủ nuôi và vật nuôi theo hướng dẫn của cơ quan tiếp nhận. Bạn có thể ghi sẵn tên, địa chỉ liên hệ, loài, số lượng, đặc điểm nhận dạng và thông tin tiêm phòng; chỉ cung cấp giấy tờ khi được yêu cầu.\n\n3. Nộp thông tin theo hướng dẫn của địa phương, kiểm tra lại nội dung đã khai và giữ giấy xác nhận nếu được cấp. Khi thông tin thay đổi, hãy hỏi cơ quan tiếp nhận cách cập nhật.\n\nLưu ý: PetID và thẻ QR trên MyPet là tính năng minh họa riêng, không thay thế thủ tục khai báo với cơ quan có thẩm quyền. Trang web này chưa gửi hồ sơ khai báo đến chính quyền.',
     author: 'Nguyễn Văn An', createdAt: '2026-10-28', minutes: 8
   },
   {

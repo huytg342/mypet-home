@@ -14,7 +14,8 @@ function formSettings() {
   return {
     loginDestination: settingsForm.elements.namedItem('loginDestination').value,
     knowledgeSort: settingsForm.elements.namedItem('knowledgeSort').value,
-    preferredPet: settingsForm.elements.namedItem('preferredPet').value
+    preferredPet: settingsForm.elements.namedItem('preferredPet').value,
+    rememberKnowledgeFilters: settingsForm.elements.namedItem('rememberKnowledgeFilters').checked
   };
 }
 
@@ -22,6 +23,7 @@ function applySettings(settings) {
   settingsForm.elements.namedItem('loginDestination').value = settings.loginDestination;
   settingsForm.elements.namedItem('knowledgeSort').value = settings.knowledgeSort;
   settingsForm.elements.namedItem('preferredPet').value = settings.preferredPet;
+  settingsForm.elements.namedItem('rememberKnowledgeFilters').checked = settings.rememberKnowledgeFilters;
 }
 
 try {

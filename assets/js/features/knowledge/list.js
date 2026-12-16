@@ -48,11 +48,52 @@ const validTimes = new Set(['all', '7d', '30d', 'year', 'custom']);
 const validSorts = new Set(['newest', 'oldest', 'relevance']);
 const mobilePicker = window.matchMedia('(max-width: 760px)');
 let defaultSort = 'newest';
+let rememberedUserId = null;
+let rememberedRaw = null;
+let initialRememberedSearch = '';
+const filterStorageError = $('#knowledge-filter-storage-error');
+
+function reportFilterStorageError(error) {
+  console.error('[MyPet] Không thể sử dụng bộ lọc đã lưu.', error);
+  filterStorageError.textContent = 'Không thể sử dụng bộ lọc đã lưu. Bạn vẫn có thể lọc trong trang này; hãy kiểm tra dữ liệu và tải lại trang.';
+  filterStorageError.hidden = false;
+  rememberedUserId = null;
+}
+
 try {
   const userId = UserSettings.sessionId();
-  if (userId) defaultSort = UserSettings.read(userId).settings.knowledgeSort;
+  if (userId) {
+    const settings = UserSettings.read(userId).settings;
+    defaultSort = settings.knowledgeSort;
+    if (settings.rememberKnowledgeFilters) {
+      rememberedUserId = userId;
+      rememberedRaw = localStorage.getItem(`mypet_knowledge_filters_${userId}`);
+      if (rememberedRaw !== null) {
+        const saved = JSON.parse(rememberedRaw);
+        if (!saved || typeof saved !== 'object' || Array.isArray(saved) || saved.version !== 1
+          || !Array.isArray(saved.tags) || saved.tags.some((tag) => typeof tag !== 'string' || !tag.trim() || tag.includes(','))
+          || !['OR', 'AND'].includes(saved.tagMode) || !validTimes.has(saved.time)
+          || typeof saved.from !== 'string' || (saved.from && !isValidDate(saved.from))
+          || typeof saved.to !== 'string' || (saved.to && !isValidDate(saved.to))
+          || typeof saved.author !== 'string' || !['all', 'title'].includes(saved.scope)
+          || !['newest', 'oldest'].includes(saved.sort)) {
+          throw new TypeError('Bộ lọc đã lưu không hợp lệ.');
+        }
+        const params = new URLSearchParams();
+        if (saved.tags.length) params.set('tags', saved.tags.join(','));
+        if (saved.tagMode === 'AND') params.set('tagMode', 'AND');
+        if (saved.time !== 'all') params.set('time', saved.time);
+        if (saved.from) params.set('from', saved.from);
+        if (saved.to) params.set('to', saved.to);
+        if (saved.author) params.set('author', saved.author);
+        if (saved.scope !== 'all') params.set('scope', saved.scope);
+        params.set('sort', saved.sort);
+        initialRememberedSearch = params.toString();
+      }
+    }
+  }
 } catch (error) {
-  console.error('[MyPet] Không thể tải cài đặt sắp xếp bài viết; dùng thứ tự mới nhất.', error);
+  reportFilterStorageError(error);
 }
 
 let state = {
@@ -112,8 +153,27 @@ function hasSearchQuery() {
   return Boolean(normalizeText(state.q));
 }
 
+function canRememberFilters() {
+  if (!rememberedUserId) return false;
+  if (UserSettings.sessionId() !== rememberedUserId
+    || !UserSettings.read(rememberedUserId).settings.rememberKnowledgeFilters) {
+    rememberedUserId = null;
+    initialRememberedSearch = '';
+    return false;
+  }
+  return true;
+}
+
 function loadStateFromURL() {
-  const params = new URLSearchParams(location.search);
+  let rememberedSearch = '';
+  if (!location.search && !history.state?.mypetKnowledgeFiltersExplicit) {
+    try {
+      if (canRememberFilters()) rememberedSearch = initialRememberedSearch;
+    } catch (error) {
+      reportFilterStorageError(error);
+    }
+  }
+  const params = new URLSearchParams(location.search || rememberedSearch);
   const query = params.get('q') || '';
   const rawTime = params.get('time') || 'all';
   const rawSort = params.get('sort') || defaultSort;
@@ -141,6 +201,26 @@ function loadStateFromURL() {
   state.tags.forEach((tag) => selectedTags.add(tag));
 }
 
+function rememberFilters() {
+  if (!rememberedUserId) return;
+  try {
+    if (!canRememberFilters()) return;
+    const key = `mypet_knowledge_filters_${rememberedUserId}`;
+    if (localStorage.getItem(key) !== rememberedRaw) throw new Error('Bộ lọc đã thay đổi ở tab khác.');
+    const next = JSON.stringify({
+      version: 1, tags: state.tags, tagMode: state.tagMode, time: state.time,
+      from: state.from, to: state.to, author: state.author, scope: state.scope,
+      sort: state.sort === 'relevance' ? defaultSort : state.sort
+    });
+    if (next !== rememberedRaw) {
+      localStorage.setItem(key, next);
+      rememberedRaw = next;
+    }
+  } catch (error) {
+    reportFilterStorageError(error);
+  }
+}
+
 function writeURL(method = 'replaceState') {
   const params = new URLSearchParams();
   if (hasSearchQuery()) params.set('q', state.q);
@@ -156,7 +236,8 @@ function writeURL(method = 'replaceState') {
 
   const query = params.toString();
   const url = `${location.pathname}${query ? `?${query}` : ''}${location.hash}`;
-  history[method](null, '', url);
+  history[method]({ ...history.state, mypetKnowledgeFiltersExplicit: true }, '', url);
+  rememberFilters();
 }
 
 function commitState() {
@@ -488,6 +569,7 @@ window.addEventListener('popstate', () => {
   loadStateFromURL();
   setAdvancedOpen(hasAdvancedFilters());
   render();
+  rememberFilters();
 });
 window.addEventListener('storage', (event) => {
   if (event.key === KnowledgeStorage.storageKey || event.key === null) refreshKnowledgeCatalog();

@@ -352,6 +352,8 @@
 .account-settings__field { display: grid; gap: 7px; margin-top: 20px; color: var(--text); font-weight: 700; }
 .account-settings__field select { width: 100%; max-width: 400px; min-height: 46px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: var(--white); color: var(--text); font: inherit; }
 .account-settings__field span { color: var(--text-2); font-size: 13px; font-weight: 400; }
+.account-settings__field .account-settings__check { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); font-size: 16px; font-weight: 700; }
+.account-settings__check input { width: 20px; height: 20px; flex: none; }
 .account-settings__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 @media (max-width: 900px) {
   .account-profile__grid { grid-template-columns: 1fr; }
