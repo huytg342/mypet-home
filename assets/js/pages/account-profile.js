@@ -73,8 +73,8 @@ if (profileSession === null) {
     const headerLink = $('.header-link--account');
     if (headerLink) {
       headerLink.querySelector('.account-text__action').textContent = name;
-      headerLink.title = `Hồ sơ của ${name}`;
-      headerLink.setAttribute('aria-label', `Hồ sơ của ${name}`);
+      headerLink.title = `Tài khoản của ${name}`;
+      headerLink.setAttribute('aria-label', `Tài khoản của ${name}`);
     }
     $('#account-email-summary').textContent = user.email || 'Chưa cập nhật email';
     $('#account-phone-summary').textContent = user.phone || 'Chưa cập nhật';

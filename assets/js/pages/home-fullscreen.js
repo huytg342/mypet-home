@@ -1,6 +1,6 @@
 /* =========================================================
    BANNER PHỦ KÍN MÀN HÌNH + CHUYỂN CẢNH BẰNG GSAP (bản thử)
-   Dùng ở: trang chủ (index.html) và trang Đại sứ (ambassadors.html).
+   Dùng ở: trang Đại sứ (ambassadors.html).
    Trang nào muốn dùng cần có: .first-screen .hero, .hero__shade, .quick-wrap, #home-rest (bao phần nội dung còn lại).
    Dùng GSAP + plugin Observer (miễn phí, nạp từ CDN ở cuối mỗi trang).
    - Observer: gộp tín hiệu cuộn của chuột, bàn di, màn hình cảm ứng thành 1 "ý định" lên / xuống,

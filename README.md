@@ -72,7 +72,7 @@ mypet-home/
 │   │   │   └── vets/         Dữ liệu minh họa và lưu trữ lịch hẹn
 │   │   └── pages/            Tương tác riêng của từng khu
 │   │       ├── home.js       Trang chủ: banner, bộ lọc thú y, tab hồ sơ
-│   │       ├── home-fullscreen.js  Trang chủ + Đại sứ (bản thử): banner phủ kín màn hình, chuyển cảnh bằng GSAP
+│   │       ├── home-fullscreen.js  Trang Đại sứ (bản thử): banner phủ kín màn hình, chuyển cảnh bằng GSAP
 │   │       ├── petshop.js    3 trang Petshop
 │   │       ├── lost.js       4 trang Thất lạc
 │   │       ├── vets.js       3 trang Dịch vụ thú y (danh sách, chi tiết, đặt lịch)
@@ -175,11 +175,12 @@ mypet-home/
 
 ## Những gì đã chạy được (frontend)
 
-- **Header:** bấm từng mục để mở mega menu, bấm ra ngoài hoặc nhấn `Esc` để đóng; các kênh hỗ trợ trực tiếp là demo.
-- **Banner trang chủ phủ kín màn hình (bản thử, dùng GSAP + Observer từ CDN):** đang ở banner mà cuộn / vuốt xuống
+- **Header:** bấm từng mục để mở mega menu; tên tài khoản mở menu hồ sơ, cài đặt và đăng xuất. Bấm ra ngoài hoặc nhấn `Esc` để đóng; các kênh hỗ trợ trực tiếp là demo.
+- **Trang chủ:** lối tắt nằm dưới banner; dữ liệu cơ sở thú y và tin thất lạc là minh họa, không dựa trên vị trí hiện tại.
+- **Banner trang Đại sứ phủ kín màn hình (bản thử, dùng GSAP + Observer từ CDN):** đang ở banner mà cuộn / vuốt xuống
   (hoặc phím ↓ PageDown Space) thì nội dung hiện ngay tại chỗ banner, banner được gỡ khỏi trang.
   Ở đầu trang cuộn / vuốt lên tiếp thì banner hiện lại. Nếu không tải được GSAP hoặc bật giảm chuyển động,
-  trang hiển thị bình thường. Trang Đại sứ (`ambassadors.html`) cũng dùng hiệu ứng này.
+  trang hiển thị bình thường.
 - **Banner:** tự chuyển sau 5 giây, thanh gạch chạy đầy dần, bấm gạch để nhảy slide, rê chuột vào thì dừng.
   Tự dừng nếu máy bật chế độ giảm chuyển động hoặc khi tab bị ẩn.
 - **Cơ sở thú y (trang chủ):** chip lọc nhanh + **Bộ lọc** (khu vực, khoảng cách, dịch vụ, loài, giờ mở cửa…).

@@ -8,9 +8,6 @@
   <script src="assets/js/features/profile/settings.js"></script>
   <link rel="stylesheet" href="assets/css/design-tokens.css">
   <link rel="stylesheet" href="assets/css/style.css">
-  <!-- Bản thử: banner phủ kín màn hình + chuyển cảnh bằng GSAP (assets/js/pages/home-fullscreen.js).
-       Bật trước khi vẽ trang để không bị nháy. Máy bật "giảm chuyển động" thì giữ trang như cũ. -->
-  <script>if (!UserSettings.prefersReducedMotion()) document.documentElement.classList.add('home-fs');</script>
 </head>
 <body data-page="home">
 
@@ -18,9 +15,6 @@
 <div id="site-header"></div>
 
 <main id="main">
-
-  <!-- Màn hình đầu tiên: banner + lối tắt luôn vừa đúng 1 màn hình (máy tính) -->
-  <div class="first-screen">
 
   <!-- ============================ BANNER ============================ -->
   <section class="hero" aria-roledescription="carousel" aria-label="Nội dung nổi bật">
@@ -43,10 +37,10 @@
           <div class="hero__content">
             <span class="eyebrow eyebrow--light">THÚ Y</span>
             <h2 class="hero__title">Bác sĩ thú y cho bé, chỉ một chạm</h2>
-            <p>Đặt lịch khám, tìm cơ sở cấp cứu 24/7 gần bạn và theo dõi lịch tiêm phòng của bé.</p>
+            <p>Khám phá dữ liệu cơ sở thú y minh họa và hướng dẫn xử lý khi thú cưng cần giúp đỡ.</p>
             <div class="btn-row">
               <a class="btn btn--primary" href="vet-booking.html">Đặt lịch khám</a>
-              <a class="btn btn--danger" href="emergency.html">Cấp cứu 24/7 gần bạn</a>
+              <a class="btn btn--danger" href="emergency.html">Hướng dẫn cấp cứu</a>
             </div>
           </div>
         </div>
@@ -70,22 +64,19 @@
         </div>
       </div>
     </div>
-    <div class="hero__shade" aria-hidden="true"></div><!-- lớp tối dần khi chuyển sang nội dung (GSAP) -->
   </section>
 
-  <!-- ============================ LỐI TẮT ============================ -->
   <section class="container quick-wrap" aria-label="Lối tắt">
     <div class="quick">
-      <a class="quick__item" href="vet-booking.html"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>Đặt lịch khám thú y</a>
-      <a class="quick__item" href="vets.html"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span>Cơ sở thú y</a>
+      <a class="quick__item" href="emergency.html"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span>Hướng dẫn cấp cứu</a>
       <a class="quick__item" href="lost.html"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>Tìm thú cưng thất lạc</a>
+      <a class="quick__item" href="vets.html"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span>Cơ sở thú y</a>
+      <a class="quick__item" href="vet-booking.html"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>Đặt lịch khám thú y</a>
       <a class="quick__item" href="petshop.html"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></span>Mua sắm phụ kiện</a>
       <a class="quick__item" href="#blog"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>Kiến thức nuôi thú cưng</a>
     </div>
   </section>
-  </div><!-- /.first-screen -->
 
-  <!-- Phần nội dung còn lại. Bản thử GSAP: khối này cùng thanh lối tắt hiện lên phủ chỗ banner -->
   <div class="home-rest" id="home-rest">
 
   <!-- ========================= CƠ SỞ THÚ Y ========================= -->
@@ -94,12 +85,13 @@
       <div>
         <span class="eyebrow">THÚ Y</span>
         <h2 class="section-title">Cơ sở thú y</h2>
+        <p class="muted">Dữ liệu minh họa; chưa xác định vị trí hoặc khoảng cách thực tế.</p>
       </div>
       <a class="link-strong" href="vets.html?view=map">Xem bản đồ tất cả cơ sở →</a>
     </div>
 
     <div class="chips" role="group" aria-label="Lọc nhanh">
-      <button type="button" class="chip" data-chip="near" aria-pressed="true">Gần bạn</button>
+      <button type="button" class="chip" data-chip="default" aria-pressed="true">Thứ tự mặc định</button>
       <button type="button" class="chip" data-chip="rating" aria-pressed="false">Đánh giá cao</button>
       <button type="button" class="chip" data-chip="emergency247" aria-pressed="false">Mở cửa 24/7</button>
       <button type="button" class="chip" data-chip="inpatient" aria-pressed="false">Có nội trú</button>
@@ -151,8 +143,8 @@
     <div class="lost">
       <div class="lost__intro">
         <span class="eyebrow eyebrow--orange">THẤT LẠC &amp; TÌM THẤY</span>
-        <h2 class="section-title">Thú cưng thất lạc gần bạn</h2>
-        <p>Tin báo mất trong bán kính 5 km. Bé có PetID sẽ được kết nối với chủ mà không lộ số điện thoại.</p>
+        <h2 class="section-title">Thú cưng thất lạc</h2>
+        <p>Các tin dưới đây là dữ liệu minh họa, không dựa trên vị trí của bạn.</p>
         <a class="btn btn--danger" href="lost-report.html">Báo mất thú cưng</a>
         <a class="link-strong link-strong--orange" href="found-report.html">Tôi nhặt được thú cưng →</a>
       </div>
@@ -286,9 +278,5 @@
 <script src="assets/js/core/clinic.js"></script>
 <script src="assets/js/features/knowledge/storage.js"></script>
 <script src="assets/js/pages/home.js"></script>
-<!-- Bản thử GSAP: thư viện GSAP + plugin Observer (miễn phí, kể cả dùng thương mại) -->
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Observer.min.js"></script>
-<script src="assets/js/pages/home-fullscreen.js"></script>
 </body>
 </html>

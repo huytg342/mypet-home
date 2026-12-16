@@ -5,8 +5,6 @@
    ========================================================= */
 
 /* ---------- 4. BANNER TỰ CHẠY ---------- */
-// Đo chiều cao header để màn hình đầu tiên vừa khít (CSS dùng biến --header-h)
-
 const SLIDE_MS = 5000;              // mỗi slide hiện 5 giây
 const hero = $('#hero');
 const slides = $$('.hero__slide', hero);
@@ -62,7 +60,7 @@ requestAnimationFrame(tick);
 
 /* ---------- 5. CƠ SỞ THÚ Y + BỘ LỌC ---------- */
 const filters = {
-  sort: 'near',             // 'near' | 'rating' | null
+  sort: null,               // 'rating' | null
   area: '',
   distance: '',
   services: [],
@@ -128,7 +126,7 @@ function renderClinics() {
   // Đồng bộ trạng thái chip lọc nhanh
   $$('.chip[data-chip]').forEach((chip) => {
     const key = chip.dataset.chip;
-    const on = key === 'near' || key === 'rating' ? filters.sort === key : filters[key];
+    const on = key === 'default' ? filters.sort === null : key === 'rating' ? filters.sort === key : filters[key];
     chip.setAttribute('aria-pressed', String(on));
   });
 }
@@ -137,7 +135,8 @@ function renderClinics() {
 $$('.chip[data-chip]').forEach((chip) => {
   chip.addEventListener('click', () => {
     const key = chip.dataset.chip;
-    if (key === 'near' || key === 'rating') filters.sort = filters.sort === key ? null : key;
+    if (key === 'default') filters.sort = null;
+    else if (key === 'rating') filters.sort = filters.sort === key ? null : key;
     else filters[key] = !filters[key];
     renderClinics();
   });
@@ -173,7 +172,7 @@ panel.addEventListener('submit', (e) => {
 });
 
 function resetFilters() {
-  Object.assign(filters, { sort: 'near', area: '', distance: '', services: [], species: [], openNow: false, emergency247: false, inpatient: false, rating4: false });
+  Object.assign(filters, { sort: null, area: '', distance: '', services: [], species: [], openNow: false, emergency247: false, inpatient: false, rating4: false });
   fillPanel();
   renderClinics();
 }

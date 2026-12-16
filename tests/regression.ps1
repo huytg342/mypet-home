@@ -124,6 +124,47 @@ return !!document.querySelector('#hero') && !document.querySelector('#home-perso
   && cards.map(c => new URL(c.querySelector('.link-strong').href).searchParams.get('id')).join(',')
     === 'vaccin-nhac-lich,huuan-luyen-thu-cung,meo-uong-nuoc,chai-long';
 '@
+  Test-Page 'Homepage: shortcuts below banner and transparent sample data' @'
+const links = [...document.querySelectorAll('.quick__item')];
+const vetNote = document.querySelector('#vets').textContent;
+const lostNote = document.querySelector('#lost .lost__intro').textContent;
+return links[0].getAttribute('href') === 'emergency.html'
+  && links[1].getAttribute('href') === 'lost.html'
+  && !!(document.querySelector('#hero').compareDocumentPosition(links[0]) & Node.DOCUMENT_POSITION_FOLLOWING)
+  && !document.documentElement.classList.contains('home-fs')
+  && vetNote.includes('chưa xác định vị trí hoặc khoảng cách')
+  && lostNote.includes('dữ liệu minh họa') && !lostNote.includes('5 km');
+'@
+  $homeMobile = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const sizes = [[375, 667], [880, 800]];
+const results = [];
+function checkNext() {
+  if (!sizes.length) { done(results); return; }
+  const [width, height] = sizes.shift();
+  const frame = document.createElement('iframe');
+  frame.style = `width:${width}px;height:${height}px;border:0;position:absolute;left:-10000px`;
+  frame.onload = () => {
+    const doc = frame.contentDocument;
+    results.push({width, overflow:doc.documentElement.scrollWidth > width,
+      headerScrolls:frame.contentWindow.getComputedStyle(doc.querySelector('.site-header')).position === 'static',
+      headerHeight:doc.querySelector('.site-header').getBoundingClientRect().height,
+      navFits:doc.querySelector('#nav-list').scrollWidth <= doc.querySelector('#nav-list').clientWidth});
+    frame.remove();
+    checkNext();
+  };
+  frame.src = 'index.html';
+  document.body.appendChild(frame);
+}
+checkNext();
+'@; args = @() }).value
+  foreach ($size in $homeMobile) {
+    if ($size.overflow -or -not $size.headerScrolls -or
+        ($size.width -eq 880 -and ($size.headerHeight -gt 300 -or -not $size.navFits))) {
+      throw "FAIL: Homepage responsive header: $($size | ConvertTo-Json -Compress)"
+    }
+  }
+  Write-Output 'PASS: Homepage: header fits mobile and tablet widths'
   $homeTag = (Send-Command 'WebDriver:ExecuteScript' @{ script = "return document.querySelector('#post-list .post-tag').href;"; args = @() }).value
   $null = Send-Command 'WebDriver:Navigate' @{ url = $homeTag }
   Test-Page 'Homepage: article tag opens filtered knowledge list' @'
@@ -366,6 +407,75 @@ return JSON.parse(localStorage.getItem('mypet_session')).id === 'u1'
   && document.querySelectorAll('#pet-grid article').length === 10
   && document.querySelector('#account-pet-count').textContent.trim() === '10';
 '@
+  $logoutMobile = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const frame = document.createElement('iframe');
+frame.style = 'width:375px;height:667px;border:0;position:absolute;left:-10000px';
+frame.onload = () => {
+  const doc = frame.contentDocument;
+  const trigger = doc.querySelector('.header-link--account');
+  trigger.click();
+  const menu = doc.querySelector('#account-menu');
+  const button = doc.querySelector('.header-link--logout');
+  const style = frame.contentWindow.getComputedStyle(button);
+  const label = button.querySelector('span');
+  const rect = menu.getBoundingClientRect();
+  const result = trigger.tagName === 'BUTTON' && trigger.getAttribute('aria-expanded') === 'true'
+    && frame.contentWindow.getComputedStyle(trigger.querySelector('.account-text')).display !== 'none'
+    && !menu.hidden && rect.left >= 0 && rect.right <= frame.contentWindow.innerWidth
+    && frame.contentWindow.getComputedStyle(label).display !== 'none'
+    && label.textContent === 'Đăng xuất'
+    && button.querySelector('use').getAttribute('href') === '#i-logout'
+    && button.getBoundingClientRect().height >= 44
+    && style.backgroundColor !== frame.contentWindow.getComputedStyle(doc.querySelector('.header-link--account')).backgroundColor
+    && doc.documentElement.scrollWidth <= frame.contentWindow.innerWidth;
+  frame.remove();
+  done(result);
+};
+frame.src = 'index.html';
+document.body.appendChild(frame);
+'@; args = @() }).value
+  if (-not $logoutMobile) { throw 'FAIL: Logout button on mobile' }
+  Write-Output 'PASS: Account menu: labeled and fits on mobile'
+  Test-Page 'Account menu: actions, dismissal, and failed logout' @'
+const trigger = document.querySelector('.header-link--account');
+const menu = document.querySelector('#account-menu');
+trigger.click();
+const opened = !menu.hidden && trigger.getAttribute('aria-expanded') === 'true'
+  && menu.querySelector('a[href="account-profile.html"]')
+  && menu.querySelector('a[href="account-settings.html"]');
+document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true}));
+const escaped = menu.hidden && trigger.getAttribute('aria-expanded') === 'false' && document.activeElement === trigger;
+trigger.click();
+document.body.click();
+const outside = menu.hidden && trigger.getAttribute('aria-expanded') === 'false';
+trigger.click();
+const original = Storage.prototype.removeItem;
+Storage.prototype.removeItem = function(key) { if (key === 'mypet_session') throw new Error('test failure'); return original.call(this, key); };
+try { menu.querySelector('.header-link--logout').click(); } finally { Storage.prototype.removeItem = original; }
+const failure = localStorage.getItem('mypet_session') !== null
+  && document.querySelector('#toast').textContent.includes('Không thể đăng xuất');
+trigger.click();
+return !!opened && escaped && outside && failure;
+'@
+  $logoutSuccess = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const frame = document.createElement('iframe');
+frame.style = 'width:1px;height:1px;position:absolute;left:-10000px';
+frame.onload = () => {
+  const session = localStorage.getItem('mypet_session');
+  frame.contentDocument.querySelector('.header-link--account').click();
+  frame.contentDocument.querySelector('.header-link--logout').click();
+  const cleared = localStorage.getItem('mypet_session') === null;
+  localStorage.setItem('mypet_session', session);
+  frame.remove();
+  done(cleared);
+};
+frame.src = 'index.html';
+document.body.appendChild(frame);
+'@; args = @() }).value
+  if (-not $logoutSuccess) { throw 'FAIL: Account menu logout does not clear session' }
+  Write-Output 'PASS: Account menu: logout clears the demo session'
   Test-Page 'Account: invalid fields show accessible inline errors' @'
 const form = document.querySelector('#account-profile-form');
 const original = { name: form.elements.name.value, email: form.elements.email.value, dob: form.elements.dob.value };
@@ -1301,7 +1411,7 @@ return ok;
   Open-Page 'index.html'
   Test-Page 'Homepage: restored hero after login' @'
 return !!document.querySelector('#hero') && !document.querySelector('#home-personal')
-  && document.querySelector('.header-link--account').getAttribute('href') === 'account-profile.html'
+  && document.querySelector('.header-link--account').getAttribute('aria-controls') === 'account-menu'
   && document.querySelector('.account-text__action').textContent === 'Nguyễn Văn An';
 '@
   Open-Page 'adoption-detail.html' '?id=post-luna'

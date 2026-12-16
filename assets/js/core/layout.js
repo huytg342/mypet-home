@@ -49,6 +49,7 @@ const SPRITE_HTML = `
   <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></g></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 `;
 
@@ -98,13 +99,22 @@ const HEADER_HTML = `
         <svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg>
         Đăng ký PetID
       </a>
-      <a class="header-link header-link--account" href="login.html">
-        <svg class="icon icon--lg" aria-hidden="true"><use href="#i-user"/></svg>
-        <span class="account-text">
-          <span class="account-text__hello">Xin chào</span>
-          <span class="account-text__action">Đăng nhập</span>
-        </span>
-      </a>
+      <div class="account-dropdown">
+        <a class="header-link header-link--account" href="login.html">
+          <svg class="icon icon--lg" aria-hidden="true"><use href="#i-user"/></svg>
+          <span class="account-text">
+            <span class="account-text__hello">Xin chào</span>
+            <span class="account-text__action">Đăng nhập</span>
+          </span>
+        </a>
+        <div class="dropdown__menu account-menu" id="account-menu" hidden>
+          <a href="account-profile.html">Xem hồ sơ</a>
+          <a href="account-settings.html">Cài đặt tài khoản</a>
+          <button type="button" class="header-link header-link--logout">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-logout"/></svg><span>Đăng xuất</span>
+          </button>
+        </div>
+      </div>
       <!-- Giỏ hàng: chỉ hiện trên các trang Petshop (body data-page="petshop") -->
       <a class="cart-link" href="petshop.html" id="cart-link" hidden>
         <svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>
@@ -209,35 +219,32 @@ const SESSION_KEY = 'mypet_session';
 function getSession() {
   try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (e) { return null; }
 }
-function clearSession() {
-  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
-}
-
 const profilePill = $('#site-header .pill[data-nav="profile"]');
-const accountLink = $('#site-header .header-link--account');
+let accountLink = $('#site-header .header-link--account');
+const accountMenu = $('#account-menu');
 
 function applyAuthHeader() {
   const user = getSession();
   if (user) {
     if (profilePill) profilePill.hidden = false;
-    if (accountLink) {
-      accountLink.href = 'account-profile.html';
-      accountLink.querySelector('.account-text__hello').textContent = 'Xin chào';
-      accountLink.querySelector('.account-text__action').textContent = user.name;
-      accountLink.title = `Hồ sơ của ${user.name}`;
-      accountLink.setAttribute('aria-label', `Hồ sơ của ${user.name}`);
-    }
-    const logout = document.createElement('button');
-    logout.type = 'button';
-    logout.className = 'header-link header-link--logout';
-    logout.setAttribute('aria-label', 'Đăng xuất');
-    logout.title = 'Đăng xuất';
-    logout.innerHTML = `<svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg><span>Đăng xuất</span>`;
-    logout.addEventListener('click', () => {
-      clearSession();
-      location.href = 'index.html';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = accountLink.className;
+    button.innerHTML = accountLink.innerHTML;
+    button.querySelector('.account-text__action').textContent = user.name;
+    button.title = `Tài khoản của ${user.name}`;
+    button.setAttribute('aria-label', `Tài khoản của ${user.name}`);
+    button.setAttribute('aria-controls', 'account-menu');
+    button.setAttribute('aria-expanded', 'false');
+    accountLink.replaceWith(button);
+    accountLink = button;
+    accountLink.addEventListener('click', () => {
+      const willOpen = accountMenu.hidden;
+      closeMenu();
+      closeHelp();
+      accountMenu.hidden = !willOpen;
+      accountLink.setAttribute('aria-expanded', String(willOpen));
     });
-    accountLink.parentNode.insertBefore(logout, accountLink.nextSibling);
   } else {
     if (profilePill) profilePill.hidden = true;
     if (accountLink) {
@@ -250,6 +257,16 @@ function applyAuthHeader() {
   }
 }
 applyAuthHeader();
+$('.header-link--logout', accountMenu).addEventListener('click', () => {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch (error) {
+    console.error('[MyPet] Không thể đăng xuất.', error);
+    showToast('Không thể đăng xuất. Hãy kiểm tra quyền lưu trữ của trình duyệt.');
+    return;
+  }
+  location.href = 'index.html';
+});
 
 // Chiều cao header (header dính trên cùng) → biến CSS --header-h,
 // dùng cho banner trang chủ và các cột dính (bộ lọc, xem trước tin)
@@ -336,6 +353,7 @@ function renderMega(menu) {
 
 function openMenu(id) {
   closeHelp();
+  closeAccountMenu();
   openMenuId = id;
   mega.innerHTML = renderMega(MEGA_MENUS[id]);
   mega.hidden = false;
@@ -359,6 +377,10 @@ backdrop.addEventListener('click', closeMenu);
 /* ---------- 4. HỖ TRỢ 24/7, PHÍM ESC ---------- */
 const helpBtn = $('#btn-help');
 const helpMenu = $('#help-menu');
+function closeAccountMenu() {
+  accountMenu.hidden = true;
+  if (accountLink.tagName === 'BUTTON') accountLink.setAttribute('aria-expanded', 'false');
+}
 function closeHelp() {
   helpMenu.hidden = true;
   helpBtn.setAttribute('aria-expanded', 'false');
@@ -367,16 +389,19 @@ helpBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   const willOpen = helpMenu.hidden;
   closeMenu();
+  closeAccountMenu();
   helpMenu.hidden = !willOpen;
   helpBtn.setAttribute('aria-expanded', String(willOpen));
 });
 document.addEventListener('click', (e) => {
   if (!helpMenu.hidden && !e.target.closest('.dropdown')) closeHelp();
+  if (!accountMenu.hidden && !e.target.closest('.account-dropdown')) closeAccountMenu();
 });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (openMenuId) { const btn = $(`.nav-btn[data-menu="${openMenuId}"]`); closeMenu(); btn.focus(); }
   if (!helpMenu.hidden) { closeHelp(); helpBtn.focus(); }
+  if (!accountMenu.hidden) { closeAccountMenu(); accountLink.focus(); }
 });
 
 /* ---------- 5. GIỎ HÀNG ----------

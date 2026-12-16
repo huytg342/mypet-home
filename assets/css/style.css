@@ -177,7 +177,15 @@ button.link-strong {
   font-size: 14px; font-weight: 600; text-decoration: none !important;
 }
 .header-link:hover { background: var(--bg); }
-.header-link--logout { font-size: 13px; }
+.header-link--logout {
+  border: 1px solid var(--state-error); background: var(--state-error-bg); color: var(--state-error);
+  font-size: 13px; font-weight: 700;
+}
+.header-link--logout:hover { background: #FFE3DA; }
+.header-link--logout:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.account-dropdown { position: relative; }
+.account-menu { width: min(240px, calc(100vw - 32px)); }
+.account-menu .header-link--logout { justify-content: center; width: 100%; margin-top: 6px; }
 .account-text { display: flex; flex-direction: column; line-height: 1.2; }
 .account-text__hello { font-size: 12px; color: var(--muted); }
 .account-text__action { font-size: 14px; font-weight: 700; }
@@ -317,7 +325,7 @@ button.link-strong {
 }
 
 /* Bản thử GSAP: banner phủ kín màn hình (dưới header), tràn sát 2 mép.
-   Chỉ bật khi <html> có class home-fs (script nhỏ trong <head> của index.html, ambassadors.html gắn vào).
+   Chỉ bật khi <html> có class home-fs (trang Đại sứ gắn vào).
    Không tải được GSAP thì assets/js/pages/home-fullscreen.js gỡ class này → trang về như cũ. */
 .hero__shade { display: none; }
 html.home-fs { scrollbar-gutter: stable; overscroll-behavior-y: none; }   /* giữ chỗ thanh cuộn, tắt kéo giãn ở đầu trang */
@@ -345,6 +353,8 @@ html.home-fs .quick-wrap { display: flow-root; z-index: 2; }   /* flow-root: gi�
 .quick__item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; color: var(--text); font-size: 15px; font-weight: 700; }
 .quick__item:hover { background: var(--bg); text-decoration: none; }
 .quick__icon { flex: none; color: var(--green-dark); line-height: 0; }   /* chỉ icon, không khung (giống .mega-card__icon) */
+body[data-page="home"] .quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body[data-page="home"] .hero__frame { height: 440px; }
 
 /* Lưới thẻ dùng chung */
 /* 4 cột trên màn hình rộng để 4 thẻ luôn giãn đủ chiều ngang; màn hình hẹp giảm dần số cột */
@@ -989,6 +999,14 @@ body.knowledge-tag-modal-open { overflow: hidden; }
   .mega__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
+  body[data-page="home"] .site-header { position: static; }
+  body[data-page="home"] .header-top { gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+  body[data-page="home"] .logo__tagline { display: none; }
+  body[data-page="home"] .logo__icon { width: 30px; height: 30px; }
+  body[data-page="home"] .logo__name { font-size: 22px; }
+  body[data-page="home"] .header-actions { gap: 2px; }
+  body[data-page="home"] .header-link { padding: 0 6px; }
+  body[data-page="home"] .account-text__action { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .header-top { gap: 12px; }
   .search { order: 3; flex-basis: 100%; }
   .header-actions { margin-left: auto; }
@@ -1002,13 +1020,16 @@ body.knowledge-tag-modal-open { overflow: hidden; }
   .hero__title--long { font-size: 28px; }
 }
 @media (max-width: 600px) {
+  body[data-page="home"] .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body[data-page="home"] .quick__item { padding: 12px 8px; }
   :root { --gutter: 16px; }
   .logo__tagline { display: none; }
   .header-actions .dropdown, .account-text { display: none; }
+  .header-link--account[aria-controls="account-menu"] .account-text { display: flex; }
+  .header-link--account[aria-controls="account-menu"] .account-text__action { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .logo__icon { width: 30px; height: 30px; }
   .logo__name { font-size: 22px; }
   .header-actions .btn--primary { padding: 0 14px; }
-  .header-link--logout span { display: none; }
   .mega__cols, .mega__cards { grid-template-columns: 1fr; }
   .section-title { font-size: 24px; }
   .section-title--lg { font-size: 28px; }
