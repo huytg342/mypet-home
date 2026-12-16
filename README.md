@@ -126,10 +126,10 @@ mypet-home/
 
 | Bấm ở | Đi tới |
 |---|---|
-| Menu **Petshop** (mọi trang), lối tắt "Mua sắm phụ kiện" | `petshop.html` |
+| Menu **Petshop** (mọi trang) | `petshop.html` |
 | Danh mục, "Xem thêm", chip thú cưng | `petshop-list.html` |
 | Thẻ sản phẩm | `product.html?id=…` |
-| Nút **Báo mất thú cưng** trên header, lối tắt "Tìm thú cưng thất lạc", mega menu Cộng đồng › Thất lạc | `lost.html` |
+| Nút **Báo mất thú cưng** trên header, mega menu Cộng đồng › Thất lạc | `lost.html` |
 | Nút "Báo mất thú cưng" (trang chủ, trang Thất lạc) | `lost-report.html` |
 | Thẻ tin thất lạc, nút "Tôi đã thấy bé" | `lost-detail.html?id=…` |
 | "Mua thẻ đeo QR PetID" (trang Thất lạc) | `petshop.html` |
@@ -138,9 +138,9 @@ mypet-home/
 | Nút **Hồ sơ thú cưng** trên header | `account-profile.html#pets` |
 | "Xem hồ sơ" trên thẻ bé | `pet-profile.html` |
 | "Tôi nhặt được thú cưng" (trang chủ, trang Thất lạc) | `found-report.html` |
-| Banner Thú y "Đặt lịch khám", lối tắt "Đặt lịch khám thú y", mega menu Thú y › Đặt lịch | `vet-booking.html` (bước 1 có ô chọn cơ sở) |
+| Banner Thú y "Đặt lịch khám", mega menu Thú y › Đặt lịch | `vet-booking.html` (bước 1 có ô chọn cơ sở) |
 | Banner Thú y "Cấp cứu 24/7 gần bạn", mega menu Thú y › Cấp cứu 24/7 | `vets.html?emergency=1` |
-| Lối tắt "Cơ sở thú y", nút "Xem tất cả cơ sở thú y" (trang chủ) | `vets.html` |
+| Nút "Xem tất cả cơ sở thú y" (trang chủ) | `vets.html` |
 | "Xem bản đồ tất cả cơ sở" (trang chủ), mega menu Thú y › Tìm cơ sở thú y | `vets.html?view=map` |
 | Mega menu Thú y › Phòng khám / Bệnh viện / Tiêm phòng / Xét nghiệm / Pet hotel / Spa, cột Dịch vụ ở footer | `vets.html?type=…`, `?service=…`, `?stay=1` (tiêu đề đổi theo mục) |
 | "Xem chi tiết" trên thẻ cơ sở | `vet-detail.html?id=…` |
@@ -176,8 +176,8 @@ mypet-home/
 ## Những gì đã chạy được (frontend)
 
 - **Header:** bấm từng mục để mở mega menu; tên tài khoản mở menu hồ sơ, cài đặt và đăng xuất. Bấm ra ngoài hoặc nhấn `Esc` để đóng; các kênh hỗ trợ trực tiếp là demo.
-- **Trang chủ:** lối tắt nằm dưới banner; khi đăng nhập, mục tổng quan hiển thị số hồ sơ, thú cưng ưu tiên và liên kết hoạt động theo tài khoản demo. Dữ liệu cơ sở thú y và tin thất lạc là minh họa, không dựa trên vị trí hiện tại.
-- **Tùy chỉnh trang chủ:** trong cài đặt tài khoản, có thể ẩn giới thiệu hồ sơ, cộng đồng và bài viết; banner, lối tắt và mục thất lạc luôn hiển thị. Liên kết trực tiếp đến một khối bị ẩn tạm thời hiển thị khối đó.
+- **Trang chủ:** khi đăng nhập, mục tổng quan hiển thị số hồ sơ, thú cưng ưu tiên và liên kết hoạt động theo tài khoản demo. Dữ liệu cơ sở thú y và tin thất lạc là minh họa, không dựa trên vị trí hiện tại.
+- **Tùy chỉnh trang chủ:** trong cài đặt tài khoản, có thể ẩn hoặc đổi thứ tự giới thiệu hồ sơ, cộng đồng và bài viết bằng cách kéo hoặc dùng nút lên/xuống; banner và mục thất lạc luôn hiển thị. Liên kết trực tiếp đến một khối bị ẩn tạm thời hiển thị khối đó.
 - **Banner trang Đại sứ phủ kín màn hình (bản thử, dùng GSAP + Observer từ CDN):** đang ở banner mà cuộn / vuốt xuống
   (hoặc phím ↓ PageDown Space) thì nội dung hiện ngay tại chỗ banner, banner được gỡ khỏi trang.
   Ở đầu trang cuộn / vuốt lên tiếp thì banner hiện lại. Nếu không tải được GSAP hoặc bật giảm chuyển động,

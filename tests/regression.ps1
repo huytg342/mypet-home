@@ -124,13 +124,10 @@ return !!document.querySelector('#hero') && document.querySelector('#home-person
   && cards.map(c => new URL(c.querySelector('.link-strong').href).searchParams.get('id')).join(',')
     === 'vaccin-nhac-lich,huuan-luyen-thu-cung,meo-uong-nuoc,chai-long';
 '@
-  Test-Page 'Homepage: shortcuts below banner and transparent sample data' @'
-const links = [...document.querySelectorAll('.quick__item')];
+  Test-Page 'Homepage: no shortcut bar and transparent sample data' @'
 const vetNote = document.querySelector('#vets').textContent;
 const lostNote = document.querySelector('#lost .lost__intro').textContent;
-return links[0].getAttribute('href') === 'emergency.html'
-  && links[1].getAttribute('href') === 'lost.html'
-  && !!(document.querySelector('#hero').compareDocumentPosition(links[0]) & Node.DOCUMENT_POSITION_FOLLOWING)
+return !document.querySelector('.quick-wrap')
   && !document.documentElement.classList.contains('home-fs')
   && vetNote.includes('chưa xác định vị trí hoặc khoảng cách')
   && lostNote.includes('dữ liệu minh họa') && !lostNote.includes('5 km');
@@ -730,7 +727,9 @@ return true;
   Test-Page 'Settings: save preferences per account' @'
 const form = document.querySelector('#account-settings-form');
 const migrated = form.elements.preferredPet.value === ''
-  && ['homeProfilePromo', 'homeCommunity', 'homeKnowledge'].every(name => form.elements[name].checked);
+  && ['homeProfilePromo', 'homeCommunity', 'homeKnowledge'].every(name => form.elements[name].checked)
+  && [...document.querySelectorAll('#settings-home-order [data-home-order]')].map(item => item.dataset.homeOrder).join(',')
+    === 'homeProfilePromo,homeCommunity,homeKnowledge';
 form.elements.loginDestination.value = 'knowledge';
 form.elements.knowledgeSort.value = 'oldest';
 form.elements.preferredPet.value = 'luna';
@@ -754,7 +753,7 @@ update('khong tim thay 123');
 const empty = visibleFields().length === 0
   && document.querySelector('#settings-search-status').textContent.includes('Không tìm thấy');
 update('');
-return filtered && groupMatch && optionMatch && empty && visibleFields().length === 8
+return filtered && groupMatch && optionMatch && empty && visibleFields().length === 9
   && document.querySelector('#settings-search-status').textContent === '';
 '@
   Test-Page 'Settings: save homepage sections per account' @'
@@ -765,6 +764,58 @@ const settings = JSON.parse(localStorage.getItem('mypet_settings_u1'));
 return ['homeProfilePromo', 'homeCommunity', 'homeKnowledge'].every(name => settings[name] === false)
   && document.querySelector('#account-settings-message').textContent.includes('Đã lưu');
 '@
+  foreach ($pointerType in @('mouse', 'touch')) {
+    $points = (Send-Command 'WebDriver:ExecuteScript' @{ script = @'
+const list = document.querySelector('#settings-home-order');
+list.scrollIntoView({block:'center'});
+const items = [...list.children];
+const from = items[0].querySelector('.home-order__handle').getBoundingClientRect();
+const to = items[2].getBoundingClientRect();
+return {x:Math.round(from.left + from.width / 2), y:Math.round(from.top + from.height / 2),
+  targetY:Math.round(to.bottom - 5)};
+'@; args = @() }).value
+    $null = Send-Command 'WebDriver:PerformActions' @{ actions = @(@{
+      type = 'pointer'; id = "order-$pointerType"; parameters = @{ pointerType = $pointerType }
+      actions = @(
+        @{ type = 'pointerMove'; duration = 0; x = $points.x; y = $points.y; origin = 'viewport' },
+        @{ type = 'pointerDown'; button = 0 },
+        @{ type = 'pointerMove'; duration = 400; x = $points.x; y = $points.targetY; origin = 'viewport' },
+        @{ type = 'pointerUp'; button = 0 }
+      )
+    }) }
+    Test-Page "Settings: $pointerType drag reorders sections" @'
+const list = document.querySelector('#settings-home-order');
+const moved = list.lastElementChild;
+const ok = [...list.children].map(item => item.dataset.homeOrder).join(',')
+    === 'homeCommunity,homeKnowledge,homeProfilePromo'
+  && moved.querySelector('[data-move="down"]').disabled
+  && document.querySelector('#settings-home-order-status').textContent.includes('vị trí 3 trên 3')
+  && !window.dispatchEvent(new Event('beforeunload', {cancelable:true}));
+document.querySelector('#account-settings-form').requestSubmit();
+const saved = JSON.parse(localStorage.getItem('mypet_settings_u1')).homeSectionOrder.join(',')
+  === 'homeCommunity,homeKnowledge,homeProfilePromo';
+moved.querySelector('[data-move="up"]').click();
+moved.querySelector('[data-move="up"]').click();
+document.querySelector('#account-settings-form').requestSubmit();
+return ok && saved;
+'@
+  }
+  Test-Page 'Settings: reorder homepage sections while preserving visibility' @'
+const list = document.querySelector('#settings-home-order');
+const form = document.querySelector('#account-settings-form');
+const item = list.querySelector('[data-home-order="homeKnowledge"]');
+item.querySelector('[data-move="up"]').click();
+item.querySelector('[data-move="up"]').click();
+const ordered = [...list.children].map(element => element.dataset.homeOrder).join(',');
+const pending = ordered === 'homeKnowledge,homeProfilePromo,homeCommunity'
+  && item.querySelector('[data-move="up"]').disabled
+  && document.activeElement === item.querySelector('[data-move="down"]')
+  && !window.dispatchEvent(new Event('beforeunload', {cancelable:true}));
+form.requestSubmit();
+const saved = JSON.parse(localStorage.getItem('mypet_settings_u1'));
+return pending && saved.homeSectionOrder.join(',') === ordered
+  && !saved.homeKnowledge && !saved.homeProfilePromo && !saved.homeCommunity;
+'@
   $homeSections = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
 const done = arguments[arguments.length - 1];
 const frame = document.createElement('iframe');
@@ -774,7 +825,8 @@ frame.onload = () => {
   const child = frame.contentWindow, doc = frame.contentDocument, storage = child.localStorage;
   const sections = [...doc.querySelectorAll('[data-home-section]')];
   const initial = sections.length === 3 && sections.every(section => section.hidden)
-    && !doc.querySelector('#lost').hidden && !doc.querySelector('.quick-wrap').hidden
+    && sections.map(section => section.dataset.homeSection).join(',') === 'homeKnowledge,homeProfilePromo,homeCommunity'
+    && !doc.querySelector('#lost').hidden && !doc.querySelector('.quick-wrap')
     && !doc.querySelector('.hero').hidden;
   const savedSettings = storage.getItem('mypet_settings_u1');
   let phase = 1, synced = false;
@@ -788,7 +840,11 @@ frame.onload = () => {
     } else if (phase === 2) {
       phase = 3;
       synced = synced && sections.every(section => section.hidden);
-      doc.querySelector('.quick__item[href="#blog"]').click();
+      const link = doc.createElement('a');
+      link.href = '#blog';
+      doc.body.appendChild(link);
+      link.click();
+      link.remove();
     }
   });
   child.addEventListener('hashchange', () => {
@@ -797,22 +853,32 @@ frame.onload = () => {
     storage.setItem('mypet_settings_u1', '{invalid');
     child.dispatchEvent(new child.StorageEvent('storage', {key:'mypet_settings_u1'}));
     const corrupt = !doc.querySelector('#home-preferences-error').hidden
-      && storage.getItem('mypet_settings_u1') === '{invalid' && sections[0].hidden;
+      && storage.getItem('mypet_settings_u1') === '{invalid' && doc.querySelector('[data-home-section="homeProfilePromo"]').hidden;
     storage.setItem('mypet_settings_u1', savedSettings);
     child.dispatchEvent(new child.StorageEvent('storage', {key:'mypet_settings_u1'}));
     const recovered = doc.querySelector('#home-preferences-error').hidden && !blog.hidden;
+    const invalidOrder = JSON.parse(savedSettings);
+    invalidOrder.homeSectionOrder = ['homeKnowledge', 'homeKnowledge', 'homeCommunity'];
+    storage.setItem('mypet_settings_u1', JSON.stringify(invalidOrder));
+    child.dispatchEvent(new child.StorageEvent('storage', {key:'mypet_settings_u1'}));
+    const rejectedOrder = !doc.querySelector('#home-preferences-error').hidden
+      && storage.getItem('mypet_settings_u1') === JSON.stringify(invalidOrder);
+    storage.setItem('mypet_settings_u1', savedSettings);
+    child.dispatchEvent(new child.StorageEvent('storage', {key:'mypet_settings_u1'}));
     const session = storage.getItem('mypet_session');
     const otherSettings = storage.getItem('mypet_settings_u2');
     storage.setItem('mypet_settings_u2', JSON.stringify({version:1, loginDestination:'profile', knowledgeSort:'newest'}));
     storage.setItem('mypet_session', JSON.stringify({id:'u2', name:'Khác'}));
     child.dispatchEvent(new child.StorageEvent('storage', {key:'mypet_session'}));
-    const isolated = sections.every(section => !section.hidden);
+    const isolated = sections.every(section => !section.hidden)
+      && [...doc.querySelectorAll('[data-home-section]')].map(section => section.dataset.homeSection).join(',')
+        === 'homeProfilePromo,homeCommunity,homeKnowledge';
     storage.setItem('mypet_session', session);
     if (otherSettings === null) storage.removeItem('mypet_settings_u2');
     else storage.setItem('mypet_settings_u2', otherSettings);
     clearTimeout(timer);
     frame.remove();
-    done(initial && synced && deepLink && corrupt && recovered && isolated);
+    done(initial && synced && deepLink && corrupt && recovered && rejectedOrder && isolated);
   }, {once:true});
   const changed = JSON.parse(savedSettings);
   changed.homeCommunity = true;
@@ -827,7 +893,9 @@ document.body.appendChild(frame);
 const form = document.querySelector('#account-settings-form');
 document.querySelector('#settings-defaults').click();
 const pending = ['homeProfilePromo', 'homeCommunity', 'homeKnowledge'].every(name => form.elements[name].checked)
-  && JSON.parse(localStorage.getItem('mypet_settings_u1')).homeKnowledge === false;
+  && JSON.parse(localStorage.getItem('mypet_settings_u1')).homeKnowledge === false
+  && [...document.querySelectorAll('#settings-home-order [data-home-order]')].map(item => item.dataset.homeOrder).join(',')
+    === 'homeProfilePromo,homeCommunity,homeKnowledge';
 form.elements.loginDestination.value = 'knowledge';
 form.elements.knowledgeSort.value = 'oldest';
 form.elements.preferredPet.value = 'luna';
@@ -911,14 +979,16 @@ frame.onload = () => {
   const doc = frame.contentDocument;
   const result = { width: frame.contentWindow.innerWidth, scrollWidth: doc.documentElement.scrollWidth,
     selectHeight: doc.querySelector('#settings-destination').getBoundingClientRect().height,
-    searchHeight: doc.querySelector('#settings-search').getBoundingClientRect().height };
+    searchHeight: doc.querySelector('#settings-search').getBoundingClientRect().height,
+    orderButtonsFit: [...doc.querySelectorAll('#settings-home-order button')].every(button =>
+      button.getBoundingClientRect().height >= 44 && button.getBoundingClientRect().width >= 44 && button.getAttribute('aria-label')) };
   frame.remove();
   done(result);
 };
 frame.src = 'account-settings.html';
 document.body.appendChild(frame);
 '@; args = @() }).value
-  if ($settingsMobile.width -ne 375 -or $settingsMobile.scrollWidth -gt $settingsMobile.width -or $settingsMobile.selectHeight -lt 44 -or $settingsMobile.searchHeight -lt 44) {
+  if ($settingsMobile.width -ne 375 -or $settingsMobile.scrollWidth -gt $settingsMobile.width -or $settingsMobile.selectHeight -lt 44 -or $settingsMobile.searchHeight -lt 44 -or -not $settingsMobile.orderButtonsFit) {
     throw "FAIL: Settings mobile layout ($($settingsMobile | ConvertTo-Json -Compress))"
   }
   Write-Output 'PASS: Settings: layout fits a 375px viewport'

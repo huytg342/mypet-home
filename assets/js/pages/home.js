@@ -141,6 +141,7 @@ requestAnimationFrame(tick);
 
 (() => {
   const sections = $$('[data-home-section]');
+  const sectionContainer = $('#home-custom-sections');
   const notice = $('#home-preferences-error');
 
   function applyHomeSections() {
@@ -148,9 +149,26 @@ requestAnimationFrame(tick);
       const userId = UserSettings.sessionId();
       const settings = userId ? UserSettings.read(userId).settings : UserSettings.defaults;
       const anchor = document.getElementById(location.hash.slice(1));
+      const focused = document.activeElement;
+      let moved = false;
+      settings.homeSectionOrder.forEach((name, index) => {
+        const section = sections.find((item) => item.dataset.homeSection === name);
+        if (sectionContainer.children[index] !== section) {
+          sectionContainer.insertBefore(section, sectionContainer.children[index] || null);
+          moved = true;
+        }
+      });
       sections.forEach((section) => {
         section.hidden = !settings[section.dataset.homeSection] && !(anchor && section.contains(anchor));
       });
+      if (moved && focused && sectionContainer.contains(focused) && document.activeElement !== focused) {
+        focused.focus({ preventScroll: true });
+      }
+      if (moved && anchor && sectionContainer.contains(anchor)) {
+        requestAnimationFrame(() => {
+          if (document.getElementById(location.hash.slice(1)) === anchor && !anchor.closest('[hidden]')) anchor.scrollIntoView();
+        });
+      }
       notice.hidden = true;
       notice.textContent = '';
     } catch (error) {

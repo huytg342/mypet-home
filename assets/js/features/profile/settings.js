@@ -1,7 +1,9 @@
 const UserSettings = (() => {
-  const defaults = Object.freeze({ version: 1, loginDestination: 'profile', knowledgeSort: 'newest', preferredPet: '', rememberKnowledgeFilters: false, motion: 'system',
-    homeProfilePromo: true, homeCommunity: true, homeKnowledge: true });
   const homeSectionKeys = Object.freeze(['homeProfilePromo', 'homeCommunity', 'homeKnowledge']);
+  const defaults = Object.freeze({ version: 1, loginDestination: 'profile', knowledgeSort: 'newest', preferredPet: '', rememberKnowledgeFilters: false, motion: 'system',
+    homeProfilePromo: true, homeCommunity: true, homeKnowledge: true, homeSectionOrder: homeSectionKeys });
+  const validHomeOrder = (order) => Array.isArray(order) && order.length === homeSectionKeys.length
+    && new Set(order).size === homeSectionKeys.length && order.every((name) => homeSectionKeys.includes(name));
   const destinations = Object.freeze({
     profile: 'account-profile.html',
     pets: 'account-profile.html#pets',
@@ -31,6 +33,7 @@ const UserSettings = (() => {
       || (settings.preferredPet !== undefined && typeof settings.preferredPet !== 'string')
       || (settings.rememberKnowledgeFilters !== undefined && typeof settings.rememberKnowledgeFilters !== 'boolean')
       || homeSectionKeys.some((name) => settings[name] !== undefined && typeof settings[name] !== 'boolean')
+      || (settings.homeSectionOrder !== undefined && !validHomeOrder(settings.homeSectionOrder))
       || (settings.motion !== undefined && !['system', 'reduce'].includes(settings.motion))) {
       throw new TypeError('Cài đặt tài khoản không hợp lệ.');
     }
@@ -56,6 +59,7 @@ const UserSettings = (() => {
       || !['newest', 'oldest'].includes(settings.knowledgeSort)
       || typeof settings.preferredPet !== 'string' || typeof settings.rememberKnowledgeFilters !== 'boolean'
       || homeSectionKeys.some((name) => typeof settings[name] !== 'boolean')
+      || !validHomeOrder(settings.homeSectionOrder)
       || !['system', 'reduce'].includes(settings.motion)) {
       throw new TypeError('Cài đặt tài khoản không hợp lệ.');
     }

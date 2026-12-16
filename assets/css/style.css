@@ -353,7 +353,6 @@ html.home-fs .quick-wrap { display: flow-root; z-index: 2; }   /* flow-root: gi�
 .quick__item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; color: var(--text); font-size: 15px; font-weight: 700; }
 .quick__item:hover { background: var(--bg); text-decoration: none; }
 .quick__icon { flex: none; color: var(--green-dark); line-height: 0; }   /* chỉ icon, không khung (giống .mega-card__icon) */
-body[data-page="home"] .quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 body[data-page="home"] .hero { padding-top: 0; }
 body[data-page="home"] .hero > .container { max-width: none; padding: 0; }
 body[data-page="home"] .hero__frame { height: 440px; border-radius: 0; }
@@ -1029,8 +1028,6 @@ body.knowledge-tag-modal-open { overflow: hidden; }
   .hero__title--long { font-size: 28px; }
 }
 @media (max-width: 600px) {
-  body[data-page="home"] .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body[data-page="home"] .quick__item { padding: 12px 8px; }
   .home-personal__grid { grid-template-columns: 1fr; }
   :root { --gutter: 16px; }
   .logo__tagline { display: none; }

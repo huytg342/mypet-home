@@ -50,8 +50,18 @@
         </label>
         <label class="account-settings__field" for="settings-home-knowledge">
           <span class="account-settings__check"><input id="settings-home-knowledge" name="homeKnowledge" type="checkbox"> Hiện bài viết kiến thức</span>
-          <span>Banner, lối tắt và mục thất lạc luôn hiển thị. Liên kết trực tiếp đến bài viết vẫn hoạt động.</span>
+          <span>Banner và mục thất lạc luôn hiển thị. Liên kết trực tiếp đến bài viết vẫn hoạt động.</span>
         </label>
+        <div class="account-settings__field">
+          <strong id="settings-home-order-title">Thứ tự các khối trang chủ</strong>
+          <span>Kéo biểu tượng để sắp xếp hoặc dùng nút lên, xuống; các khối đang ẩn vẫn giữ vị trí đã chọn.</span>
+          <ol class="home-order" id="settings-home-order" aria-labelledby="settings-home-order-title">
+            <li data-home-order="homeProfilePromo"><span class="home-order__handle" aria-hidden="true">⠿</span><span class="home-order__label">Giới thiệu hồ sơ thú cưng</span><div><button type="button" data-move="up" aria-label="Đưa giới thiệu hồ sơ thú cưng lên">↑</button><button type="button" data-move="down" aria-label="Đưa giới thiệu hồ sơ thú cưng xuống">↓</button></div></li>
+            <li data-home-order="homeCommunity"><span class="home-order__handle" aria-hidden="true">⠿</span><span class="home-order__label">Cộng đồng</span><div><button type="button" data-move="up" aria-label="Đưa cộng đồng lên">↑</button><button type="button" data-move="down" aria-label="Đưa cộng đồng xuống">↓</button></div></li>
+            <li data-home-order="homeKnowledge"><span class="home-order__handle" aria-hidden="true">⠿</span><span class="home-order__label">Bài viết kiến thức</span><div><button type="button" data-move="up" aria-label="Đưa bài viết kiến thức lên">↑</button><button type="button" data-move="down" aria-label="Đưa bài viết kiến thức xuống">↓</button></div></li>
+          </ol>
+          <span class="visually-hidden" id="settings-home-order-status" role="status" aria-live="polite"></span>
+        </div>
       </section>
       <section class="account-settings__group" data-settings-group aria-labelledby="settings-knowledge-title">
         <h3 id="settings-knowledge-title">Kiến thức</h3>
