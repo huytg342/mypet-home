@@ -82,13 +82,12 @@ const HEADER_HTML = `
       <div class="dropdown">
         <button type="button" class="header-link" id="btn-help" aria-expanded="false" aria-controls="help-menu">
           <svg class="icon icon--brand" aria-hidden="true"><use href="#i-chat"/></svg>
-          <span>Hỗ trợ 24/7</span>
+          <span>Hỗ trợ</span>
           <svg class="icon icon--xs" aria-hidden="true"><use href="#i-chev"/></svg>
         </button>
         <div class="dropdown__menu" id="help-menu" hidden>
-          <p class="dropdown__note">Đội ngũ MyPet hỗ trợ mọi lúc</p>
+          <p class="dropdown__note">Kênh hỗ trợ trực tiếp chưa hoạt động trong bản demo.</p>
           <button type="button" class="footer-link" data-demo-action="Chat qua Zalo">Chat qua Zalo</button>
-          <a href="tel:19006868">Hotline: 1900 6868</a>
           <hr>
           <a href="support.html">Trung tâm trợ giúp</a>
           <a href="appointment-lookup.html">Tra cứu lịch hẹn</a>
@@ -146,8 +145,7 @@ const FOOTER_HTML = `
       <address>
         MyPet Việt Nam<br>
         Hà Nội, Việt Nam<br>
-        Hotline: 1900 6868<br>
-        Email: lienhe@mypet.vn
+        Bản demo giao diện
       </address>
       <div class="socials">
         <button type="button" class="footer-link" data-demo-action="Cộng đồng Facebook MyPet">Facebook</button>
@@ -227,11 +225,14 @@ function applyAuthHeader() {
       accountLink.querySelector('.account-text__hello').textContent = 'Xin chào';
       accountLink.querySelector('.account-text__action').textContent = user.name;
       accountLink.title = `Hồ sơ của ${user.name}`;
+      accountLink.setAttribute('aria-label', `Hồ sơ của ${user.name}`);
     }
     const logout = document.createElement('button');
     logout.type = 'button';
     logout.className = 'header-link header-link--logout';
-    logout.innerHTML = `<svg class="icon icon--lg" aria-hidden="true"><use href="#i-user"/></svg><span class="account-text"><span class="account-text__hello">Đăng xuất</span></span>`;
+    logout.setAttribute('aria-label', 'Đăng xuất');
+    logout.title = 'Đăng xuất';
+    logout.innerHTML = `<svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg><span>Đăng xuất</span>`;
     logout.addEventListener('click', () => {
       clearSession();
       location.href = 'index.html';
@@ -244,6 +245,7 @@ function applyAuthHeader() {
       accountLink.querySelector('.account-text__hello').textContent = 'Xin chào';
       accountLink.querySelector('.account-text__action').textContent = 'Đăng nhập';
       accountLink.title = 'Đăng nhập';
+      accountLink.setAttribute('aria-label', 'Đăng nhập');
     }
   }
 }

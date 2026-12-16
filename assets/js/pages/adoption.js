@@ -1,6 +1,3 @@
-const ADOPTION_POSTS_KEY = 'mypet_adoption_posts';
-const ADOPTION_APPLICATIONS_KEY = 'mypet_adoption_applications';
-
 function getCurrentUser() {
   try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (e) { return null; }
 }
@@ -11,90 +8,53 @@ function requireLogin(returnUrl) {
   }
 }
 
-const ADOPTION_STATUSES = {
-  pending: 'Chờ xem xét',
-  reviewing: 'Đang trao đổi',
-  accepted: 'Được chấp nhận',
-  rejected: 'Từ chối',
-  completed: 'Đã hoàn tất'
-};
-
-const DEFAULT_POSTS = [
-  {
-    id: 'post-bong', name: 'Bông', species: 'cho', speciesLabel: 'Chó', breed: 'Chó ta lai', age: '8 tháng', sex: 'Cái',
-    area: 'Hà Nội', location: 'Cầu Giấy, Hà Nội', bg: '#FBE7E1', status: 'Sẵn sàng tìm chủ',
-    color: 'Vàng nâu, trắng ngực', health: 'Khỏe mạnh', vaccinated: 'Đã tiêm đầy đủ mũi cơ bản',
-    personality: 'Hiền, thích người, dễ dưỡng', story: 'Được cứu hộ từ khu công nghiệp, hiện đang ở trạm tạm trú.',
-    icon: '🐕',
-    careCost: '200.000 – 350.000đ/tháng',
-    medicalCost: 'Đã tiêm full mũi cơ bản, chưa triệt sản',
-    hygiene: 'Rụng lông trung bình, cần chải 2-3 lần/tuần, đi vệ sinh đúng chỗ',
-    activity: 'Cần dắt đi dạo 1-2 lần/ngày',
-    healthNotes: 'Không có bệnh nền, không dị ứng thức ăn',
-    personalityNotes: 'Hòa đồng với trẻ nhỏ và thú cưng khác',
-    mandatoryConditions: 'Bắt buộc lưới an toàn ban công (mèo), không thả rông (chó), gia đình đồng ý nuôi',
-    readiness: 'ready',
-    ownerId: 'u1', ownerName: 'Nguyễn Văn An', ownerPhone: '0912345678'
-  },
-  {
-    id: 'post-luna', name: 'Luna', species: 'meo', speciesLabel: 'Mèo', breed: 'Anh lông ngắn', age: '1 tuổi', sex: 'Cái',
-    area: 'Hà Nội', location: 'Ba Đình, Hà Nội', bg: '#EEF3E6', status: 'Đang điều trị',
-    color: 'Xám bạc', health: 'Đang điều trị viêm đường hô hấp nhẹ', vaccinated: 'Đã tiêm',
-    personality: 'Độc lập, thận thiện, phù hợp gia đình trật tự', story: 'Tìm thấy vờn quanh chung cư, không chủ nào nhận.',
-    icon: '🐱',
-    careCost: '150.000 – 250.000đ/tháng',
-    medicalCost: 'Đã tiêm, đang điều trị viêm đường hô hấp (hoàn thành 12/2026)',
-    hygiene: 'Rụng lông ít, tự vệ sinh tốt, dùng khay cát',
-    activity: 'Chủ yếu ở trong nhà, cần cây mèo mọe',
-    healthNotes: 'Đang uống thuốc hỗ trợ hô hấp, sẽ hết thuốc cuối tháng này',
-    personalityNotes: 'Nhát người lạ, cần thời gian hòa nhập',
-    mandatoryConditions: 'Bắt buộc lưới an toàn cửa sổ, không thả ra ngoài',
-    readiness: 'not-ready',
-    ownerId: 'u1', ownerName: 'Nguyễn Văn An', ownerPhone: '0912345678'
-  },
-  {
-    id: 'post-gau', name: 'Gấu', species: 'cho', speciesLabel: 'Chó', breed: 'Corgi lai', age: '2 tuổi', sex: 'Đực',
-    area: 'TP. Hồ Chí Minh', location: 'Quận 7, TP. Hồ Chí Minh', bg: '#F4E9D8', status: 'Sẵn sàng tìm chủ',
-    color: 'Vàng, đuôi ngắn', health: 'Khỏe mạnh', vaccinated: 'Đã tiêm đầy đủ',
-    personality: 'Năng động, cần người nuôi có thời gian vận động', story: 'Chủ trước không có thời gian chăm sóc.',
-    icon: '🐶',
-    careCost: '250.000 – 400.000đ/tháng',
-    medicalCost: 'Đã tiêm đầy đủ, đã triệt sản',
-    hygiene: 'Rụng lông seasonal, chải 1 lần/tuần, đi vệ sinh đúng chỗ',
-    activity: 'Cần dắt đi dạo mỗi ngày, nhiều năng lượng',
-    healthNotes: 'Khỏe mạnh, không bệnh nền',
-    personalityNotes: 'Hòa đồng, dễ đàm phán với chó khác',
-    mandatoryConditions: 'Có sân/không gian thoáng, dắt dạo hàng ngày, khu vực TP.HCM',
-    readiness: 'ready',
-    ownerId: 'u2', ownerName: 'Trần Thị Bình', ownerPhone: '0987654321'
-  }
-];
-
 function loadAdoptionPosts() {
   try {
-    const saved = JSON.parse(localStorage.getItem(ADOPTION_POSTS_KEY)) || [];
-    if (!saved.length) {
-      localStorage.setItem(ADOPTION_POSTS_KEY, JSON.stringify(DEFAULT_POSTS));
-      return DEFAULT_POSTS;
-    }
-    return saved;
-  } catch (e) { return DEFAULT_POSTS; }
+    return AdoptionStorage.loadPosts();
+  } catch (error) {
+    console.error('[MyPet] Không thể tải tin nhận nuôi.', error);
+    showToast('Không thể tải tin nhận nuôi. Hãy kiểm tra dữ liệu và quyền lưu trữ.');
+    return null;
+  }
 }
 function saveAdoptionPosts(posts) {
-  try { localStorage.setItem(ADOPTION_POSTS_KEY, JSON.stringify(posts)); } catch (e) {}
+  try {
+    AdoptionStorage.savePosts(posts);
+    return true;
+  } catch (error) {
+    console.error('[MyPet] Không thể lưu tin nhận nuôi.', error);
+    showToast('Không thể lưu tin nhận nuôi. Hãy kiểm tra quyền lưu trữ.');
+    return false;
+  }
 }
 function loadAdoptionApplications() {
-  try { return JSON.parse(localStorage.getItem(ADOPTION_APPLICATIONS_KEY)) || []; } catch (e) { return []; }
+  try {
+    return AdoptionStorage.loadApplications();
+  } catch (error) {
+    console.error('[MyPet] Không thể tải đơn nhận nuôi.', error);
+    showToast('Không thể tải đơn nhận nuôi. Hãy kiểm tra dữ liệu và quyền lưu trữ.');
+    return null;
+  }
 }
 function saveAdoptionApplications(apps) {
-  try { localStorage.setItem(ADOPTION_APPLICATIONS_KEY, JSON.stringify(apps)); } catch (e) {}
+  try {
+    AdoptionStorage.saveApplications(apps);
+    return true;
+  } catch (error) {
+    console.error('[MyPet] Không thể lưu đơn nhận nuôi.', error);
+    showToast('Không thể lưu đơn nhận nuôi. Hãy kiểm tra quyền lưu trữ.');
+    return false;
+  }
 }
 let ADOPTION_POSTS = loadAdoptionPosts();
+if (!ADOPTION_POSTS) {
+  $('#main').innerHTML = '<div class="container empty-state" role="alert"><strong>Không thể tải tin nhận nuôi</strong><p>Hãy kiểm tra dữ liệu và quyền lưu trữ của trình duyệt, sau đó tải lại trang.</p></div>';
+}
 
 /* =========================================================
    TRANG DANH SÁCH BÉ CHỜ NHẬN NUÔI (adoption.html)
    ========================================================= */
-if ($('#adoption-page')) {
+if (ADOPTION_POSTS && $('#adoption-page')) {
   const species = $('#adoption-species');
   const area = $('#adoption-area');
   const grid = $('#adoption-grid');
@@ -147,7 +107,7 @@ if ($('#adoption-page')) {
 /* =========================================================
    TRANG CHI TIẾT BÉ (adoption-detail.html)
    ========================================================= */
-if ($('[data-adoption-detail]')) {
+if (ADOPTION_POSTS && $('[data-adoption-detail]')) {
   const id = new URLSearchParams(location.search).get('id');
   const pet = ADOPTION_POSTS.find((item) => item.id === id);
   if (!pet) {
@@ -254,7 +214,7 @@ if ($('[data-adoption-detail]')) {
    Bên cho nuôi tạo tin đăng thú cưng cần cho nhận
    ========================================================= */
 (function() {
-if ($('[data-adoption-post]')) {
+if (ADOPTION_POSTS && $('[data-adoption-post]')) {
   const user = getCurrentUser();
   if (!user) { requireLogin('adoption-post.html'); return; }
 
@@ -272,6 +232,7 @@ if ($('[data-adoption-post]')) {
     $('#btn-back').hidden = i === 0;
     $('#btn-next').hidden = i === steps.length - 1;
     $('#btn-submit').hidden = i !== steps.length - 1;
+    $('#btn-submit').disabled = i !== steps.length - 1;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -297,7 +258,7 @@ if ($('[data-adoption-post]')) {
       sex: form.sex.value,
       area: form.area.value,
       location: form.location.value.trim(),
-      bg: form.bg.value || '#EDE6F5',
+      bg: form.elements.namedItem('bg')?.value || '#EDE6F5',
       status: 'Sẵn sàng tìm chủ',
       icon: '🐾',
       color: form.color.value || 'Chưa ghi',
@@ -317,8 +278,9 @@ if ($('[data-adoption-post]')) {
       ownerName: user.name,
       ownerPhone: user.phone
     };
-    ADOPTION_POSTS.push(newPost);
-    saveAdoptionPosts(ADOPTION_POSTS);
+    const posts = [...ADOPTION_POSTS, newPost];
+    if (!saveAdoptionPosts(posts)) return;
+    ADOPTION_POSTS = posts;
 
     $('#done-name').textContent = newPost.name;
     $('#done-text').textContent = `Tin đăng cho nhận nuôi "${newPost.name}" đã được công khai. Người quan tâm sẽ đăng ký nhận nuôi và bạn sẽ xem đơn ở trang "Yêu cầu nhận nuôi".`;
@@ -337,7 +299,7 @@ if ($('[data-adoption-post]')) {
    Người nhận nuôi điền đơn đăng ký chi tiết
    ========================================================= */
 (function() {
-if ($('[data-adoption-apply]')) {
+if (ADOPTION_POSTS && $('[data-adoption-apply]')) {
   const user = getCurrentUser();
   if (!user) { requireLogin('adoption-apply.html'); return; }
 
@@ -362,6 +324,7 @@ if ($('[data-adoption-apply]')) {
     $('#btn-back').hidden = i === 0;
     $('#btn-next').hidden = i === steps.length - 1;
     $('#btn-submit').hidden = i !== steps.length - 1;
+    $('#btn-submit').disabled = i !== steps.length - 1;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -412,8 +375,9 @@ if ($('[data-adoption-apply]')) {
       createdAt: new Date().toISOString()
     };
     const apps = loadAdoptionApplications();
+    if (!apps) return;
     apps.push(app);
-    saveAdoptionApplications(apps);
+    if (!saveAdoptionApplications(apps)) return;
 
     $('#done-name').textContent = pet ? pet.name : 'thú cưng';
     $('#done-text').textContent = `Đơn đăng ký nhận nuôi "${pet ? pet.name : ''}" đã được gửi. Bên cho nuôi sẽ xem xét và liên hệ lại với bạn.`;
@@ -432,7 +396,7 @@ if ($('[data-adoption-apply]')) {
    Bên cho nuôi xem, duyệt và từ chối đơn
    ========================================================= */
 (function() {
-if ($('[data-adoption-requests]')) {
+if (ADOPTION_POSTS && $('[data-adoption-requests]')) {
   const user = getCurrentUser();
   if (!user) { requireLogin('adoption-requests.html'); return; }
 
@@ -442,7 +406,12 @@ if ($('[data-adoption-requests]')) {
   function render() {
     const myPosts = ADOPTION_POSTS.filter((p) => p.ownerId === user.id);
     const myPostIds = new Set(myPosts.map((p) => p.id));
-    const apps = loadAdoptionApplications().filter((a) => myPostIds.has(a.petId));
+    const savedApps = loadAdoptionApplications();
+    if (!savedApps) {
+      list.innerHTML = '<li class="empty-state" role="alert"><strong>Không thể tải đơn nhận nuôi</strong><p>Hãy kiểm tra dữ liệu và quyền lưu trữ, sau đó tải lại trang.</p></li>';
+      return;
+    }
+    const apps = savedApps.filter((a) => myPostIds.has(a.petId));
 
     const filterVal = statusFilter.value;
     const filtered = filterVal === 'all' ? apps : apps.filter((a) => a.status === filterVal);
@@ -494,16 +463,23 @@ if ($('[data-adoption-requests]')) {
     const id = btn.dataset.id;
     const action = btn.dataset.action;
     const apps = loadAdoptionApplications();
+    if (!apps) return;
     const app = apps.find((a) => a.id === id);
     if (!app) return;
-    app.status = action;
-    saveAdoptionApplications(apps);
-
-    // Nếu chấp nhận, cập nhật trạng thái post sang đã có chủ
-    if (action === 'accepted') {
-      const post = ADOPTION_POSTS.find((p) => p.id === app.petId);
-      if (post) { post.status = 'Đã có chủ'; saveAdoptionPosts(ADOPTION_POSTS); }
+    const updatedApps = apps.map((item) => item.id === id ? { ...item, status: action } : item);
+    const updatedPosts = action === 'accepted'
+      ? ADOPTION_POSTS.map((post) => post.id === app.petId ? { ...post, status: 'Đã có chủ' } : post)
+      : ADOPTION_POSTS;
+    const postChanged = updatedPosts !== ADOPTION_POSTS && ADOPTION_POSTS.some((post) => post.id === app.petId);
+    if (postChanged && !saveAdoptionPosts(updatedPosts)) return;
+    if (!saveAdoptionApplications(updatedApps)) {
+      if (postChanged && !saveAdoptionPosts(ADOPTION_POSTS)) {
+        ADOPTION_POSTS = updatedPosts;
+        showToast('Không thể lưu đơn hoặc khôi phục trạng thái tin. Hãy kiểm tra lại dữ liệu.');
+      }
+      return;
     }
+    ADOPTION_POSTS = updatedPosts;
 
     render();
     showToast('Đã cập nhật trạng thái đơn.');

@@ -44,7 +44,7 @@ mypet-home/
 ├── register-partner.html Tài khoản – đăng ký đối tác (phòng khám, spa, hotel)
 ├── forgot-password.html  Tài khoản – quên mật khẩu
 ├── ambassadors.html      Cộng đồng – Đại sứ MyPet (giới thiệu, danh sách đại sứ, giấy chứng nhận mẫu, form đăng ký)
-├── knowledge.html        Kiến thức – trang bài viết riêng, không mở mega menu (giới thiệu, danh sách đại sứ, giấy chứng nhận mẫu, form đăng ký)
+├── knowledge.html        Kiến thức – tìm kiếm, lọc và sắp xếp bài viết
 ├── assets/
 │   ├── css/
 │   │   ├── style.css         Dùng chung: màu, nút, header, footer, trang chủ
@@ -61,8 +61,13 @@ mypet-home/
 │   │   ├── data/             Dữ liệu mẫu (sau này thay bằng API backend)
 │   │   │   ├── data.js       Menu, mega menu, cơ sở thú y, bài viết
 │   │   │   ├── shop-data.js  Sản phẩm, banner, danh mục Petshop
-│   │   │   ├── lost-data.js  Tin thất lạc
 │   │   │   └── ambassador-data.js  Đại sứ, vai trò đại sứ
+│   │   ├── features/
+│   │   │   ├── adoption/     Dữ liệu minh họa và lưu trữ nhận nuôi
+│   │   │   ├── knowledge/    Bộ lọc và giao diện danh sách/chi tiết bài viết
+│   │   │   ├── lost/         Dữ liệu demo, lưu báo tìm thấy và quyền hiển thị PetID
+│   │   │   ├── profile/      Dữ liệu minh họa và lưu trữ hồ sơ thú cưng
+│   │   │   └── vets/         Dữ liệu minh họa và lưu trữ lịch hẹn
 │   │   └── pages/            Tương tác riêng của từng khu
 │   │       ├── home.js       Trang chủ: banner, bộ lọc thú y, tab hồ sơ
 │   │       ├── home-fullscreen.js  Trang chủ + Đại sứ (bản thử): banner phủ kín màn hình, chuyển cảnh bằng GSAP
@@ -88,8 +93,20 @@ mypet-home/
 3. **`<body data-page="...">`** cho biết đang ở khu nào:
    `home` (trang chủ), `petshop` (hiện nút Giỏ hàng, tô sáng mục Petshop), `lost` (tô sáng nút Báo mất), `profile` (tô sáng nút Hồ sơ thú cưng), `congdong` (tô sáng mục Cộng đồng), `thuy` (tô sáng mục Thú y).
    Trang Thú y nạp thêm `clinic.js` sau `layout.js`: `data.js` → `layout.js` → `clinic.js` → `vets.js`.
+   Trang Kiến thức dùng `data.js` → `layout.js` → `features/knowledge/filters.js` → `features/knowledge/list.js`.
+   Dữ liệu `POSTS` vẫn dùng chung với trang chủ và chi tiết trong `data.js`.
+   Các trang hồ sơ nạp `features/profile/demo-data.js` và `features/profile/storage.js` trước `pages/profile.js`.
+   Danh sách thú cưng vẫn lưu bằng key `mypet_pets_<userId>` và giữ nguyên migration demo hiện có.
+   Các trang nhận nuôi nạp `features/adoption/demo-data.js` và `storage.js` trước `pages/adoption.js`;
+   dữ liệu vẫn dùng các key `mypet_adoption_posts` và `mypet_adoption_applications`.
+   Các trang thất lạc nạp `features/lost/demo-data.js` và `storage.js` trước `pages/lost.js`; trang chi tiết thú cưng
+   cũng nạp tệp này để xử lý báo tìm thấy. Các trang thú y nạp `features/vets/demo-data.js` và
+   `storage.js` trước `pages/vets.js`; key `mypet_found_requests` và `mypet_appointments` không đổi.
+   Khi dữ liệu không đọc hoặc lưu được, trang báo lỗi thay vì xác nhận lưu thành công;
+   việc nhận nuôi không có giao dịch đa key thực sự vì đây vẫn là bản demo dùng `localStorage`.
 4. **Giỏ hàng** lưu số lượng trong `localStorage` của trình duyệt → bấm "Thêm vào giỏ" ở trang sản phẩm,
    chuyển sang trang Petshop khác số vẫn giữ. Bản thật thay bằng API giỏ hàng.
+
 5. **Link chính:**
 
 | Bấm ở | Đi tới |
@@ -131,29 +148,27 @@ mypet-home/
 | Danh sách cơ sở thú y (2 cơ sở `sample: true` là dữ liệu mẫu, xóa khi có thật) | `assets/js/data/data.js` | `CLINICS` |
 | Lựa chọn bộ lọc thú y (dịch vụ, loài, khoảng cách, tỉnh) | `assets/js/data/data.js` | `FILTER_OPTIONS` |
 | Thẻ cơ sở thú y (trang chủ + trang Thú y) | `assets/js/core/clinic.js` | `clinicCard` |
-| Khung giờ đặt lịch, thú cưng mẫu | `assets/js/pages/vets.js` | `SLOTS`, `MY_PETS_SAMPLE` |
+| Khung giờ đặt lịch, thú cưng mẫu | `assets/js/features/vets/demo-data.js` | `VETS_DEMO_SLOTS`, `VETS_DEMO_PETS` |
 | Bài viết | `assets/js/data/data.js` | `POSTS` |
 | Thời gian mỗi slide banner | `assets/js/pages/home.js` | `SLIDE_MS = 5000` |
 | Tốc độ chuyển banner ⇄ nội dung (bản thử GSAP) | `assets/js/pages/home-fullscreen.js` | `DURATION`, `FADE`, `RISE` |
 | Menu, header, footer (mọi trang) | `assets/js/core/layout.js` | `HEADER_HTML`, `FOOTER_HTML` |
 | Sản phẩm, banner, danh mục Petshop | `assets/js/data/shop-data.js` | `PRODUCTS`, `SHOP_BANNERS`, `SHOP_CATEGORIES` |
 | Bộ lọc trang danh sách | `assets/js/data/shop-data.js` | `LIST_FILTERS` |
-| Tin thất lạc | `assets/js/data/lost-data.js` | `LOST_POSTS` |
+| Tin thất lạc | `assets/js/features/lost/demo-data.js` | `LOST_POSTS` |
 | Danh sách đại sứ, các vai trò | `assets/js/data/ambassador-data.js` | `AMBASSADORS`, `AMB_ROLES` |
 
 ## Những gì đã chạy được (frontend)
 
-- **Header:** bấm từng mục để mở mega menu, bấm ra ngoài hoặc nhấn `Esc` để đóng; menu **Hỗ trợ 24/7**.
+- **Header:** bấm từng mục để mở mega menu, bấm ra ngoài hoặc nhấn `Esc` để đóng; các kênh hỗ trợ trực tiếp là demo.
 - **Banner trang chủ phủ kín màn hình (bản thử, dùng GSAP + Observer từ CDN):** đang ở banner mà cuộn / vuốt xuống
-  (hoặc phím ↓ PageDown Space) thì nội dung hiện ngay tại chỗ banner (mờ → rõ 0,3 giây, nhích lên 40px trong 0,5 giây),
-  banner được gỡ khỏi trang nên cuộn lên không lộ một phần banner. Ở đầu trang mà cuộn / vuốt lên tiếp (phím ↑ PageUp Home)
-  thì banner hiện lại. Không tải được GSAP hoặc máy bật "giảm chuyển động" → trang như cũ: header + banner + lối tắt
-  vừa đúng 1 màn hình. Trang Đại sứ (`ambassadors.html`) dùng chung hiệu ứng này (thanh số liệu thay cho thanh lối tắt).
-  **Gỡ bản thử ở 1 trang:** xóa script nhỏ trong `<head>` và 3 thẻ `<script>` GSAP / `home-fullscreen.js` ở cuối trang đó.
+  (hoặc phím ↓ PageDown Space) thì nội dung hiện ngay tại chỗ banner, banner được gỡ khỏi trang.
+  Ở đầu trang cuộn / vuốt lên tiếp thì banner hiện lại. Nếu không tải được GSAP hoặc bật giảm chuyển động,
+  trang hiển thị bình thường. Trang Đại sứ (`ambassadors.html`) cũng dùng hiệu ứng này.
 - **Banner:** tự chuyển sau 5 giây, thanh gạch chạy đầy dần, bấm gạch để nhảy slide, rê chuột vào thì dừng.
   Tự dừng nếu máy bật chế độ giảm chuyển động hoặc khi tab bị ẩn.
 - **Cơ sở thú y (trang chủ):** chip lọc nhanh + **Bộ lọc** (khu vực, khoảng cách, dịch vụ, loài, giờ mở cửa…).
-  Lọc thật trên dữ liệu trong `data.js`; số bộ lọc đang bật hiện trên nút; hiện 4 cơ sở + nút "Xem tất cả".
+  Lọc thật trên dữ liệu trong `data.js`; số bộ lọc đang bật hiện trên nút; hiện tối đa 5 cơ sở.
 - **Dịch vụ thú y (`vets.html`):** bộ lọc cột trái lọc ngay khi bấm (điện thoại: bảng trượt từ dưới lên, nút "Xem N kết quả"),
   ô tìm kiếm trên header lọc danh sách (gõ không dấu được), nút "Hà Nội" mở hộp chọn khu vực,
   chuyển Danh sách / Bản đồ vẫn giữ bộ lọc, bấm ghim → thẻ tóm tắt + Chỉ đường. Bộ lọc ghi lên link nên tải lại vẫn giữ.
@@ -170,3 +185,10 @@ mypet-home/
 - **Thất lạc:** lọc theo trạng thái và loài, chuyển Danh sách/Bản đồ, form báo mất 4 bước có kiểm tra ô bắt buộc
   và bản xem trước cập nhật khi gõ, báo "Tôi đã thấy bé", sao chép link, in tờ rơi, đánh dấu "Đã tìm thấy bé".
 - Responsive: trên điện thoại các khối tự xếp lại, menu tầng 2 vuốt ngang được.
+
+## Kiểm thử hồi quy
+
+Trên Windows, cài Firefox và dùng PowerShell 7 chạy `.\tests\regression.ps1`. Nếu Firefox
+ở vị trí khác, dùng `.\tests\regression.ps1 -Firefox 'C:\đường-dẫn\firefox.exe'`.
+Bộ kiểm thử mở Firefox headless với hồ sơ tạm, không sử dụng dữ liệu trình duyệt cá nhân.
+Có thể chạy thêm `.\tools\audit-ui-proposal.ps1` để kiểm tra các liên kết và tài nguyên.

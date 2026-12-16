@@ -20,33 +20,13 @@ function lostCard(p) {
 }
 
 /* ---------- 1.1 TRANG TRA CỨU PETID ---------- */
-function getPetPublicVisibility(code) {
-  if (code !== 'MP25000123') {
-    return { name: true, breed: true, color: true, marks: true, chip: false };
-  }
-  try {
-    return {
-      name: true,
-      breed: true,
-      color: true,
-      marks: true,
-      chip: false,
-      ...(JSON.parse(localStorage.getItem('mypet_public_visibility_milo')) || {})
-    };
-  } catch (e) {
-    return { name: true, breed: true, color: true, marks: true, chip: false };
-  }
-}
-
-function renderPublicPetName(match) {
-  const visibility = getPetPublicVisibility(match.code);
+function renderPublicPetName(match, visibility) {
   const name = visibility.name ? esc(match.name) : 'Thú cưng chưa công khai tên';
   const breed = visibility.breed ? `${esc(match.species)} · ${esc(match.breed)}` : esc(match.species);
   return `<h2>${name}</h2><p>${breed}</p>`;
 }
 
-function renderPublicPetDetails(match) {
-  const visibility = getPetPublicVisibility(match.code);
+function renderPublicPetDetails(match, visibility) {
   return `
     ${visibility.color ? `<dt>Màu lông</dt><dd>${esc(match.color)}</dd>` : ''}
     ${visibility.marks ? `<dt>Đặc điểm nhận dạng</dt><dd>${esc(match.marks)}</dd>` : ''}
@@ -102,14 +82,23 @@ if ($('#petid-page')) {
         return;
       }
 
+      let visibility;
+      try {
+        visibility = LostStorage.readVisibility(match.code);
+      } catch (storageError) {
+        console.error('[MyPet] Không thể đọc quyền hiển thị PetID.', storageError);
+        result.className = 'container petid-result-section petid-result-card petid-result-card--invalid';
+        result.innerHTML = '<h2>Không thể tải thông tin công khai</h2><p>Hãy kiểm tra dữ liệu và quyền lưu trữ của trình duyệt, sau đó thử lại.</p>';
+        return;
+      }
       result.innerHTML = `
         <div class="petid-public-profile">
-          <div class="petid-public-profile__image ph" style="background:${esc(match.bg)}">${match.code === 'MP25000123' && !getPetPublicVisibility(match.code).name ? 'Ảnh thú cưng' : `Ảnh ${esc(match.name)}`}</div>
+          <div class="petid-public-profile__image ph" style="background:${esc(match.bg)}">${match.code === 'MP25000123' && !visibility.name ? 'Ảnh thú cưng' : `Ảnh ${esc(match.name)}`}</div>
           <div class="petid-public-profile__body">
             <span class="badge badge--green">✓ PetID đang hoạt động</span>
-            ${match.code === 'MP25000123' ? renderPublicPetName(match) : `<h2>${esc(match.name)}</h2><p>${esc(match.species)} · ${esc(match.breed)}</p>`}
+            ${match.code === 'MP25000123' ? renderPublicPetName(match, visibility) : `<h2>${esc(match.name)}</h2><p>${esc(match.species)} · ${esc(match.breed)}</p>`}
             <dl class="petid-public-details">
-              ${match.code === 'MP25000123' ? renderPublicPetDetails(match) : `<dt>Màu lông</dt><dd>${esc(match.color)}</dd><dt>Đặc điểm nhận dạng</dt><dd>${esc(match.marks)}</dd>`}
+              ${match.code === 'MP25000123' ? renderPublicPetDetails(match, visibility) : `<dt>Màu lông</dt><dd>${esc(match.color)}</dd><dt>Đặc điểm nhận dạng</dt><dd>${esc(match.marks)}</dd>`}
               <dt>Liên hệ</dt><dd>Thông báo được gửi qua MyPet, không công khai số điện thoại.</dd>
             </dl>
           </div>
@@ -416,7 +405,18 @@ if ($('#found-form')) {
     if (!code) { $('#tag-code').focus(); return; }
     const match = PETID_LOOKUP.find((pet) => pet.code === code);
     if (match) {
-      result.innerHTML = `<span class="lookup__img ph" style="background:${esc(match.bg)}">Ảnh</span><span><strong>Đây là ${esc(match.name)} · ${esc(match.species)} ${esc(match.breed)}</strong><br>MyPet đã gửi thông báo minh họa cho chủ nuôi. Chủ sẽ liên hệ bạn qua MyPet (ẩn số).</span>`;
+      let visibility;
+      try {
+        visibility = LostStorage.readVisibility(match.code);
+      } catch (error) {
+        console.error('[MyPet] Không thể đọc quyền hiển thị PetID.', error);
+        result.innerHTML = '<span>Không thể tải thông tin công khai. Hãy kiểm tra dữ liệu và thử lại.</span>';
+        result.hidden = false;
+        return;
+      }
+      const name = visibility.name ? match.name : 'Thú cưng chưa công khai tên';
+      const breed = visibility.breed ? ` ${match.breed}` : '';
+      result.innerHTML = `<span class="lookup__img ph" style="background:${esc(match.bg)}">Ảnh</span><span><strong>${esc(name)} · ${esc(match.species)}${esc(breed)}</strong><br>MyPet đã gửi thông báo minh họa cho chủ nuôi. Chủ sẽ liên hệ bạn qua MyPet (ẩn số).</span>`;
       result.hidden = false;
     } else {
       result.innerHTML = '<span class="lookup__img ph">?</span><span><strong>Không tìm thấy mã trong dữ liệu minh họa</strong><br>Kiểm tra lại mã hoặc tiếp tục khai báo bé không có thẻ PetID.</span>';
@@ -473,11 +473,11 @@ if ($('#found-form')) {
       createdAt: now.toISOString()
     };
     try {
-      const key = 'mypet_found_requests';
-      const saved = JSON.parse(localStorage.getItem(key)) || [];
-      localStorage.setItem(key, JSON.stringify([request, ...saved].slice(0, 20)));
-    } catch (e) {
-      // Keep the success state usable if browser storage is unavailable.
+      LostStorage.addRequest(request);
+    } catch (error) {
+      console.error('[MyPet] Không thể lưu báo tìm thấy.', error);
+      showToast('Không thể lưu báo tìm thấy. Hãy kiểm tra dữ liệu và quyền lưu trữ.');
+      return;
     }
     if ($('#found-request-status')) {
       $('#found-request-status').textContent = `Yêu cầu #${request.id} đang chờ chủ nuôi xác nhận. Số điện thoại của bạn không công khai.`;

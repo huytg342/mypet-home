@@ -23,29 +23,39 @@
         <label class="visually-hidden" for="knowledge-search-input">Tìm trong tiêu đề và nội dung</label>
         <input type="search" id="knowledge-search-input" placeholder="Tìm bài viết, chủ đề...">
       </div>
+      <div class="knowledge-tag-filter">
+        <button type="button" class="btn btn--outline knowledge-tag-toggle" id="knowledge-tag-toggle" aria-expanded="false" aria-controls="knowledge-tag-picker" aria-haspopup="dialog">
+          Chủ đề <span class="knowledge-tag-toggle__count" id="knowledge-tag-count">0</span><span aria-hidden="true">⌄</span>
+        </button>
+        <dialog class="knowledge-tag-picker" id="knowledge-tag-picker" aria-labelledby="knowledge-tag-heading">
+          <div class="knowledge-tag-picker__header">
+            <div>
+              <h2 id="knowledge-tag-heading">Chọn chủ đề</h2>
+              <p>Tìm nội dung phù hợp với thú cưng của bạn.</p>
+            </div>
+            <button type="button" class="knowledge-tag-picker__close" id="knowledge-tag-close" aria-label="Đóng bộ chọn chủ đề">×</button>
+          </div>
+          <label class="visually-hidden" for="knowledge-tag-search">Tìm tag</label>
+          <input class="knowledge-tag-search" type="search" id="knowledge-tag-search" placeholder="Tìm tag...">
+          <div class="knowledge-tag-mode">
+            <label for="knowledge-tag-mode">Kết hợp tag</label>
+            <select id="knowledge-tag-mode">
+              <option value="OR">Khớp một trong các tag</option>
+              <option value="AND">Khớp tất cả tag</option>
+            </select>
+          </div>
+          <div class="knowledge-chips" id="knowledge-chips" role="group" aria-label="Tag bài viết"></div>
+          <p class="knowledge-tag-empty" id="knowledge-tag-empty" role="status" hidden>Không tìm thấy tag phù hợp.</p>
+          <div class="knowledge-tag-picker__footer">
+            <span id="knowledge-picker-count" aria-live="polite">0 tag đã chọn</span>
+            <button type="button" class="btn btn--primary btn--sm" id="knowledge-tag-done">Xong</button>
+          </div>
+        </dialog>
+      </div>
       <button type="button" class="btn btn--outline knowledge-advanced-toggle" id="knowledge-advanced-toggle" aria-expanded="false" aria-controls="knowledge-advanced">
         Bộ lọc nâng cao <span aria-hidden="true">⌄</span>
       </button>
     </div>
-
-    <section class="knowledge-tag-filter" aria-labelledby="knowledge-tag-heading">
-      <div class="knowledge-tag-filter__heading">
-        <div class="knowledge-section-heading">
-          <h2 id="knowledge-tag-heading">Chủ đề</h2>
-          <p>Chọn nhiều tag để mở rộng kết quả. Mặc định khớp một trong các tag.</p>
-        </div>
-        <button type="button" class="btn btn--outline knowledge-tag-toggle" id="knowledge-tag-toggle" aria-expanded="false" aria-controls="knowledge-tag-picker">
-          Chọn tag <span class="knowledge-tag-toggle__count" id="knowledge-tag-count">0</span><span aria-hidden="true">⌄</span>
-        </button>
-      </div>
-      <div class="knowledge-selected-tags" id="knowledge-selected-tags" aria-label="Tag đã chọn"></div>
-      <div class="knowledge-tag-picker" id="knowledge-tag-picker" hidden>
-        <label class="visually-hidden" for="knowledge-tag-search">Tìm tag</label>
-        <input class="knowledge-tag-search" type="search" id="knowledge-tag-search" placeholder="Tìm tag...">
-        <div class="knowledge-chips" id="knowledge-chips" role="group" aria-label="Tag bài viết"></div>
-        <p class="knowledge-tag-empty" id="knowledge-tag-empty" role="status" hidden>Không tìm thấy tag phù hợp.</p>
-      </div>
-    </section>
 
     <section class="knowledge-advanced" id="knowledge-advanced" aria-label="Bộ lọc nâng cao" hidden>
       <header class="knowledge-advanced__header">
@@ -79,13 +89,6 @@
           <label for="knowledge-author">Tác giả</label>
           <select id="knowledge-author">
             <option value="">Tất cả tác giả</option>
-          </select>
-        </div>
-        <div class="knowledge-filter-field">
-          <label for="knowledge-tag-mode">Kết hợp tag</label>
-          <select id="knowledge-tag-mode">
-            <option value="OR">Khớp một tag (OR)</option>
-            <option value="AND">Khớp tất cả tag (AND)</option>
           </select>
         </div>
         <div class="knowledge-filter-field">
@@ -135,6 +138,7 @@
 
 <script src="assets/js/data/data.js"></script>
 <script src="assets/js/core/layout.js"></script>
-<script src="assets/js/pages/knowledge.js"></script>
+<script src="assets/js/features/knowledge/filters.js"></script>
+<script src="assets/js/features/knowledge/list.js"></script>
 </body>
 </html>

@@ -7,8 +7,10 @@ const tagToggle = $('#knowledge-tag-toggle');
 const tagPicker = $('#knowledge-tag-picker');
 const tagSearchInput = $('#knowledge-tag-search');
 const tagEmpty = $('#knowledge-tag-empty');
-const selectedTagList = $('#knowledge-selected-tags');
 const selectedTagCount = $('#knowledge-tag-count');
+const pickerCount = $('#knowledge-picker-count');
+const tagClose = $('#knowledge-tag-close');
+const tagDone = $('#knowledge-tag-done');
 const chips = $('#knowledge-chips');
 const activeFiltersSection = $('#knowledge-active-filters');
 const activeChips = $('#knowledge-active-chips');
@@ -25,10 +27,7 @@ const sortSelect = $('#knowledge-sort');
 const resultCount = $('#knowledge-result-count');
 const grid = $('#knowledge-grid');
 
-const getPostTags = (post) => {
-  if (Array.isArray(post.tags)) return post.tags;
-  return post.tag ? [post.tag] : [];
-};
+const { getPostTags, normalizeText, normalizeTagSearch, isValidDate } = KnowledgeFilters;
 const allTags = [...new Set(POSTS.flatMap(getPostTags))].sort((a, b) => a.localeCompare(b, 'vi'));
 const allAuthors = [...new Set(POSTS.map((post) => post.author).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
 const tagSet = new Set(allTags);
@@ -37,6 +36,13 @@ const tagCounts = new Map();
 const selectedTags = new Set();
 const validTimes = new Set(['all', '7d', '30d', 'year', 'custom']);
 const validSorts = new Set(['newest', 'oldest', 'relevance']);
+const tagGroups = [
+  { label: 'Loài thú cưng', tags: ['Chó', 'Mèo', 'Chó & mèo', 'Thú nhỏ'] },
+  { label: 'Chăm sóc', tags: ['Chăm sóc', 'Dinh dưỡng', 'Huấn luyện', 'Sức khỏe', 'Thú y', 'Tiêm phòng'] },
+  { label: 'Thông tin', tags: ['PetID', 'Pháp lý'] }
+];
+const groupedTags = new Set(tagGroups.flatMap((group) => group.tags));
+const mobilePicker = window.matchMedia('(max-width: 760px)');
 
 POSTS.forEach((post) => new Set(getPostTags(post)).forEach((tag) => {
   tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
@@ -60,22 +66,8 @@ let state = {
 };
 let searchHistoryEntryOpen = false;
 
-function normalizeText(value) {
-  return String(value || '').toLowerCase().replace(/\s+/g, ' ').trim();
-}
-
-function normalizeTagSearch(value) {
-  return normalizeText(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
-}
-
 function hasSearchQuery() {
   return Boolean(normalizeText(state.q));
-}
-
-function isValidDate(value) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
 function loadStateFromURL() {
@@ -136,10 +128,32 @@ function setAdvancedOpen(open) {
   advancedToggle.setAttribute('aria-expanded', String(open));
 }
 
-function setTagPickerOpen(open, focusSearch = false) {
-  tagPicker.hidden = !open;
-  tagToggle.setAttribute('aria-expanded', String(open));
-  if (open && focusSearch) tagSearchInput.focus();
+function positionTagPicker() {
+  if (!tagPicker.open || mobilePicker.matches) return;
+  const rect = tagToggle.getBoundingClientRect();
+  const below = window.innerHeight - rect.bottom - 16;
+  const above = rect.top - 16;
+  const showAbove = below < 400 && above > below;
+  tagPicker.classList.toggle('is-above', showAbove);
+  tagPicker.style.setProperty('--knowledge-picker-space', `${Math.max(0, showAbove ? above : below)}px`);
+}
+
+function setTagPickerOpen(open, focusSearch = false, restoreFocus = true) {
+  if (open && !tagPicker.open) {
+    if (mobilePicker.matches) {
+      tagPicker.showModal();
+      document.body.classList.add('knowledge-tag-modal-open');
+    } else tagPicker.show();
+    tagToggle.setAttribute('aria-expanded', 'true');
+    positionTagPicker();
+    if (focusSearch) tagSearchInput.focus();
+    positionTagPicker();
+  } else if (!open && tagPicker.open) {
+    tagPicker.close();
+    document.body.classList.remove('knowledge-tag-modal-open');
+    tagToggle.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) tagToggle.focus();
+  }
 }
 
 function hasAdvancedFilters() {
@@ -148,64 +162,6 @@ function hasAdvancedFilters() {
     || Boolean(state.author)
     || state.tagMode === 'AND'
     || state.scope === 'title';
-}
-
-function getDateRangeError() {
-  if (state.time !== 'custom') return '';
-  if (!state.from && !state.to) return 'Chọn ít nhất một ngày để lọc khoảng thời gian.';
-  if (state.from && state.to && state.from > state.to) return 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.';
-  return '';
-}
-
-function matchesTime(post) {
-  if (state.time === 'all') return true;
-  if (state.time === 'custom') {
-    if (getDateRangeError()) return false;
-    if (state.from && post.createdAt < state.from) return false;
-    if (state.to && post.createdAt > state.to) return false;
-    return true;
-  }
-
-  const published = new Date(`${post.createdAt}T00:00:00`);
-  if (Number.isNaN(published.getTime())) return false;
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const daysAgo = Math.floor((today - published) / 86400000);
-  if (daysAgo < 0) return false;
-  if (state.time === '7d') return daysAgo < 7;
-  if (state.time === '30d') return daysAgo < 30;
-  if (state.time === 'year') return published.getFullYear() === now.getFullYear();
-  return true;
-}
-
-function matchesSearch(post) {
-  const query = normalizeText(state.q);
-  if (!query) return true;
-
-  const title = normalizeText(post.title);
-  const content = normalizeText(`${post.desc || ''} ${post.content || ''}`);
-  const searchableText = state.scope === 'title' ? title : `${title} ${content}`;
-  if (state.exact) return searchableText.includes(query);
-
-  return query.split(' ').every((word) => searchableText.includes(word));
-}
-
-function matchesTags(post) {
-  if (!selectedTags.size) return true;
-  const postTags = new Set(getPostTags(post));
-  if (state.tagMode === 'AND') return [...selectedTags].every((tag) => postTags.has(tag));
-  return [...selectedTags].some((tag) => postTags.has(tag));
-}
-
-function getRelevanceScore(post) {
-  const query = normalizeText(state.q);
-  const title = normalizeText(post.title);
-  const content = normalizeText(`${post.desc || ''} ${post.content || ''}`);
-  if (title === query) return 4;
-  if (title.includes(query)) return 3;
-  if (query.split(' ').every((word) => title.includes(word))) return 2;
-  if (content.includes(query)) return 1;
-  return 0;
 }
 
 function getTimeLabel() {
@@ -221,12 +177,20 @@ function getTimeLabel() {
 function renderTagFilters() {
   const query = normalizeTagSearch(tagSearchInput.value);
   const visibleTags = allTags.filter((tag) => normalizeTagSearch(tag).includes(query));
-  chips.innerHTML = visibleTags.map((tag) => `
-    <button type="button" class="chip" data-tag="${esc(tag)}" aria-pressed="false">
-      <span>${esc(tag)}</span>
-      <span class="chip__count" aria-label="${tagCounts.get(tag)} bài viết">${tagCounts.get(tag)}</span>
-    </button>
-  `).join('');
+  const groups = [...tagGroups, { label: 'Khác', tags: allTags.filter((tag) => !groupedTags.has(tag)) }];
+  chips.innerHTML = groups.map((group) => {
+    const tags = visibleTags.filter((tag) => group.tags.includes(tag));
+    if (!tags.length) return '';
+    return `<section class="knowledge-tag-group">
+      <h3>${esc(group.label)}</h3>
+      <div class="knowledge-tag-group__items">${tags.map((tag) => `
+        <button type="button" class="chip" data-tag="${esc(tag)}" aria-pressed="false">
+          <span class="knowledge-tag-label"><span class="knowledge-tag-check" aria-hidden="true">✓</span>${esc(tag)}</span>
+          <span class="chip__count" aria-label="${tagCounts.get(tag)} bài viết">${tagCounts.get(tag)}</span>
+        </button>
+      `).join('')}</div>
+    </section>`;
+  }).join('');
   tagEmpty.hidden = visibleTags.length > 0;
   $$('[data-tag]', chips).forEach((button) => {
     button.setAttribute('aria-pressed', String(selectedTags.has(button.dataset.tag)));
@@ -235,13 +199,7 @@ function renderTagFilters() {
 
 function renderSelectedTags() {
   selectedTagCount.textContent = String(state.tags.length);
-  selectedTagList.innerHTML = state.tags.length
-    ? state.tags.map((tag) => `
-      <button type="button" class="knowledge-filter-chip" data-remove-selected-tag="${esc(tag)}" aria-label="Bỏ tag ${esc(tag)}">
-        <span>${esc(tag)}</span><span aria-hidden="true">×</span>
-      </button>
-    `).join('')
-    : '<span class="knowledge-no-selected-tags">Chưa chọn tag</span>';
+  pickerCount.textContent = `${state.tags.length} tag đã chọn`;
 }
 
 function syncControls() {
@@ -288,7 +246,7 @@ function renderActiveFilters() {
 
   activeFiltersSection.hidden = !filters.length;
   activeChips.innerHTML = filters.map((filter) => `
-    <button type="button" class="knowledge-filter-chip" data-remove-filter="${filter.key}" ${filter.value ? `data-value="${esc(filter.value)}"` : ''}>
+    <button type="button" class="knowledge-filter-chip" data-remove-filter="${filter.key}" ${filter.value ? `data-value="${esc(filter.value)}"` : ''} ${filter.key === 'tag' ? `data-remove-selected-tag="${esc(filter.value)}"` : ''} aria-label="Bỏ ${esc(filter.label)}">
       <span>${esc(filter.label)}</span><span aria-hidden="true">×</span>
     </button>
   `).join('');
@@ -302,24 +260,11 @@ function renderPostTags(post) {
 
 function render() {
   syncControls();
-  const dateRangeError = getDateRangeError();
+  const dateRangeError = KnowledgeFilters.getDateRangeError(state);
   dateError.textContent = dateRangeError;
   dateError.hidden = !dateRangeError;
 
-  const posts = POSTS.filter((post) =>
-    matchesSearch(post)
-    && matchesTags(post)
-    && matchesTime(post)
-    && (!state.author || post.author === state.author)
-  );
-  posts.sort((a, b) => {
-    if (state.sort === 'oldest') return a.createdAt.localeCompare(b.createdAt);
-    if (state.sort === 'relevance') {
-      const scoreDifference = getRelevanceScore(b) - getRelevanceScore(a);
-      if (scoreDifference) return scoreDifference;
-    }
-    return b.createdAt.localeCompare(a.createdAt);
-  });
+  const posts = KnowledgeFilters.filterPosts(POSTS, state);
 
   resultCount.textContent = `${posts.length} / ${POSTS.length} bài viết`;
   const emptyHint = dateRangeError
@@ -388,20 +333,40 @@ function removeFilter(key, value) {
 renderTagFilters();
 loadStateFromURL();
 setAdvancedOpen(hasAdvancedFilters());
-setTagPickerOpen(state.tags.length > 0);
 render();
 
 advancedToggle.addEventListener('click', () => {
   setAdvancedOpen(advancedPanel.hidden);
 });
 tagToggle.addEventListener('click', () => {
-  setTagPickerOpen(tagPicker.hidden, true);
+  setTagPickerOpen(!tagPicker.open, true);
 });
+tagClose.addEventListener('click', () => setTagPickerOpen(false));
+tagDone.addEventListener('click', () => setTagPickerOpen(false));
+tagPicker.addEventListener('close', () => {
+  if (!tagPicker.open) {
+    document.body.classList.remove('knowledge-tag-modal-open');
+    tagToggle.setAttribute('aria-expanded', 'false');
+  }
+});
+document.addEventListener('click', (event) => {
+  if (!tagPicker.open || tagToggle.contains(event.target)) return;
+  if (!tagPicker.contains(event.target)) setTagPickerOpen(false, false, false);
+  else if (event.target === tagPicker) {
+    const rect = tagPicker.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+      setTagPickerOpen(false);
+    }
+  }
+});
+mobilePicker.addEventListener('change', () => setTagPickerOpen(false, false, false));
+window.addEventListener('scroll', positionTagPicker, { passive: true });
+window.addEventListener('resize', positionTagPicker);
 tagSearchInput.addEventListener('input', renderTagFilters);
-tagSearchInput.addEventListener('keydown', (event) => {
+tagPicker.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
+    event.preventDefault();
     setTagPickerOpen(false);
-    tagToggle.focus();
   }
 });
 
@@ -410,14 +375,6 @@ chips.addEventListener('click', (event) => {
   if (!button || !chips.contains(button)) return;
   if (selectedTags.has(button.dataset.tag)) selectedTags.delete(button.dataset.tag);
   else selectedTags.add(button.dataset.tag);
-  state.tags = [...selectedTags];
-  commitState();
-});
-
-selectedTagList.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-remove-selected-tag]');
-  if (!button) return;
-  selectedTags.delete(button.dataset.removeSelectedTag);
   state.tags = [...selectedTags];
   commitState();
 });
@@ -492,6 +449,5 @@ window.addEventListener('popstate', () => {
   searchHistoryEntryOpen = false;
   loadStateFromURL();
   setAdvancedOpen(hasAdvancedFilters());
-  setTagPickerOpen(state.tags.length > 0);
   render();
 });

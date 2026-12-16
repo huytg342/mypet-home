@@ -2,41 +2,16 @@
    HỒ SƠ THÚ CƯNG – TƯƠNG TÁC (dùng cho 3 trang)
    account-profile.html (danh sách) · pet-profile.html (hồ sơ 1 bé) · add-pet.html (tạo hồ sơ 5 bước)
    Header/footer, $, esc, showToast… lấy từ assets/js/core/layout.js.
-   Dữ liệu dưới đây là dữ liệu minh họa có chủ đích cho prototype.
+   Dữ liệu minh họa và lưu trữ nằm trong assets/js/features/profile/.
    1. Dữ liệu mẫu       3. Trang danh sách     5. Trang tạo hồ sơ
    2. Việc sắp tới      4. Trang hồ sơ 1 bé
    ========================================================= */
 
-/* ---------- 1. DỮ LIỆU MẪU ---------- */
+/* ---------- 1. PHIÊN VÀ LƯU TRỮ ---------- */
 const PROFILE_SESSION_KEY = 'mypet_session';
-const PETS_KEY_PREFIX = 'mypet_pets_';
-
-const DEFAULT_PETS = [
-  { id: 'milo', name: 'Milo', species: 'Chó', breed: 'Golden Retriever', age: '2 tuổi 3 tháng', weight: '28 kg', code: 'MP25000123', sex: 'Đực', birth: '15/09/2024', color: 'Vàng kem', chip: 'Chưa cập nhật', marks: 'Đốm trắng ở ngực, tai chảy xệ',
-    bg: '#F4E3C8', hasId: true, cta: 'Đặt lịch khám', ctaHref: 'vet-booking.html?pet=milo' },
-  { id: 'mochi', name: 'Mochi', species: 'Mèo', breed: 'Anh lông ngắn', age: '1 tuổi', weight: '4,2 kg', code: 'Chưa kích hoạt', sex: 'Cái', birth: '10/10/2025', color: 'Xám xanh', chip: 'Chưa cập nhật', marks: 'Đuôi tròn, mắt xanh lá',
-    bg: '#E6EEF8', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' },
-  { id: 'bong', name: 'Bông', species: 'Thỏ', breed: 'Hà Lan', age: '8 tháng', weight: '1,6 kg', code: 'Chưa kích hoạt', sex: 'Cái', birth: '10/04/2026', color: 'Trắng xám', chip: 'Chưa cập nhật', marks: 'Tai đen, vệt nâu ở mũi',
-    bg: '#FBE7E1', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' }
-];
-const OWNER_DEMO_PETS = [
-  { id: 'nala', name: 'Nala', species: 'Chó', breed: 'Corgi', age: '3 tuổi', weight: '11 kg', code: 'Chưa kích hoạt', sex: 'Cái', birth: '05/05/2023', color: 'Vàng trắng', chip: 'Chưa cập nhật', marks: 'Chân ngắn, ngực trắng',
-    bg: '#F7E8D5', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' },
-  { id: 'luna', name: 'Luna', species: 'Mèo', breed: 'Mèo ta', age: '2 tuổi', weight: '3,8 kg', code: 'Chưa kích hoạt', sex: 'Cái', birth: '12/04/2024', color: 'Tam thể', chip: 'Chưa cập nhật', marks: 'Vệt trắng trên mũi',
-    bg: '#F5E9E5', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' },
-  { id: 'leo', name: 'Leo', species: 'Chó', breed: 'Poodle', age: '4 tuổi', weight: '5 kg', code: 'Chưa kích hoạt', sex: 'Đực', birth: '18/02/2022', color: 'Nâu đỏ', chip: 'Chưa cập nhật', marks: 'Lông xoăn, tai dài',
-    bg: '#EDE1D6', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' },
-  { id: 'coco', name: 'Coco', species: 'Mèo', breed: 'Mướp', age: '1 tuổi', weight: '3,5 kg', code: 'Chưa kích hoạt', sex: 'Đực', birth: '20/06/2025', color: 'Xám vằn', chip: 'Chưa cập nhật', marks: 'Đuôi dài có vằn',
-    bg: '#E8EDF1', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' },
-  { id: 'tieu', name: 'Tiêu', species: 'Chó', breed: 'Phốc sóc', age: '2 tuổi', weight: '3 kg', code: 'Chưa kích hoạt', sex: 'Đực', birth: '14/08/2024', color: 'Trắng', chip: 'Chưa cập nhật', marks: 'Lông bông, tai nhỏ',
-    bg: '#EDF2E9', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' },
-  { id: 'dau', name: 'Đậu', species: 'Thỏ', breed: 'Tai cụp', age: '1 tuổi', weight: '1,8 kg', code: 'Chưa kích hoạt', sex: 'Cái', birth: '02/03/2025', color: 'Nâu trắng', chip: 'Chưa cập nhật', marks: 'Tai cụp, đốm trắng ở trán',
-    bg: '#F1E8DE', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' },
-  { id: 'su', name: 'Su', species: 'Mèo', breed: 'Anh lông dài', age: '3 tuổi', weight: '4,5 kg', code: 'Chưa kích hoạt', sex: 'Cái', birth: '09/09/2023', color: 'Kem', chip: 'Chưa cập nhật', marks: 'Lông dài, mắt vàng',
-    bg: '#F4EEE0', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' }
-];
-
 let PETS = [];
+let petsLoadFailed = false;
+let petsUserId = null;
 
 function getCurrentUser() {
   try { return JSON.parse(localStorage.getItem(PROFILE_SESSION_KEY)); } catch (e) { return null; }
@@ -54,76 +29,44 @@ if ($('[data-profile="detail"], [data-profile="add"]') && !getCurrentUser()) {
   $('#main').hidden = true;
   requireProfileLogin();
 }
-function getPetsKey(userId) {
-  return PETS_KEY_PREFIX + userId;
-}
 function loadPets() {
   const user = getCurrentUser();
   if (!user) { PETS = []; return; }
-  const key = getPetsKey(user.id);
-  const migrationKey = 'mypet_demo_pets_v2_u1';
+  petsUserId = user.id;
   let saved;
   try {
-    const stored = localStorage.getItem(key);
-    saved = stored === null
-      ? [...DEFAULT_PETS, ...(user.id === 'u1' ? OWNER_DEMO_PETS : [])].map((pet) => ({ ...pet }))
-      : JSON.parse(stored);
-    if (!Array.isArray(saved)) throw new TypeError('Danh sách thú cưng không hợp lệ.');
-    const migrate = user.id === 'u1' && localStorage.getItem(migrationKey) !== '1';
-    if (migrate && stored !== null) {
-      const existingIds = new Set(saved.map((pet) => pet.id));
-      saved.push(...OWNER_DEMO_PETS.filter((pet) => !existingIds.has(pet.id)).map((pet) => ({ ...pet })));
-    }
-    if (stored === null || migrate) localStorage.setItem(key, JSON.stringify(saved));
-    if (migrate) localStorage.setItem(migrationKey, '1');
+    const data = ProfileStorage.readPets(user);
+    saved = data.pets;
+    ProfileStorage.initializePets(user, data);
   } catch (error) {
     console.error('[MyPet] Không thể tải hoặc cập nhật danh sách thú cưng.', error);
     showToast('Không thể tải hoặc lưu danh sách thú cưng. Hãy kiểm tra dữ liệu và quyền lưu trữ của trình duyệt.');
+    petsLoadFailed = true;
     PETS = Array.isArray(saved) ? saved : [];
     return;
   }
   PETS = saved;
 }
-function savePets() {
+function savePets(pets) {
   const user = getCurrentUser();
-  if (!user) return;
-  try { localStorage.setItem(getPetsKey(user.id), JSON.stringify(PETS)); } catch (e) {}
+  if (!user || user.id !== petsUserId || petsLoadFailed) {
+    showToast('Không thể lưu hồ sơ. Hãy đăng nhập lại hoặc kiểm tra dữ liệu đã lưu.');
+    return false;
+  }
+  try {
+    ProfileStorage.savePets(user, pets);
+    PETS = pets;
+    return true;
+  } catch (error) {
+    console.error('[MyPet] Không thể lưu danh sách thú cưng.', error);
+    showToast('Không thể lưu hồ sơ thú cưng. Hãy kiểm tra quyền lưu trữ của trình duyệt.');
+    return false;
+  }
 }
 
 // Load pets for current user (seeded from defaults on first access)
 loadPets();
 
-// kind: màu nhãn bên trái · due: mức gấp (màu nhãn hạn)
-const KIND = { TIÊM: ['#FFF1EC', '#B33A16'], GIUN: ['#FFF4E5', '#7A3E00'], MUA: ['#ECFAF4', '#05603C'], KHÁM: ['#E8EEF5', '#0E2E5C'] };
-const DUE = { urgent: ['#FFF1EC', '#B33A16'], soon: ['#FFF4E5', '#7A3E00'], ok: ['#ECFAF4', '#05603C'], later: ['#F2F6F9', '#3D4F68'] };
-const TODOS = [
-  { id: 1, pet: 'milo', kind: 'TIÊM', title: 'Tiêm nhắc lại vắc xin dại', when: 'Hạn 21/12/2026', due: 'Còn 6 ngày', level: 'urgent', action: 'Đặt lịch', href: 'vet-booking.html?pet=milo' },
-  { id: 2, pet: 'mochi', kind: 'GIUN', title: 'Tẩy giun định kỳ', when: 'Hạn 27/12/2026', due: 'Còn 12 ngày', level: 'soon', action: 'Ghi lại', href: 'pet-profile.html?pet=mochi' },
-  { id: 3, pet: 'milo', kind: 'MUA', title: 'Hạt khô sắp hết (túi 8 kg)', when: 'Mua lần trước 25/11/2026', due: 'Khoảng 1 tuần', level: 'ok', action: 'Mua lại', href: 'petshop.html', done: true },
-  { id: 4, pet: 'mochi', kind: 'KHÁM', title: 'Khám sức khỏe định kỳ', when: 'Gợi ý theo hồ sơ', due: 'Tháng sau', level: 'later', action: 'Đặt lịch', href: 'vet-booking.html?pet=mochi' },
-  { id: 5, pet: 'milo', kind: 'GIUN', title: 'Tẩy giun định kỳ', when: 'Hạn 04/01/2027', due: 'Còn 20 ngày', level: 'soon', action: 'Ghi lại', href: 'pet-profile.html?pet=milo#p-vac' },
-  { id: 6, pet: 'milo', kind: 'KHÁM', title: 'Khám sức khỏe định kỳ', when: 'Gợi ý theo hồ sơ', due: 'Tháng sau', level: 'later', action: 'Đặt lịch', href: 'vet-booking.html?pet=milo' }
-];
-
-const VACCINES = [
-  { name: 'Vắc xin dại', date: '21/12/2025', next: '21/12/2026 · còn 6 ngày', place: 'PetHealth Cầu Giấy', status: 'soon', verified: true },
-  { name: 'Vắc xin phòng nhiều bệnh (mũi nhắc lại)', date: '02/08/2026', next: '02/08/2027', place: 'PetHealth Cầu Giấy', status: 'ok', verified: true },
-  { name: 'Tẩy giun', date: '15/11/2026', next: '15/01/2027', place: 'Tự làm tại nhà', status: 'ok' },
-  { name: 'Phòng ve, rận', date: '15/11/2026', next: '—', place: 'Tự làm tại nhà', status: 'done' }
-];
-const VAC_STATUS = { soon: ['Sắp đến hạn', 'tag--orange'], ok: ['Còn hiệu lực', 'tag--mint'], done: ['Đã xong', 'tag--grey'] };
-const DEFAULT_VACCINES = VACCINES.map((item) => ({ ...item }));
-const VISITS = [
-  { id: 'visit-general', date: '10/11/2026', title: 'Khám tổng quát', place: 'PetHealth Cầu Giấy · BS Nguyễn Minh Anh', note: 'Thể trạng tốt, cân nặng phù hợp', file: 'Xem phiếu khám' },
-  { id: 'visit-rabies', date: '02/08/2026', title: 'Tiêm vắc xin dại', place: 'PetHealth Cầu Giấy', note: 'Hẹn tiêm nhắc lại sau 12 tháng', file: 'Xem sổ tiêm' },
-  { id: 'visit-skin', date: '19/05/2026', title: 'Khám da', place: 'PetHealth Cầu Giấy · BS Trần Quốc Bảo', note: 'Da ổn định, tiếp tục dưỡng ẩm', file: 'Xem đơn thuốc' }
-];
-const WEIGHTS = [['T7', 24.5], ['T8', 25.6], ['T9', 26.4], ['T10', 27.1], ['T11', 27.6], ['T12', 28.0]];   // số liệu mẫu
-const DOCS = [
-  { id: 'vaccination-book', name: 'Sổ tiêm phòng', meta: 'Ảnh · cập nhật 10/11/2026', type: 'ẢNH', bg: '#F6EFD9' },
-  { id: 'petid-certificate', name: 'Giấy chứng nhận PetID', meta: 'PDF · cấp 15/01/2026', type: 'PDF', bg: '#ECFAF4' },
-  { id: 'origin-document', name: 'Giấy tờ nguồn gốc', meta: 'Giấy nhận nuôi · 02/02/2025', type: 'ẢNH', bg: '#E6EEF8' }
-];
 const vn = (n) => String(n).replace('.', ',');
 
 /* ---------- 2. VIỆC SẮP TỚI (dùng chung 2 trang) ---------- */
@@ -240,26 +183,27 @@ if ($('[data-profile="detail"]') && getCurrentUser()) {
       // Use the default mock vaccine list.
     }
 
-    const visibilityKey = `mypet_public_visibility_${activePet.id}`;
     const auditKey = `mypet_public_audit_${activePet.id}`;
-    const defaultVisibility = {
-      name: true,
-      breed: true,
-      color: true,
-      marks: true,
-      chip: false
-    };
-    let visibility = { ...defaultVisibility };
+    let visibility;
+    let privacyLoadFailed = false;
     let audit = newDemoPet ? [] : [
       { when: '10/11/2026 · 09:40', action: 'Chủ nuôi mở quyền hiển thị công khai' },
       { when: '15/01/2026 · 14:20', action: 'PetID được kích hoạt' }
     ];
     try {
-      visibility = { ...defaultVisibility, ...(JSON.parse(localStorage.getItem(visibilityKey)) || {}) };
+      visibility = LostStorage.readPetVisibility(activePet.id);
+    } catch (error) {
+      console.error('[MyPet] Không thể tải quyền hiển thị PetID.', error);
+      visibility = { name: false, breed: false, color: false, marks: false, chip: false };
+      privacyLoadFailed = true;
+    }
+    try {
       const savedAudit = JSON.parse(localStorage.getItem(auditKey));
       if (Array.isArray(savedAudit)) audit = savedAudit;
-    } catch (e) {
-      // Keep the safe default if browser storage is unavailable.
+      else if (savedAudit !== null) throw new TypeError('Nhật ký quyền hiển thị không hợp lệ.');
+    } catch (error) {
+      console.error('[MyPet] Không thể tải nhật ký quyền hiển thị.', error);
+      privacyLoadFailed = true;
     }
 
     function paintVisibility() {
@@ -276,9 +220,16 @@ if ($('[data-profile="detail"]') && getCurrentUser()) {
     }
     paintVisibility();
     paintAudit();
+    if (privacyLoadFailed) {
+      ['name', 'breed', 'color', 'marks', 'chip'].forEach((field) => {
+        $(`[name="public-${field}"]`).disabled = true;
+      });
+      $('#privacy-save').disabled = true;
+      $('#privacy-status').textContent = 'Không thể tải quyền hiển thị hoặc nhật ký. Hãy kiểm tra dữ liệu và tải lại trang.';
+    }
 
     $('#privacy-save').addEventListener('click', () => {
-      visibility = {
+      const updatedVisibility = {
         name: $('[name="public-name"]').checked,
         breed: $('[name="public-breed"]').checked,
         color: $('[name="public-color"]').checked,
@@ -287,13 +238,23 @@ if ($('[data-profile="detail"]') && getCurrentUser()) {
       };
       const now = new Date();
       const stamp = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} · ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      audit.unshift({ when: stamp, action: 'Chủ nuôi cập nhật quyền hiển thị công khai' });
       try {
-        localStorage.setItem(visibilityKey, JSON.stringify(visibility));
-        localStorage.setItem(auditKey, JSON.stringify(audit));
-      } catch (e) {
-        // Browser storage may be unavailable in private or restricted mode.
+        LostStorage.savePetVisibility(activePet.id, updatedVisibility);
+      } catch (error) {
+        console.error('[MyPet] Không thể lưu quyền hiển thị PetID.', error);
+        $('#privacy-status').textContent = 'Không thể lưu quyền hiển thị. Hãy kiểm tra quyền lưu trữ.';
+        return;
       }
+      visibility = updatedVisibility;
+      const updatedAudit = [{ when: stamp, action: 'Chủ nuôi cập nhật quyền hiển thị công khai' }, ...audit];
+      try {
+        localStorage.setItem(auditKey, JSON.stringify(updatedAudit));
+      } catch (error) {
+        console.error('[MyPet] Không thể lưu nhật ký quyền hiển thị.', error);
+        $('#privacy-status').textContent = 'Đã lưu quyền hiển thị nhưng không thể lưu nhật ký.';
+        return;
+      }
+      audit = updatedAudit;
       paintAudit();
       $('#privacy-status').textContent = 'Đã lưu quyền hiển thị.';
     });
@@ -301,16 +262,22 @@ if ($('[data-profile="detail"]') && getCurrentUser()) {
     if (activePet.id === 'milo') {
       const card = $('#found-request-card');
       const list = $('#found-request-list');
-      let requests = [];
+      let requests = null;
       try {
-        const saved = JSON.parse(localStorage.getItem('mypet_found_requests')) || [];
+        const saved = LostStorage.loadRequests();
         requests = saved.filter((request) =>
           !request.petid || request.petid === 'MP25000123');
-      } catch (e) {
-        requests = [];
+      } catch (error) {
+        console.error('[MyPet] Không thể tải báo tìm thấy.', error);
+        showToast('Không thể tải báo tìm thấy. Hãy kiểm tra dữ liệu và quyền lưu trữ.');
       }
 
       function paintFoundRequests() {
+        if (!requests) {
+          card.hidden = false;
+          list.innerHTML = '<p role="alert">Không thể tải báo tìm thấy. Hãy kiểm tra dữ liệu và tải lại trang.</p>';
+          return;
+        }
         if (!requests.length) {
           card.hidden = true;
           return;
@@ -346,19 +313,25 @@ if ($('[data-profile="detail"]') && getCurrentUser()) {
       list.addEventListener('click', (e) => {
         const button = e.target.closest('[data-found-action]');
         if (!button) return;
-        requests = requests.map((request) =>
-          request.id === button.dataset.requestId
-            ? { ...request, status: button.dataset.foundAction }
-            : request);
         try {
-          const all = JSON.parse(localStorage.getItem('mypet_found_requests')) || [];
+          const all = LostStorage.loadRequests();
+          if (!all.some((request) => request.id === button.dataset.requestId)) {
+            requests = all.filter((request) => !request.petid || request.petid === 'MP25000123');
+            paintFoundRequests();
+            $('#privacy-status').textContent = 'Không tìm thấy yêu cầu. Danh sách đã được cập nhật.';
+            return;
+          }
           const updated = all.map((request) =>
             request.id === button.dataset.requestId
               ? { ...request, status: button.dataset.foundAction }
               : request);
-          localStorage.setItem('mypet_found_requests', JSON.stringify(updated));
-        } catch (e) {
-          // State remains usable for the current page.
+          LostStorage.saveRequests(updated);
+          requests = updated.filter((request) => !request.petid || request.petid === 'MP25000123');
+        } catch (error) {
+          console.error('[MyPet] Không thể cập nhật báo tìm thấy.', error);
+          showToast('Không thể cập nhật báo tìm thấy. Hãy kiểm tra dữ liệu và quyền lưu trữ.');
+          $('#privacy-status').textContent = 'Không thể cập nhật yêu cầu người nhặt.';
+          return;
         }
         paintFoundRequests();
         $('#privacy-status').textContent = 'Đã cập nhật yêu cầu người nhặt.';
@@ -772,7 +745,6 @@ if ($('[data-profile="add"]')) {
     e.preventDefault();
     if (!stepValid()) return;
     const now = form.petid.value === 'now';
-    if (now && form.tag.checked) Cart.add(1);   // thẻ QR vào giỏ Petshop (demo)
 
     // Tạo hồ sơ bé mới và lưu vào danh sách của người dùng hiện tại
     const sp = $('input[name="species"]:checked');
@@ -801,8 +773,8 @@ if ($('[data-profile="add"]')) {
       cta: now ? 'Xem hồ sơ' : 'Đăng ký PetID',
       ctaHref: now ? 'pet-profile.html?pet=' + ('pet-' + Date.now()) : 'add-pet.html'
     };
-    PETS.push(newPet);
-    savePets();
+    if (!savePets([...PETS, newPet])) return;
+    if (now && form.tag.checked) Cart.add(1);
 
     $('#done-name').textContent = newPet.name;
     $('#done-text').textContent = now
