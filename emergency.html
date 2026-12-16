@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cấp cứu thú y – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/vets.css">
+</head>
+<body data-page="thuy">
+<div id="site-header"></div>
+<main id="main" class="container page-main" data-vets="emergency">
+  <nav class="breadcrumb" aria-label="Đường dẫn">
+    <a href="index.html">Trang chủ</a> › <a href="vets.html">Cơ sở thú y</a> › <span aria-current="page">Cấp cứu thú y</span>
+  </nav>
+
+  <section class="emergency-layout">
+    <form class="panel emergency-form" id="emergency-form">
+      <span class="eyebrow eyebrow--orange">CẤP CỨU THÚ Y</span>
+      <h1>Bé đang có dấu hiệu khẩn cấp không?</h1>
+      <p class="muted">Trả lời nhanh để MyPet đề xuất bước tiếp theo. Công cụ không thay thế bác sĩ thú y.</p>
+      <fieldset class="emergency-group">
+        <legend>Dấu hiệu đang có <span class="muted">(chọn tất cả nếu phù hợp)</span></legend>
+        <label class="check"><input type="checkbox" name="danger" value="breathing">Khó thở, thở nhanh bất thường</label>
+        <label class="check"><input type="checkbox" name="danger" value="collapse">Ngất, co giật, lú lẫn hoặc nằm li bì</label>
+        <label class="check"><input type="checkbox" name="danger" value="bleeding">Chảy máu không cầm hoặc thương nặng</label>
+        <label class="check"><input type="checkbox" name="danger" value="poison">Có thể nuốt độc, thuốc hoặc hóa chất</label>
+      </fieldset>
+      <fieldset class="emergency-group">
+        <legend>Các dấu hiệu khác</legend>
+        <label class="check"><input type="checkbox" name="soon" value="pain">Đau nặng, quằn quại hoặc rất khó chịu</label>
+        <label class="check"><input type="checkbox" name="soon" value="vomit">Nôn liên tục hoặc không thể uống</label>
+        <label class="check"><input type="checkbox" name="soon" value="blood">Máu trong nôn, phân hoặc nước tiểu</label>
+        <label class="check"><input type="checkbox" name="soon" value="blocked">Không đi vệ sinh hoặc không đi tiểu</label>
+      </fieldset>
+      <button type="submit" class="btn btn--danger" id="emergency-submit">Xem khuyến nghị</button>
+    </form>
+
+    <aside class="emergency-result" id="emergency-result" aria-live="polite">
+      <span class="emergency-result__tag">KHẨN CẤP HAY KHÔNG?</span>
+      <h2>Trước tiên, giữ bình tĩnh</h2>
+      <p>Không cho bé ăn hoặc uống, không tự dùng thuốc con người. Nếu bé đang nguy kịch, hãy gọi cơ sở hoặc chuyển bé đi ngay.</p>
+      <div class="emergency-result__action">
+        <a class="btn btn--danger" href="vets.html?emergency=1">Tìm cơ sở cấp cứu 24/7</a>
+        <a class="btn btn--outline" href="tel:115">Gọi 115 nếu có nguy hiểm cho người</a>
+      </div>
+    </aside>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/core/clinic.js"></script>
+<script src="assets/js/pages/emergency.js"></script>
+</body>
+</html>

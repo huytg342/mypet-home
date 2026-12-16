@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyPet Petshop – Đồ dùng cho thú cưng</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/petshop.css">
+</head>
+<body data-page="petshop">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<main id="main" class="container page-main shop" data-shop="home">
+  <div id="shop-home"></div>
+
+  <!-- Màn hình đầu tiên: banner + 2 banner nhỏ + cam kết vừa đúng 1 màn hình (máy tính).
+       CSS ở assets/css/petshop.css, mục .shop-first-screen -->
+  <div class="shop-first-screen">
+
+  <!-- Banner chính + 2 banner nhỏ -->
+  <section class="shop-top" aria-label="Ưu đãi nổi bật">
+    <div class="shop-banner" id="shop-banner">
+      <div class="shop-banner__content">
+        <span class="eyebrow eyebrow--light" id="shop-banner-eyebrow"></span>
+        <h1 id="shop-banner-title"></h1>
+        <p id="shop-banner-desc"></p>
+        <a class="btn btn--white" href="petshop-list.html" id="shop-banner-cta"></a>
+      </div>
+      <div class="shop-banner__img ph">Ảnh sản phẩm</div>
+      <div class="shop-banner__dots" id="shop-banner-dots"></div>
+    </div>
+    <div class="shop-mini">
+      <a class="mini-banner" href="petshop-list.html" style="background:#ECFAF4">
+        <span class="eyebrow">MUA LẠI NHANH</span><strong>Đặt lại đơn cũ chỉ với 1 chạm</strong><span class="muted">Xem đơn đã mua →</span>
+      </a>
+      <a class="mini-banner" href="petshop-list.html" style="background:#FFF1EC">
+        <span class="eyebrow eyebrow--orange">FREESHIP</span><strong>Miễn phí giao hàng cho đơn từ [X]đ</strong><span class="muted">Xem điều kiện →</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Cam kết -->
+  <ul class="promises" aria-label="Cam kết của MyPet Petshop">
+    <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Nguồn gốc rõ ràng</strong><em>Hàng chính hãng, có hóa đơn</em></span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-return"/></svg><span><strong>Đổi trả trong [X] ngày</strong><em>Theo chính sách đổi trả</em></span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg><span><strong>Thanh toán khi nhận hàng</strong><em>Hoặc chuyển khoản, ví điện tử</em></span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg><span><strong>Giao nhanh nội thành</strong><em>Thời gian theo khu vực</em></span></li>
+  </ul>
+
+  </div><!-- /.shop-first-screen -->
+
+  <section class="panel shop-sec" aria-labelledby="h-pets">
+    <h2 class="shop-title" id="h-pets">Mua theo thú cưng</h2>
+    <div class="pet-chips" id="shop-pets"></div>
+  </section>
+
+  <section class="panel shop-sec" aria-labelledby="h-cats">
+    <h2 class="shop-title" id="h-cats">Danh mục</h2>
+    <div class="cat-grid" id="shop-cats"></div>
+  </section>
+
+  <!-- Flash sale -->
+  <section class="panel shop-sec flash" aria-labelledby="h-flash">
+    <div class="shop-sec__head">
+      <h2 class="shop-title shop-title--orange" id="h-flash">Flash sale</h2>
+      <span class="clock" aria-label="Thời gian còn lại">Kết thúc sau <b id="fs-h">00</b>:<b id="fs-m">00</b>:<b id="fs-s">00</b></span>
+      <a class="link-strong" href="petshop-list.html">Xem tất cả →</a>
+    </div>
+    <div class="row-scroll" id="flash-list"></div>
+  </section>
+
+  <!-- Gợi ý theo hồ sơ thú cưng -->
+  <section class="panel shop-sec" aria-labelledby="h-milo">
+    <div class="shop-sec__head">
+      <h2 class="shop-title" id="h-milo">Gợi ý cho Milo</h2>
+      <span class="muted">Dựa trên hồ sơ: chó · [Giống] · [Tuổi]</span>
+      <a class="link-strong" href="petshop-list.html">Xem thêm →</a>
+    </div>
+    <div class="product-grid product-grid--4" id="milo-list"></div>
+  </section>
+
+  <section class="panel shop-sec" aria-labelledby="h-brand">
+    <h2 class="shop-title" id="h-brand">Thương hiệu nổi bật</h2>
+    <div class="brand-grid" id="brand-list"></div>
+  </section>
+
+  <section class="shop-sec shop-sec--plain" aria-labelledby="h-feed">
+    <div class="shop-sec__head">
+      <h2 class="shop-title" id="h-feed">Gợi ý hôm nay</h2>
+      <div class="seg" role="tablist" aria-label="Lọc gợi ý" id="feed-tabs"></div>
+    </div>
+    <div class="product-grid" id="feed-list"></div>
+    <div class="center"><button type="button" class="btn btn--outline" id="feed-more">Xem thêm</button></div>
+  </section>
+
+  <p class="legal-note">Website bán hàng do [TÊN PHÁP NHÂN] vận hành · Đã thông báo Bộ Công Thương: [SỐ / LINK XÁC NHẬN]</p>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/shop-data.js"></script>
+<script src="assets/js/pages/petshop.js"></script>
+</body>
+</html>

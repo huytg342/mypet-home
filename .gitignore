@@ -1,0 +1,19 @@
+# File rác do hệ điều hành tự tạo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Cài đặt riêng của trình soạn thảo trên từng máy
+.vscode/
+*.swp
+
+# File log
+*.log
+
+# Tài liệu nội bộ và dữ liệu công cụ AI
+docs/
+.kilo/
+.copilot/
+.claude/
+AGENTS.md
+CLAUDE.md

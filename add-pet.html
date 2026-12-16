@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thêm thú cưng – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+  <link rel="stylesheet" href="assets/css/profile.css">
+</head>
+<body data-page="profile">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<main id="main" class="container page-main" data-profile="add">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="account-profile.html#pets">Hồ sơ thú cưng</a> › <span aria-current="page">Thêm thú cưng</span></nav>
+
+  <div class="report-layout">
+    <form class="panel report" id="pet-form" novalidate>
+      <h1 class="report__title">Tạo hồ sơ thú cưng</h1>
+      <ol class="stepper stepper--green stepper--4" id="stepper">
+        <li><span>1</span>Loài</li><li><span>2</span>Thông tin</li><li><span>3</span>Sức khỏe</li><li><span>4</span>PetID</li>
+      </ol>
+
+      <!-- Bước 1: loài thú cưng -->
+      <fieldset class="rstep" id="species-step">
+        <div class="sp-grid"><label class="sp-card"><input type="radio" name="species" value="cho" data-hint="VD: Poodle, Phốc sóc, chó ta…" data-bg="#F4E3C8"><span class="sp-card__dot" style="background:#F4E3C8">CHÓ</span>Chó</label><label class="sp-card"><input type="radio" name="species" value="meo" data-hint="VD: Anh lông ngắn, mèo ta…" data-bg="#E6EEF8" checked><span class="sp-card__dot" style="background:#E6EEF8">MÈO</span>Mèo</label><label class="sp-card"><input type="radio" name="species" value="chim" data-hint="VD: Vẹt, chào mào…" data-bg="#FFF3D6"><span class="sp-card__dot" style="background:#FFF3D6">CHIM</span>Chim</label><label class="sp-card"><input type="radio" name="species" value="tho" data-hint="VD: Thỏ Hà Lan…" data-bg="#FBE7E1"><span class="sp-card__dot" style="background:#FBE7E1">THỎ</span>Thỏ</label><label class="sp-card"><input type="radio" name="species" value="ca" data-hint="VD: Cá vàng, cá betta…" data-bg="#E3F0F1"><span class="sp-card__dot" style="background:#E3F0F1">CÁ</span>Cá cảnh</label><label class="sp-card"><input type="radio" name="species" value="bosat" data-hint="" data-bg="#EAF5E4"><span class="sp-card__dot" style="background:#EAF5E4">BÒ SÁT</span>Bò sát</label><label class="sp-card"><input type="radio" name="species" value="khac" data-hint="" data-bg="#EDE6F5"><span class="sp-card__dot" style="background:#EDE6F5">?</span>Khác</label></div>
+        <div class="stack" id="wild-box" hidden>
+          <label class="field">Tên loài (tên thường gọi hoặc tên khoa học)<input name="wildName" placeholder="VD: rùa tai đỏ, trăn, sóc bay…"></label>
+          <div class="legal-box" role="note"><strong>Lưu ý pháp lý:</strong> một số loài động vật hoang dã thuộc danh mục nguy cấp, quý, hiếm được pháp luật bảo vệ; nuôi các loài này cần giấy tờ nguồn gốc hoặc giấy phép. MyPet sẽ đối chiếu tên loài bạn nhập và nhắc nếu loài cần giấy phép.</div>
+        </div>
+        <label class="field" id="breed-field">Giống
+          <input name="breed" id="breed-input" placeholder="VD: Anh lông ngắn, mèo ta…">
+          <span class="muted">Không rõ giống thì để trống hoặc ghi "Lai / không rõ".</span>
+        </label>
+      </fieldset>
+
+      <!-- Bước 2: thông tin cơ bản -->
+      <fieldset class="rstep" hidden>
+        <legend>Thông tin cơ bản</legend>
+        <label class="avatar-up" id="avatar-up"><input type="file" accept="image/*" id="avatar-input"><span>+ Ảnh đại diện</span></label>
+        <div class="grid-2">
+          <label class="field">Tên bé<input name="petName" required placeholder="VD: Bông"></label>
+          <label class="field">Giới tính
+            <select name="gender" required><option value="" selected disabled>Chọn giới tính</option><option>Đực</option><option>Cái</option><option>Chưa rõ</option></select>
+          </label>
+          <label class="field">Ngày sinh<input type="date" name="birth"></label>
+          <label class="field">Cân nặng (kg)<input name="weight" inputmode="decimal" placeholder="VD: 4,5"></label>
+          <label class="field">Màu lông<input name="color" placeholder="VD: trắng đốm nâu"></label>
+          <label class="field">Số microchip (nếu có)<input name="chip" inputmode="numeric" placeholder="15 chữ số"></label>
+        </div>
+        <label class="field">Đặc điểm nhận dạng<textarea name="marks" rows="3" placeholder="VD: tai trái cụp, đuôi ngắn, sợ tiếng xe máy"></textarea></label>
+      </fieldset>
+
+      <!-- Bước 3 (bỏ qua được) -->
+      <fieldset class="rstep" data-skippable hidden>
+        <legend>Sức khỏe</legend>
+        <div class="field"><span>Nhật ký tiêm &amp; phòng bệnh của bé <span class="muted">(chọn mục để ghi ngày)</span></span>
+          <div class="stack stack--sm"><div class="vac-row"><label class="check"><input type="checkbox" data-vac="rabies">Tiêm vắc xin dại</label><input type="date" aria-label="Ngày tiêm vắc xin dại" hidden></div><div class="vac-row"><label class="check"><input type="checkbox" data-vac="multi">Tiêm vắc xin phòng nhiều bệnh</label><input type="date" aria-label="Ngày tiêm vắc xin phòng nhiều bệnh" hidden></div><div class="vac-row"><label class="check"><input type="checkbox" data-vac="worm">Tẩy giun</label><input type="date" aria-label="Ngày tẩy giun" hidden></div><div class="vac-row"><label class="check"><input type="checkbox" data-vac="flea">Phòng ve, rận</label><input type="date" aria-label="Ngày phòng ve, rận" hidden></div></div>
+          <span class="muted">Có sổ tiêm? Chụp ảnh tải lên ở hồ sơ sau khi tạo, cơ sở thú y có thể xác nhận giúp bạn.</span>
+        </div>
+        <label class="field">Dị ứng, bệnh nền, thuốc đang dùng<textarea name="allergy" rows="2" placeholder="Để trống nếu không có"></textarea></label>
+      </fieldset>
+
+      <!-- Bước 4: định danh PetID -->
+      <fieldset class="rstep" hidden>
+        <legend>Định danh PetID</legend>
+        <div class="choice-grid choice-grid--2">
+          <label class="choice choice--text"><input type="radio" name="petid" value="now" checked><span><strong>Tạo mã PetID ngay</strong><em>Nhận mã định danh và trang hồ sơ có QR. Có thể xem lại trước khi thanh toán.</em></span></label>
+          <label class="choice choice--text"><input type="radio" name="petid" value="later"><span><strong>Để sau</strong><em>Vẫn lưu hồ sơ và nhắc lịch. Có thể đăng ký PetID bất cứ lúc nào.</em></span></label>
+        </div>
+        <div class="stack" id="tag-box">
+          <label class="check check--box"><input type="checkbox" name="tag" checked><span><strong>Đặt kèm thẻ đeo QR PetID</strong> · 89.000đ<br><span class="muted">Giao cùng đơn Petshop. Người nhặt được quét là liên hệ được bạn.</span></span></label>
+          <p class="muted">Mặc định người quét QR thấy tên, ảnh và ghi chú; số điện thoại của bạn được ẩn. Đổi được trong hồ sơ.</p>
+        </div>
+        <label class="check"><input type="checkbox" name="agree" required>Tôi xác nhận là chủ nuôi hoặc người được chủ nuôi đồng ý, và thông tin trên là đúng.</label>
+      </fieldset>
+
+      <div class="report__nav">
+        <button type="button" class="btn btn--outline" id="btn-back">← Quay lại</button>
+        <span class="grow"></span>
+        <button type="button" class="btn-link" id="btn-skip" hidden>Bỏ qua bước này</button>
+        <button type="button" class="btn btn--primary" id="btn-next">Tiếp tục →</button>
+        <button type="submit" class="btn btn--primary" id="btn-submit" disabled>Tạo hồ sơ</button>
+      </div>
+    </form>
+
+    <section class="panel report-done" id="report-done" hidden>
+      <span class="done-icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-check"/></svg></span>
+      <h1 tabindex="-1">Đã tạo hồ sơ cho <span id="done-name">thú cưng</span></h1>
+      <p id="done-text"></p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="pet-profile.html">Xem hồ sơ</a>
+        <a class="btn btn--outline" href="account-profile.html#pets">Về danh sách thú cưng</a>
+      </div>
+    </section>
+
+    <aside class="report-aside" id="report-aside" aria-label="Xem trước hồ sơ">
+      <div class="panel preview">
+        <span class="muted"><strong>XEM TRƯỚC HỒ SƠ</strong></span>
+        <div class="pv-pet"><span class="pv-pet__img ph" id="pv-img">Ảnh</span><span><strong id="pv-name">Chưa nhập tên bé</strong><span id="pv-info"></span></span></div>
+        <div class="pv-id"><span class="pv-id__qr">QR</span><span><strong>MYPET ID</strong><span id="pv-id"></span></span></div>
+        <div class="progress"><div class="row-between"><span class="muted">Hồ sơ hoàn thiện</span><strong id="pv-progress">25%</strong></div><span class="progress__bar"><span id="pv-bar" style="width:25%"></span></span></div>
+      </div>
+      <p class="privacy-note"><strong>Thông tin của bạn được bảo vệ.</strong> Hồ sơ sức khỏe không công khai. Trang hiện khi quét QR chỉ có những mục bạn cho phép.</p>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/profile.js"></script>
+</body>
+</html>

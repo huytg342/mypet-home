@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chi tiết chiến dịch – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/campaign.css">
+</head>
+<body data-page="congdong">
+<div id="site-header"></div>
+<main id="main" class="container page-main" data-campaign-detail>
+  <nav class="breadcrumb" aria-label="Đường dẫn">
+    <a href="index.html">Trang chủ</a> › <a href="campaign.html">Chiến dịch</a> › <span aria-current="page" id="campaign-crumb">Chi tiết chiến dịch</span>
+  </nav>
+  <div id="campaign-detail"></div>
+  <section class="panel empty-state" id="campaign-missing" hidden>
+    <strong>Không tìm thấy chiến dịch</strong>
+    <p class="muted">Chiến dịch có thể đã kết thúc hoặc liên kết đã cũ.</p>
+    <a class="btn btn--primary btn--sm" href="campaign.html">Xem chiến dịch khác</a>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/campaign.js"></script>
+</body>
+</html>

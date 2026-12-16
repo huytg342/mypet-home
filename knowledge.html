@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiến thức chăm sóc thú cưng – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="knowledge">
+<div id="site-header"></div>
+
+<main id="main" class="page-main">
+  <section class="container knowledge-hero">
+    <span class="eyebrow">KIẾN THỨC MYPET</span>
+    <h1>Chăm thú cưng dễ dàng hơn</h1>
+    <p>Chọn chủ đề phù hợp để đọc hướng dẫn chăm sóc, dinh dưỡng và sức khỏe.</p>
+  </section>
+
+  <section class="container knowledge-browser" aria-label="Tìm kiếm và lọc bài viết">
+    <div class="knowledge-toolbar">
+      <div class="knowledge-search">
+        <label class="visually-hidden" for="knowledge-search-input">Tìm trong tiêu đề và nội dung</label>
+        <input type="search" id="knowledge-search-input" placeholder="Tìm bài viết, chủ đề...">
+      </div>
+      <button type="button" class="btn btn--outline knowledge-advanced-toggle" id="knowledge-advanced-toggle" aria-expanded="false" aria-controls="knowledge-advanced">
+        Bộ lọc nâng cao <span aria-hidden="true">⌄</span>
+      </button>
+    </div>
+
+    <section class="knowledge-tag-filter" aria-labelledby="knowledge-tag-heading">
+      <div class="knowledge-tag-filter__heading">
+        <div class="knowledge-section-heading">
+          <h2 id="knowledge-tag-heading">Chủ đề</h2>
+          <p>Chọn nhiều tag để mở rộng kết quả. Mặc định khớp một trong các tag.</p>
+        </div>
+        <button type="button" class="btn btn--outline knowledge-tag-toggle" id="knowledge-tag-toggle" aria-expanded="false" aria-controls="knowledge-tag-picker">
+          Chọn tag <span class="knowledge-tag-toggle__count" id="knowledge-tag-count">0</span><span aria-hidden="true">⌄</span>
+        </button>
+      </div>
+      <div class="knowledge-selected-tags" id="knowledge-selected-tags" aria-label="Tag đã chọn"></div>
+      <div class="knowledge-tag-picker" id="knowledge-tag-picker" hidden>
+        <label class="visually-hidden" for="knowledge-tag-search">Tìm tag</label>
+        <input class="knowledge-tag-search" type="search" id="knowledge-tag-search" placeholder="Tìm tag...">
+        <div class="knowledge-chips" id="knowledge-chips" role="group" aria-label="Tag bài viết"></div>
+        <p class="knowledge-tag-empty" id="knowledge-tag-empty" role="status" hidden>Không tìm thấy tag phù hợp.</p>
+      </div>
+    </section>
+
+    <section class="knowledge-advanced" id="knowledge-advanced" aria-label="Bộ lọc nâng cao" hidden>
+      <header class="knowledge-advanced__header">
+        <div>
+          <h2>Tùy chọn nâng cao</h2>
+          <p>Kết hợp các tiêu chí để thu hẹp danh sách bài viết.</p>
+        </div>
+      </header>
+      <div class="knowledge-advanced__search-option">
+        <div>
+          <h3>Khớp chính xác cụm từ</h3>
+          <p id="knowledge-exact-help">Chỉ tìm bài viết có nguyên cụm từ theo đúng thứ tự bạn nhập. Nhập từ khóa trước khi bật.</p>
+        </div>
+        <button type="button" class="knowledge-exact" id="knowledge-exact" aria-label="Khớp chính xác cụm từ" aria-pressed="false" aria-describedby="knowledge-exact-help" disabled>
+          <span class="knowledge-exact__switch" aria-hidden="true"><span></span></span>
+          <span class="knowledge-exact__state">Tắt</span>
+        </button>
+      </div>
+      <div class="knowledge-advanced__grid">
+        <div class="knowledge-filter-field">
+          <label for="knowledge-time">Thời gian đăng</label>
+          <select id="knowledge-time">
+            <option value="all">Tất cả thời gian</option>
+            <option value="7d">7 ngày qua</option>
+            <option value="30d">30 ngày qua</option>
+            <option value="year">Năm nay</option>
+            <option value="custom">Khoảng ngày tùy chỉnh</option>
+          </select>
+        </div>
+        <div class="knowledge-filter-field">
+          <label for="knowledge-author">Tác giả</label>
+          <select id="knowledge-author">
+            <option value="">Tất cả tác giả</option>
+          </select>
+        </div>
+        <div class="knowledge-filter-field">
+          <label for="knowledge-tag-mode">Kết hợp tag</label>
+          <select id="knowledge-tag-mode">
+            <option value="OR">Khớp một tag (OR)</option>
+            <option value="AND">Khớp tất cả tag (AND)</option>
+          </select>
+        </div>
+        <div class="knowledge-filter-field">
+          <label for="knowledge-scope">Phạm vi tìm kiếm</label>
+          <select id="knowledge-scope">
+            <option value="all">Tiêu đề và nội dung</option>
+            <option value="title">Chỉ tiêu đề</option>
+          </select>
+        </div>
+      </div>
+      <div class="knowledge-date-range" id="knowledge-date-range" hidden>
+        <div class="knowledge-filter-field">
+          <label for="knowledge-date-from">Từ ngày</label>
+          <input type="date" id="knowledge-date-from">
+        </div>
+        <div class="knowledge-filter-field">
+          <label for="knowledge-date-to">Đến ngày</label>
+          <input type="date" id="knowledge-date-to">
+        </div>
+        <p id="knowledge-date-error" class="knowledge-date-error" role="status" hidden></p>
+      </div>
+    </section>
+
+    <section class="knowledge-active-filters" id="knowledge-active-filters" aria-label="Bộ lọc đang áp dụng" hidden>
+      <div class="knowledge-active-filters__chips" id="knowledge-active-chips"></div>
+      <button type="button" class="knowledge-clear-all" id="knowledge-clear-all">Xóa tất cả bộ lọc</button>
+    </section>
+
+    <section class="knowledge-results" aria-label="Danh sách bài viết">
+      <header class="knowledge-results__heading">
+        <h2>Bài viết</h2>
+        <div class="knowledge-results__controls">
+          <p id="knowledge-result-count" aria-live="polite"></p>
+          <label for="knowledge-sort">Sắp xếp</label>
+          <select id="knowledge-sort">
+            <option value="newest">Mới nhất</option>
+            <option value="oldest">Cũ nhất</option>
+          </select>
+        </div>
+      </header>
+      <div class="knowledge-grid card-grid" id="knowledge-grid"></div>
+    </section>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/knowledge.js"></script>
+</body>
+</html>

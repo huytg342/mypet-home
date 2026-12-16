@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Báo mất thú cưng – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+</head>
+<body data-page="lost">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<main id="main" class="container page-main">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="lost.html">Thất lạc &amp; tìm thấy</a> › <span aria-current="page">Báo mất thú cưng</span></nav>
+
+  <div class="report-layout">
+    <form class="panel report" id="report-form" novalidate>
+      <h1 class="report__title">Báo mất thú cưng</h1>
+      <ol class="stepper" id="stepper">
+        <li><span>1</span>Chọn bé</li><li><span>2</span>Nơi và lúc mất</li><li><span>3</span>Đặc điểm và ảnh</li><li><span>4</span>Liên hệ và thông báo</li>
+      </ol>
+
+      <!-- Bước 1 -->
+      <fieldset class="rstep">
+        <legend>Bé nào bị mất?</legend>
+        <div class="choice-grid" id="pet-choices">
+          <label class="choice"><input type="radio" name="pet" value="milo" checked><span class="choice__img ph" style="background:#F4E9D8">Ảnh</span><span><strong>Milo</strong><em>Chó · Golden Retriever · 2 tuổi 3 tháng</em></span></label>
+          <label class="choice"><input type="radio" name="pet" value="other"><span class="choice__img ph">+</span><span><strong>Tên bé khác</strong><em>Bé có hồ sơ khác</em></span></label>
+          <label class="choice"><input type="radio" name="pet" value="none"><span class="choice__img ph">?</span><span><strong>Bé chưa có hồ sơ</strong><em>Nhập thông tin mới</em></span></label>
+        </div>
+        <div class="grid-2" id="new-pet" hidden>
+          <label class="field">Tên bé<input name="petName" placeholder="VD: Bông"></label>
+          <label class="field">Loài<select name="species"><option>Chó</option><option>Mèo</option><option>Khác</option></select></label>
+        </div>
+        <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg> Chọn bé có hồ sơ: ảnh, giống, màu lông và mã PetID được điền sẵn.</p>
+      </fieldset>
+
+      <!-- Bước 2 -->
+      <fieldset class="rstep" hidden>
+        <legend>Bé mất ở đâu, lúc nào?</legend>
+        <label class="field">Nơi thấy bé lần cuối<input name="place" required placeholder="VD: Công viên Cầu Giấy, cổng phía đường Duy Tân"></label>
+        <div class="map-box ph">Bản đồ: kéo ghim đến nơi bé mất (cần Google Maps / Leaflet)</div>
+        <div class="grid-2">
+          <label class="field">Ngày<input type="date" name="lostDate" required></label>
+          <label class="field">Giờ (gần đúng)<input type="time" name="lostTime"></label>
+        </div>
+        <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> Tin chỉ hiện vị trí gần đúng (phường/quận), không hiện địa chỉ nhà bạn.</p>
+      </fieldset>
+
+      <!-- Bước 3 -->
+      <fieldset class="rstep" hidden>
+        <legend>Đặc điểm nhận dạng</legend>
+        <div class="traits" id="traits"></div>
+        <label class="field">Mô tả thêm<textarea name="desc" rows="4" placeholder="VD: Vết trắng ở chân trái, sợ tiếng xe máy, nghe tên sẽ quay lại"></textarea></label>
+        <div class="field"><span>Lúc mất bé đang đeo</span>
+          <div class="check-row">
+            <label class="check"><input type="checkbox" name="wear" value="Vòng cổ" checked>Vòng cổ</label>
+            <label class="check"><input type="checkbox" name="wear" value="Thẻ PetID" checked>Thẻ PetID</label>
+            <label class="check"><input type="checkbox" name="wear" value="Áo">Áo</label>
+            <label class="check"><input type="checkbox" name="wear" value="Dây dắt">Dây dắt</label>
+          </div>
+        </div>
+        <label class="upload"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-paw"/></svg><strong>Thêm ảnh rõ mặt và toàn thân</strong><span class="muted" id="photo-note">Chưa chọn ảnh</span><input type="file" id="photos" accept="image/*" multiple></label>
+      </fieldset>
+
+      <!-- Bước 4 -->
+      <fieldset class="rstep" hidden>
+        <legend>Liên hệ và gửi thông báo</legend>
+        <div class="grid-2">
+          <label class="field">Số điện thoại<input type="tel" name="phone" required placeholder="09xx xxx xxx" pattern="[0-9 +]{9,14}"></label>
+          <label class="field">Email<input type="email" name="email" placeholder="ban@email.com"></label>
+        </div>
+        <div class="field"><span>Người khác có thể liên hệ bạn qua</span>
+          <div class="channel-grid">
+            <label class="channel"><input type="checkbox" name="channel" value="call" checked><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><strong>Gọi điện thoại</strong></label>
+            <label class="channel"><input type="checkbox" name="channel" value="sms" checked><svg class="icon" aria-hidden="true"><use href="#i-sms"/></svg><strong>Tin nhắn SMS</strong></label>
+            <label class="channel"><input type="checkbox" name="channel" value="email"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><strong>Email</strong></label>
+          </div>
+        </div>
+        <label class="switch-row"><input type="checkbox" name="hideContact" checked><span><strong>Ẩn số điện thoại và email trong tin (khuyên dùng)</strong><em>Người khác liên hệ qua MyPet, MyPet chuyển tiếp cho bạn.</em></span></label>
+        <div class="field"><span>Nhận tin báo khi có người thấy bé qua</span>
+          <div class="check-row">
+            <label class="check"><input type="checkbox" name="notify" value="sms" checked>SMS</label>
+            <label class="check"><input type="checkbox" name="notify" value="email" checked>Email</label>
+            <label class="check"><input type="checkbox" name="notify" value="app" checked>Thông báo trong app</label>
+          </div>
+        </div>
+        <div class="field"><span>Gửi thông báo cho người dùng MyPet trong bán kính</span>
+          <div class="seg" id="radius"><button type="button" class="seg__btn" data-km="2" aria-pressed="false">2 km</button><button type="button" class="seg__btn" data-km="5" aria-pressed="true">5 km</button><button type="button" class="seg__btn" data-km="10" aria-pressed="false">10 km</button></div>
+          <input type="hidden" name="radius" value="5">
+        </div>
+        <label class="switch-row"><input type="checkbox" name="reward" id="reward-on"><span><strong>Có tiền thưởng cho người tìm thấy</strong><em>Không bắt buộc</em></span></label>
+        <div class="warn" id="reward-box" hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg><span>Chỉ trả thưởng khi đã gặp và nhận lại bé. Không chuyển tiền trước cho bất kỳ ai.</span></div>
+        <label class="check"><input type="checkbox" name="consent" required>Tôi xác nhận thông tin là đúng và đồng ý với Quy định đăng tin của MyPet.</label>
+      </fieldset>
+
+      <div class="report__nav">
+        <button type="button" class="btn btn--outline" id="btn-back">← Quay lại</button>
+        <span class="grow"></span>
+        <button type="button" class="btn btn--primary" id="btn-next">Tiếp tục →</button>
+        <button type="submit" class="btn btn--danger" id="btn-submit">Đăng tin báo mất</button>
+      </div>
+    </form>
+
+    <!-- Màn hình thành công -->
+    <section class="panel report-done" id="report-done" hidden>
+      <span class="done-icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-check"/></svg></span>
+      <h1 tabindex="-1">Đã đăng tin báo mất</h1>
+      <p>Bản demo: chưa gửi thông báo thật. Bản thật sẽ gửi cho người dùng MyPet trong bán kính bạn chọn và nhắn bạn khi có người thấy bé.</p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="lost-detail.html?id=1">Xem tin của bạn</a>
+        <a class="btn btn--outline" href="lost.html">Về trang Thất lạc</a>
+      </div>
+    </section>
+
+    <aside class="report-aside" id="report-aside" aria-label="Xem trước tin">
+      <div class="panel preview">
+        <span class="muted">Xem trước tin</span>
+        <div class="preview__img ph" style="background:#F4E9D8">Ảnh bé<span class="st st--lost">Bé bị mất</span></div>
+        <strong class="preview__name" id="pv-name"></strong>
+        <dl>
+          <dt>Nơi mất</dt><dd id="pv-place"></dd>
+          <dt>Thời gian</dt><dd id="pv-time"></dd>
+          <dt>Đặc điểm</dt><dd id="pv-desc"></dd>
+          <dt>Liên hệ</dt><dd id="pv-contact"></dd>
+        </dl>
+        <p class="muted" id="pv-radius"></p>
+        <p class="ptag ptag--orange" id="pv-reward" hidden>Có tiền thưởng</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/lost-data.js"></script>
+<script src="assets/js/pages/lost.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký nhận nuôi – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+  <link rel="stylesheet" href="assets/css/profile.css">
+</head>
+<body data-page="congdong">
+
+<div id="site-header"></div>
+
+<main id="main" class="container page-main" data-adoption-apply>
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="adoption.html">Nhận nuôi</a> › <span aria-current="page">Đăng ký nhận nuôi</span></nav>
+  <h1 class="page-title">Đơn đăng ký nhận nuôi</h1>
+
+  <div class="report-layout">
+    <form class="panel report" id="adoption-apply-form" novalidate>
+      <h1 class="report__title">Form Apply – Người xin nhận nuôi</h1>
+      <ol class="stepper stepper--green stepper--3" id="stepper">
+        <li><span>1</span>Cá nhân &amp; chỗ ở</li><li><span>2</span>Tài chính &amp; an toàn</li><li><span>3</span>Kế hoạch &amp; cam kết</li>
+      </ol>
+
+      <!-- Bước 1: Cá nhân & chỗ ở -->
+      <fieldset class="rstep" id="apply-step-1">
+        <legend>Thông tin cá nhân &amp; liên hệ</legend>
+        <div class="grid-2">
+          <label class="field">Họ và tên<input name="ownerName" required readonly value="" placeholder="VD: Nguyễn Văn An"></label>
+          <label class="field">Số điện thoại<input name="ownerPhone" type="tel" required readonly value="" placeholder="0912 345 678"></label>
+          <label class="field">Email<input type="email" name="ownerEmail" required placeholder="ten@email.com"></label>
+          <label class="field">Năm sinh<input type="number" name="dob" required min="1950" max="2010" placeholder="VD: 1995"></label>
+          <label class="field">Khu vực sinh sống<input name="area" required placeholder="VD: Hà Nội, Quận Cầu Giấy"></label>
+        </div>
+      </fieldset>
+
+      <!-- Bước 2: Tài chính & an toàn -->
+      <fieldset class="rstep" hidden id="apply-step-2">
+        <legend>Công việc, tài chính &amp; điều kiện chỗ ở</legend>
+        <div class="grid-2">
+          <label class="field">Tình trạng công việc<input name="job" required placeholder="VD: Đang đi làm, Sinh viên, Làm tự do"></label>
+          <label class="field">Khả năng chi trả/tháng<input name="income" required placeholder="VD: Dưới 5 triệu, 5-10 triệu, Trên 10 triệu"></label>
+          <label class="field">Loại nhà ở
+            <select name="houseType" required>
+              <option value="" selected disabled>Chọn</option>
+              <option>Nhà riêng</option>
+              <option>Chung cư</option>
+              <option>Phòng trọ</option>
+              <option>Khác</option>
+            </select>
+          </label>
+          <label class="field">Tình trạng nhà ở
+            <select name="houseStatus" required>
+              <option value="" selected disabled>Chọn</option>
+              <option>Chủ nhà</option>
+              <option>Thuê</option>
+            </select>
+          </label>
+          <label class="field">Chủ nhà/ban quản lý đồng ý nuôi
+            <select name="landlordConsent" required>
+              <option value="" selected disabled>Chọn</option>
+              <option>Đã đồng ý</option>
+              <option>Chưa có nhà thuê / Chủ nhà</option>
+              <option>Chưa kiểm tra</option>
+            </select>
+          </label>
+          <label class="field">Tất cả thành viên gia đình đồng ý
+            <select name="familyConsent" required>
+              <option value="" selected disabled>Chọn</option>
+              <option>Đã đồng ý</option>
+              <option>Đang thuyết phục</option>
+              <option>Chưa có gia đình</option>
+            </select>
+          </label>
+          <label class="field">Biện pháp an toàn
+            <select name="safetyMeasure" required>
+              <option value="" selected disabled>Chọn</option>
+              <option>Có lưới an toàn ban công/cửa sổ (mèo)</option>
+              <option>Có cổng/sân rào kín (chó)</option>
+              <option>Cả hai (lưới + cổng)</option>
+              <option>Chưa có, sắp lắp đặt</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- Bước 3: Kế hoạch & cam kết -->
+      <fieldset class="rstep" hidden id="apply-step-3">
+        <legend>Kế hoạch chăm sóc &amp; cam kết trách nhiệm</legend>
+        <label class="field">Thời gian ở nhà một mình/ngày<input name="aloneTime" required placeholder="VD: 4-6 giờ"></label>
+        <label class="field">Phương án khi đi công tác/du lịch<textarea name="travelPlan" rows="2" required placeholder="VD: Để bé ở nhà nhờ, đưa đến khách sạn thú cưng"></textarea></label>
+        <label class="field">Xử lý khi bé đi vệ sinh sai chỗ/nghịch phá<textarea name="behaviorPlan" rows="2" required placeholder="VD: Huấn luyện dịu nhẹ, không bắt nạt"></textarea></label>
+        <label class="field">Lời nhắn cho bên cho nuôi<textarea name="message" rows="2" placeholder="Tại sao bạn muốn đón bé này?"></textarea></label>
+        <label class="field">Ảnh/clip không gian nuôi (tùy chọn)<input type="url" name="photoUrl" placeholder="Link ảnh/góc sinh hoạt"></label>
+        <label class="field">Hồ sơ PetID của bé đang nuôi (nếu có)<input type="url" name="petIdLink" placeholder="Link hồ sơ PetID trên MyPet"></label>
+        <label class="field">Mạng xã hội cá nhân (tùy chọn)<input type="url" name="socialLink" placeholder="Facebook/Zalo"></label>
+        <div class="check-group">
+          <label class="check"><input type="checkbox" name="agreeCare" required>Cam kết nuôi dưỡng, chăm sóc y tế đầy đủ; không bỏ rơi, không buôn bán, không tự ý chuyển nhượng.</label>
+          <label class="check"><input type="checkbox" name="agreeNeuter" required>Cam kết triệt sản đúng độ tuổi khuyến nghị (nếu chưa triệt sản).</label>
+          <label class="check"><input type="checkbox" name="agreeUpdate" required>Đồng ý giữ liên lạc và cập nhật tình hình định kỳ trong 3 tháng đầu.</label>
+        </div>
+      </fieldset>
+
+      <div class="report__nav">
+        <button type="button" class="btn btn--outline" id="btn-back">← Quay lại</button>
+        <span class="grow"></span>
+        <button type="button" class="btn btn--primary" id="btn-next">Tiếp tục →</button>
+        <button type="submit" class="btn btn--primary" id="btn-submit" disabled>Gửi đơn đăng ký</button>
+      </div>
+    </form>
+
+    <section class="panel report-done" id="report-done" hidden>
+      <span class="done-icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-check"/></svg></span>
+      <h1 tabindex="-1">Đã gửi đơn nhận nuôi cho <span id="done-name">thú cưng</span></h1>
+      <p id="done-text"></p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="adoption.html">Xem bé khác</a>
+        <a class="btn btn--outline" href="index.html">Về trang chủ</a>
+      </div>
+    </section>
+
+    <aside class="report-aside" id="report-aside" aria-label="Thông tin bé">
+      <div class="panel preview">
+        <span class="muted"><strong>THÔNG TIN BÉ</strong></span>
+        <div class="pv-pet"><span class="pv-pet__img ph" id="pet-info-img">🐾</span><span><strong id="pet-info-name">Chưa chọn bé</strong><span id="pet-info-species"></span></span></div>
+        <p class="muted">Đơn của bạn sẽ được gửi trực tiếp đến bên cho nuôi của bé này.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/adoption.js"></script>
+</body>
+</html>

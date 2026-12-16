@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập mạng xã hội – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
+</head>
+<body class="auth-body" data-auth="social">
+<main class="auth" id="main">
+  <a class="auth-logo" href="index.html" aria-label="MyPet – Trang chủ">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="9" r="2.2"/><circle cx="10" cy="5.5" r="2.2"/><circle cx="14" cy="5.5" r="2.2"/><circle cx="18" cy="9" r="2.2"/><path d="M12 10.5c-3 0-6 3.6-6 6.3 0 1.9 1.5 2.7 3 2.7 1.3 0 2-.7 3-.7s1.7.7 3 .7c1.5 0 3-.8 3-2.7 0-2.7-3-6.3-6-6.3z"/></svg>
+    <span>MyPet</span>
+  </a>
+  <section class="auth-card" id="social-card">
+    <span class="eyebrow">ĐĂNG NHẬP MẠNG XÃ HỘI</span>
+    <h1 class="auth-title" id="social-title">Tiếp tục với mạng xã hội</h1>
+    <p class="auth-sub" id="social-desc">Bạn đang được chuyển sang bước xác nhận minh họa.</p>
+    <div class="done" id="social-confirm" hidden>
+      <span class="done__icon" aria-hidden="true">✓</span>
+      <h2 tabindex="-1" id="social-confirm-title"></h2>
+      <p id="social-confirm-text"></p>
+      <p class="f-error" id="social-error" role="alert"></p>
+      <div class="auth-form">
+        <button type="button" class="btn btn--primary btn-block" id="social-continue">Tiếp tục vào MyPet</button>
+        <a class="btn-line" href="login.html">Quay lại đăng nhập</a>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/pages/auth.js"></script>
+</body>
+</html>

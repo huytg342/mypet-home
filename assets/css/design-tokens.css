@@ -1,0 +1,110 @@
+/* =========================================================
+   MyPet UI/UX proposal - shared design foundation
+   Area styles may use these tokens. Values remain intentionally
+   CSS-only; runtime and backend integration are outside this phase.
+   ========================================================= */
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+
+  --touch-target: 44px;
+  --control-height: 46px;
+  --control-height-sm: 40px;
+
+  --state-error: #B42318;
+  --state-error-bg: #FFF1EC;
+  --state-success: #05603C;
+  --state-success-bg: #ECFAF4;
+  --state-warning: #7A3E00;
+  --state-warning-bg: #FFF4E5;
+  --state-info: #0E2E5C;
+  --state-info-bg: #EEF3FA;
+  --state-disabled: #9AAABC;
+  --state-disabled-bg: #F2F6F9;
+
+  --focus-ring: 3px solid #2F6FEB;
+  --focus-ring-soft: 3px solid #9ED9BF;
+  --motion-fast: 150ms;
+  --motion-normal: 300ms;
+  --ease-standard: ease;
+
+  --z-header: 50;
+  --z-backdrop: 40;
+  --z-dialog: 100;
+  --z-toast: 110;
+}
+
+/* Shared state presentation for future component adoption. */
+.is-disabled,
+[aria-disabled="true"] {
+  color: var(--muted);
+  background: var(--state-disabled-bg);
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.state-error {
+  color: var(--state-error);
+  background: var(--state-error-bg);
+  border: 1px solid #F3B7A6;
+}
+
+.state-success {
+  color: var(--state-success);
+  background: var(--state-success-bg);
+  border: 1px solid #CBEBDC;
+}
+
+.state-warning {
+  color: var(--state-warning);
+  background: var(--state-warning-bg);
+  border: 1px solid #F2D09F;
+}
+
+.state-info {
+  color: var(--state-info);
+  background: var(--state-info-bg);
+  border: 1px solid #CFDAE4;
+}
+
+.demo-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 1px dashed var(--state-info);
+  border-radius: 999px;
+  color: var(--state-info);
+  background: var(--state-info-bg);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

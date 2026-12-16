@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hồ sơ Milo – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+  <link rel="stylesheet" href="assets/css/profile.css">
+</head>
+<body data-page="profile">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<main id="main" class="container page-main" data-profile="detail">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="account-profile.html#pets">Hồ sơ thú cưng</a> › <span aria-current="page" id="pet-detail-breadcrumb">Milo</span></nav>
+
+  <div class="empty-state" id="pet-missing" hidden>
+    <strong>Không tìm thấy hồ sơ thú cưng</strong>
+    <p class="muted">Liên kết có thể đã cũ. Hãy quay lại danh sách thú cưng của bạn.</p>
+    <a class="btn btn--primary btn--sm" href="account-profile.html#pets">Về danh sách thú cưng</a>
+  </div>
+
+  <section class="panel pet-head">
+    <div class="pet-head__photo ph" id="pet-detail-photo">Ảnh Milo</div>
+    <div class="pet-head__info">
+      <div class="badge-row"><span class="tag tag--mint" id="pet-id-badge">✓ PetID đã kích hoạt</span><span class="tag tag--grey">Cập nhật 10/11/2026</span></div>
+      <h1 id="pet-detail-name">Milo</h1>
+      <p class="pet-head__kind" id="pet-detail-kind">Chó · Golden Retriever · Lông vàng</p>
+      <div class="stat-grid">
+        <div><span>Giới tính</span><strong data-pet-detail-sex>Đực</strong></div>
+        <div><span>Tuổi</span><strong id="pet-detail-age">2 tuổi 3 tháng</strong></div>
+        <div><span>Cân nặng</span><strong data-pet-detail-weight>28 kg</strong></div>
+        <div><span>Tiêm phòng</span><strong id="pet-vaccine-summary">1 sắp đến hạn</strong></div>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--navy btn--sm" href="add-pet.html">Sửa hồ sơ</a>
+        <button type="button" class="btn btn--outline btn--sm" id="share-toggle" aria-expanded="false" aria-controls="share-box">Chia sẻ với bác sĩ</button>
+        <a class="btn btn--sm btn--soft-orange" href="lost-report.html" id="pet-report-lost">Báo mất Milo</a>
+      </div>
+      <div class="share-box" id="share-box" hidden>
+        <span>Tạo link xem hồ sơ sức khỏe <strong>trong 24 giờ</strong>. Bác sĩ chỉ xem, không sửa được.</span>
+        <button type="button" class="btn btn--primary btn--sm" id="share-copy">Tạo và sao chép link</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="layout-2col">
+    <div class="layout-2col__main stack">
+      <section class="panel tabs-card">
+        <div class="tabs-line" role="tablist" aria-label="Hồ sơ Milo" id="pet-tabs"><button type="button" role="tab" id="t-ov" aria-controls="p-ov" aria-selected="true">Tổng quan</button><button type="button" role="tab" id="t-vac" aria-controls="p-vac" aria-selected="false" tabindex="-1">Tiêm phòng &amp; tẩy giun</button><button type="button" role="tab" id="t-visit" aria-controls="p-visit" aria-selected="false" tabindex="-1">Lịch sử khám</button><button type="button" role="tab" id="t-weight" aria-controls="p-weight" aria-selected="false" tabindex="-1">Cân nặng</button><button type="button" role="tab" id="t-docs" aria-controls="p-docs" aria-selected="false" tabindex="-1">Giấy tờ</button></div>
+
+        <div class="tab-panel" role="tabpanel" id="p-ov" aria-labelledby="t-ov">
+          <dl class="info-dl info-dl--wide">
+            <dt>Loài</dt><dd id="pet-detail-species">Chó</dd>
+            <dt>Giống</dt><dd id="pet-detail-breed">Golden Retriever</dd>
+            <dt>Giới tính</dt><dd data-pet-detail-sex>Đực</dd>
+            <dt>Ngày sinh</dt><dd id="pet-detail-birth">15/09/2024 · 2 tuổi 3 tháng</dd>
+            <dt>Cân nặng</dt><dd data-pet-detail-weight>28 kg</dd>
+            <dt>Màu lông</dt><dd id="pet-detail-color">Vàng kem</dd>
+            <dt>Số microchip</dt><dd id="pet-detail-chip">Chưa cập nhật</dd>
+            <dt>Đặc điểm nhận dạng</dt><dd id="pet-detail-marks">Đốm trắng ở ngực, tai chảy xệ</dd>
+            <dt>Dị ứng, bệnh nền, thuốc đang dùng</dt><dd>Chưa ghi nhận dị ứng hoặc bệnh nền</dd>
+          </dl>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="p-vac" aria-labelledby="t-vac" hidden>
+          <div class="row-between"><span class="muted">Dấu ✓ xanh: do cơ sở thú y xác nhận · còn lại do chủ nuôi tự ghi</span><button type="button" class="btn btn--outline btn--sm" id="add-vaccine-toggle" aria-expanded="false" aria-controls="add-vaccine-form">+ Thêm mũi tiêm</button></div>
+          <form class="vaccination-form panel" id="add-vaccine-form" hidden>
+            <div class="grid-2">
+              <label class="field">Loại mũi tiêm
+                <select name="name" required>
+                  <option value="">Chọn loại vắc xin</option>
+                  <option>Vắc xin dại</option>
+                  <option>Vắc xin phòng nhiều bệnh</option>
+                  <option>Tẩy giun</option>
+                  <option>Phòng ve, rận</option>
+                  <option>Vắc xin khác</option>
+                </select>
+              </label>
+              <label class="field">Ngày thực hiện<input type="date" name="date" required></label>
+            </div>
+            <label class="field">Nơi thực hiện<input name="place" placeholder="VD: Tự làm tại nhà hoặc tên cơ sở"></label>
+            <p class="f-error" id="add-vaccine-error" role="alert"></p>
+            <div class="btn-row">
+              <button type="submit" class="btn btn--primary btn--sm">Lưu mũi tiêm</button>
+              <button type="button" class="btn btn--outline btn--sm" id="add-vaccine-cancel">Hủy</button>
+            </div>
+          </form>
+          <div class="table-wrap"><table class="vac-table">
+            <thead><tr><th scope="col">Loại</th><th scope="col">Ngày</th><th scope="col">Hạn nhắc lại</th><th scope="col">Nơi thực hiện</th><th scope="col">Trạng thái</th></tr></thead>
+            <tbody id="vac-body"></tbody>
+          </table></div>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="p-visit" aria-labelledby="t-visit" hidden>
+          <ol class="visit-list" id="visit-list"></ol>
+        </div>
+
+        <div class="tab-panel weight" role="tabpanel" id="p-weight" aria-labelledby="t-weight" hidden>
+          <figure class="weight__chart">
+            <figcaption><strong>Cân nặng 6 tháng gần nhất</strong> (kg, số liệu mẫu)</figcaption>
+            <p class="muted" id="weight-empty" hidden>Chưa có dữ liệu cân nặng.</p>
+            <div class="bars" id="weight-bars"></div>
+            <div class="bar-labels" id="weight-labels" aria-hidden="true"></div>
+          </figure>
+          <form class="weight__form" id="weight-form">
+            <label class="field">Ghi cân nặng hôm nay (kg)
+              <span class="lookup__row"><input id="weight-input" inputmode="decimal" placeholder="VD: 28,2"><button type="submit" class="btn btn--primary">Lưu</button></span>
+            </label>
+            <span class="f-msg" id="weight-msg" role="status"></span>
+            <p class="note">Cân nặng phù hợp tùy giống, tuổi và thể trạng. Hỏi bác sĩ thú y nếu bé tăng hoặc giảm cân nhanh.</p>
+          </form>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="p-docs" aria-labelledby="t-docs" hidden>
+          <div class="doc-grid" id="doc-grid">
+            <label class="doc-add"><input type="file" accept="image/*,application/pdf" id="doc-input"><strong>+ Tải giấy tờ lên</strong><span class="muted">Ảnh hoặc PDF</span></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel todo" aria-labelledby="h-todo">
+        <div class="todo__head">
+          <h2 id="h-todo">Việc sắp tới <span class="muted">· <span id="todo-left">0</span> việc chưa xong</span></h2>
+        </div>
+        <ul class="todo__list" id="todo-list"></ul>
+      </section>
+    </div>
+
+    <aside class="layout-2col__side stack">
+      <div class="panel side-card">
+        <h2>Làm nhanh</h2>
+        <a class="quick-row" href="vet-booking.html?pet=milo" id="pet-quick-booking"><span class="quick-row__tag" style="background:#E8EEF5;color:#0E2E5C">KHÁM</span><span><strong>Đặt lịch khám</strong><em>Chọn cơ sở thú y gần bạn</em></span></a>
+        <a class="quick-row" href="petshop.html" id="pet-quick-shop"><span class="quick-row__tag" style="background:#ECFAF4;color:#05603C">SHOP</span><span><strong>Mua đồ hợp với Milo</strong><em>Gợi ý theo loài, tuổi, kích cỡ</em></span></a>
+        <a class="quick-row" href="lost-report.html" id="pet-quick-lost"><span class="quick-row__tag" style="background:#FFF1EC;color:#B33A16">MẤT</span><span><strong>Báo mất Milo</strong><em>Tạo tin báo mất</em></span></a>
+        <a class="quick-row" href="pet-transfer.html?pet=milo" id="pet-quick-transfer"><span class="quick-row__tag" style="background:#F2F6F9;color:#3D4F68">CHỦ</span><span><strong>Chuyển nhượng, tặng</strong><em>Chuyển hồ sơ và PetID sang chủ mới</em></span></a>
+      </div>
+      <div class="panel side-card">
+        <h2>Nhắc lịch qua</h2>
+        <label class="switch-row switch-row--between"><span>SMS</span><input type="checkbox" checked></label>
+        <label class="switch-row switch-row--between"><span>Email</span><input type="checkbox"></label>
+        <label class="switch-row switch-row--between"><span>Thông báo trong app</span><input type="checkbox" checked></label>
+      </div>
+      <section class="panel side-card found-request-card" aria-labelledby="found-request-title" id="found-request-card" hidden>
+        <h2 id="found-request-title">Thông báo người nhặt</h2>
+        <div id="found-request-list" class="found-request-list"></div>
+      </section>
+      <section class="panel side-card transfer-request-card" aria-labelledby="transfer-request-title" id="transfer-request-card" hidden>
+        <h2 id="transfer-request-title">Yêu cầu chuyển chủ</h2>
+        <div id="transfer-request-list" class="transfer-request-list"></div>
+      </section>
+      <section class="panel side-card privacy-settings" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">Quyền hiển thị PetID</h2>
+        <p class="muted">Chọn thông tin người nhặt có thể xem khi quét mã PetID.</p>
+        <div class="privacy-settings__fields">
+          <label class="switch-row switch-row--between"><span>Tên bé</span><input type="checkbox" name="public-name" checked></label>
+          <label class="switch-row switch-row--between"><span>Loài và giống</span><input type="checkbox" name="public-breed" checked></label>
+          <label class="switch-row switch-row--between"><span>Màu lông</span><input type="checkbox" name="public-color" checked></label>
+          <label class="switch-row switch-row--between"><span>Đặc điểm nhận dạng</span><input type="checkbox" name="public-marks" checked></label>
+          <label class="switch-row switch-row--between"><span>Số microchip</span><input type="checkbox" name="public-chip"></label>
+        </div>
+        <p class="privacy-settings__locked"><strong>Luôn ẩn:</strong> số điện thoại, email, địa chỉ, hồ sơ sức khỏe và giấy tờ.</p>
+        <button type="button" class="btn btn--primary btn--sm full" id="privacy-save">Lưu quyền hiển thị</button>
+        <p class="f-msg" id="privacy-status" role="status"></p>
+      </section>
+      <section class="panel side-card privacy-audit" aria-labelledby="audit-title">
+        <h2 id="audit-title">Nhật ký gần đây</h2>
+        <ol class="privacy-audit__list" id="privacy-audit-list"></ol>
+      </section>
+      <p class="privacy-note"><strong>Quyền riêng tư:</strong> hồ sơ sức khỏe chỉ bạn, người cùng chăm và bác sĩ bạn chia sẻ mới xem được. Trang công khai khi quét QR PetID không hiện số điện thoại của bạn.</p>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/profile.js"></script>
+</body>
+</html>

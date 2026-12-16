@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tin thất lạc – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+</head>
+<body data-page="lost">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<main id="main" class="container page-main">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="lost.html">Thất lạc &amp; tìm thấy</a> › <span aria-current="page">Chi tiết tin</span></nav>
+
+  <div class="detail-layout" id="lost-detail">
+    <div class="detail-main">
+      <section class="panel detail">
+        <div class="detail__gallery">
+          <div class="detail__img ph" id="d-main">Ảnh bé</div>
+          <div class="pd__thumbs" id="d-thumbs"></div>
+        </div>
+        <div class="detail__info">
+          <div id="d-status"></div>
+          <h1><span id="d-name">Tin thất lạc</span> <span class="ptag ptag--mint" id="d-petid" hidden>Có PetID</span></h1>
+          <p class="detail__desc" id="d-desc"></p>
+          <dl class="info-dl">
+            <dt>Khu vực</dt><dd id="d-area"></dd>
+            <dt>Thấy lần cuối</dt><dd id="d-time"></dd>
+            <dt>Giống, màu lông</dt><dd id="d-breed"></dd>
+            <dt>Đặc điểm nhận dạng</dt><dd id="d-identity"></dd>
+            <dt>Lúc mất đang đeo</dt><dd id="d-wear"></dd>
+          </dl>
+        </div>
+      </section>
+
+      <section class="panel detail-sec">
+        <h2>Nơi thấy bé lần cuối</h2>
+        <div class="map-box ph" id="d-map-area">Bản đồ khu vực gần đúng · Cầu Giấy</div>
+      </section>
+
+      <section class="panel detail-sec">
+        <div class="sec-head"><h2>Đã có người thấy bé</h2><span class="muted" id="sight-count"></span></div>
+        <ol class="timeline-l" id="sightings"></ol>
+      </section>
+    </div>
+
+    <aside class="detail-side">
+      <form class="panel side-form" id="sight-form">
+        <h2>Tôi đã thấy bé này</h2>
+        <label class="field">Thấy ở đâu<input name="where" required placeholder="VD: Ngõ 165 Cầu Giấy"></label>
+        <label class="field">Ghi chú<textarea name="note" rows="3" placeholder="Bé đi hướng nào, trông thế nào…"></textarea></label>
+        <button class="btn btn--danger full" type="submit">Gửi cho chủ nuôi</button>
+        <p class="muted" id="sight-status" role="status"></p>
+        <button class="btn btn--outline full" type="button" id="btn-message"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chat"/></svg> Nhắn cho chủ (ẩn số)</button>
+      </form>
+
+      <div class="panel side-form">
+        <h2>Chia sẻ để nhiều người thấy hơn</h2>
+        <div class="share-grid" id="share">
+          <button type="button" class="btn btn--outline btn--sm" data-share="zalo">Zalo</button>
+          <button type="button" class="btn btn--outline btn--sm" data-share="fb">Facebook</button>
+          <button type="button" class="btn btn--outline btn--sm" data-share="copy">Sao chép link</button>
+          <button type="button" class="btn btn--outline btn--sm" data-share="print">In tờ rơi QR</button>
+        </div>
+      </div>
+
+
+      <div class="panel side-form owner">
+        <span class="muted">Chỉ chủ tin thấy phần này</span>
+        <button class="btn btn--primary full" type="button" id="btn-found"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg> Đã tìm thấy bé</button>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/lost-data.js"></script>
+<script src="assets/js/pages/lost.js"></script>
+</body>
+</html>

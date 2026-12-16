@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng tin cho nhận nuôi – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+  <link rel="stylesheet" href="assets/css/profile.css">
+</head>
+<body data-page="congdong">
+
+<div id="site-header"></div>
+
+<main id="main" class="container page-main" data-adoption-post>
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="adoption.html">Nhận nuôi</a> › <span aria-current="page">Đăng tin cho nhận nuôi</span></nav>
+  <h1 class="page-title">Tạo hồ sơ thú cưng chờ nhận nuôi</h1>
+
+  <div class="report-layout">
+    <form class="panel report" id="adoption-post-form" novalidate>
+      <h1 class="report__title">Tin đăng cho nhận nuôi</h1>
+      <ol class="stepper stepper--green stepper--3" id="stepper">
+        <li><span>1</span>Thông tin cơ bản</li><li><span>2</span>Chi phí &amp; sức khỏe</li><li><span>3</span>Điều kiện &amp; sẵn sàng</li>
+      </ol>
+
+      <!-- Bước 1: Thông tin cơ bản -->
+      <fieldset class="rstep" id="post-step-1">
+        <legend>Thông tin cơ bản về bé</legend>
+        <div class="grid-2">
+          <label class="field">Tên bé<input name="petName" required placeholder="VD: Bông"></label>
+          <label class="field">Loài
+            <select name="species" required>
+              <option value="" selected disabled>Chọn loài</option>
+              <option value="cho">Chó</option>
+              <option value="meo">Mèo</option>
+              <option value="khac">Thú nhỏ / Khác</option>
+            </select>
+          </label>
+          <label class="field">Giống<input name="breed" placeholder="VD: Chó ta lai, Anh lông ngắn…"></label>
+          <label class="field">Tuổi<input name="age" placeholder="VD: 8 tháng"></label>
+          <label class="field">Giới tính
+            <select name="sex" required>
+              <option value="" selected disabled>Chọn</option>
+              <option>Đực</option>
+              <option>Cái</option>
+              <option>Chưa rõ</option>
+            </select>
+          </label>
+          <label class="field">Màu lông<input name="color" placeholder="VD: Vàng nâu, trắng ngực"></label>
+          <label class="field">Khu vực<input name="area" required placeholder="VD: Hà Nội"></label>
+          <label class="field">Vị trí cụ thể<input name="location" required placeholder="VD: Cầu Giấy, Hà Nội"></label>
+        </div>
+        <label class="field">Tình trạng sẵn sàng
+          <select name="readiness" required>
+            <option value="" selected disabled>Chọn</option>
+            <option value="ready">Sẵn sàng tìm chủ</option>
+            <option value="not-ready">Đang điều trị / Chưa sẵn sàng</option>
+          </select>
+          <span class="muted">Phân biệt rõ để người xin nhận nuôi không nộp nhầm đơn.</span>
+        </label>
+      </fieldset>
+
+      <!-- Bước 2: Chi phí & sức khỏe -->
+      <fieldset class="rstep" hidden id="post-step-2">
+        <legend>Chi phí &amp; tình trạng sức khỏe</legend>
+        <div class="grid-2">
+          <label class="field">Chi phí chăm sóc ước tính/tháng<input name="careCost" required placeholder="VD: 200.000 – 350.000đ"></label>
+          <label class="field">Chi phí y tế đã có<input name="medicalCost" required placeholder="VD: Đã tiêm đầy đủ, chưa triệt sản"></label>
+          <label class="field">Vệ sinh &amp; sinh hoạt<input name="hygiene" required placeholder="VD: Rụng lông trung bình, dùng khay cát"></label>
+          <label class="field">Nhu cầu vận động<input name="activity" required placeholder="VD: Cần dắt dạo mỗi ngày"></label>
+          <label class="field">Lưu ý sức khỏe<textarea name="healthNotes" rows="2" placeholder="VD: Không bệnh nền, không dị ứng"></textarea></label>
+          <label class="field">Lưu ý tính cách<textarea name="personalityNotes" rows="2" placeholder="VD: Hòa đồng với trẻ nhỏ"></textarea></label>
+        </div>
+      </fieldset>
+
+      <!-- Bước 3: Điều kiện & sẵn sàng -->
+      <fieldset class="rstep" hidden id="post-step-3">
+        <legend>Điều kiện &amp; câu chuyện</legend>
+        <label class="field">Điều kiện bắt buộc<textarea name="mandatoryConditions" required placeholder="VD: Bắt buộc lưới an toàn ban công, gia đình đồng ý"></textarea></label>
+        <label class="field">Câu chuyện về bé<textarea name="story" rows="3" placeholder="VD: Được cứu hộ từ…, hiện ở trạm tạm trú…"></textarea></label>
+        <label class="field">Tính cách bé<textarea name="personality" rows="2" placeholder="VD: Hiền, thích người, dễ dưỡng"></textarea></label>
+        <label class="field">Tình trạng sức khỏe hiện tại<input name="health" required placeholder="VD: Khỏe mạnh"></label>
+        <label class="field">Đã tiêm phòng<input name="vaccinated" required placeholder="VD: Đã tiêm đầy đủ mũi cơ bản"></label>
+      </fieldset>
+
+      <div class="report__nav">
+        <button type="button" class="btn btn--outline" id="btn-back">← Quay lại</button>
+        <span class="grow"></span>
+        <button type="button" class="btn btn--primary" id="btn-next">Tiếp tục →</button>
+        <button type="submit" class="btn btn--primary" id="btn-submit" disabled>Công khai tin đăng</button>
+      </div>
+    </form>
+
+    <section class="panel report-done" id="report-done" hidden>
+      <span class="done-icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-check"/></svg></span>
+      <h1 tabindex="-1">Đã công khai tin đăng cho <span id="done-name">thú cưng</span></h1>
+      <p id="done-text"></p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="adoption-requests.html">Xem yêu cầu nhận nuôi</a>
+        <a class="btn btn--outline" href="adoption.html">Về danh sách nhận nuôi</a>
+      </div>
+    </section>
+
+    <aside class="report-aside" id="report-aside" aria-label="Xem trước tin đăng">
+      <div class="panel preview">
+        <span class="muted"><strong>XEM TRƯỚC TIN ĐĂNG</strong></span>
+        <div class="pv-pet"><span class="pv-pet__img ph" id="pv-img">Ảnh</span><span><strong id="pv-name">Chưa nhập tên bé</strong><span id="pv-info"></span></span></div>
+        <div class="pv-id"><span class="pv-id__qr">QR</span><span><strong>MYPET ID</strong><span id="pv-id">Chưa đăng ký</span></span></div>
+        <div class="progress"><div class="row-between"><span class="muted">Hồ sơ hoàn thiện</span><strong id="pv-progress">33%</strong></div><span class="progress__bar"><span id="pv-bar" style="width:33%"></span></span></div>
+      </div>
+      <p class="privacy-note"><strong>Thông tin được bảo vệ.</strong> Chi tiết liên lạc chỉ hiển thị với người xin nhận nuôi sau khi bạn duyệt đơn.</p>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/adoption.js"></script>
+</body>
+</html>

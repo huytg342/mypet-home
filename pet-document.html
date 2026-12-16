@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài liệu thú cưng – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/profile.css">
+</head>
+<body data-profile="document">
+<div id="site-header"></div>
+<main id="main" class="container page-main">
+  <nav class="breadcrumb" aria-label="Đường dẫn">
+    <a href="index.html">Trang chủ</a> › <a href="account-profile.html#pets">Hồ sơ thú cưng</a> › <a href="pet-profile.html?pet=milo" id="document-pet-link">Milo</a> › <span aria-current="page">Tài liệu</span>
+  </nav>
+
+  <div class="document-layout">
+    <article class="panel document-viewer" id="document-viewer">
+      <header class="document-viewer__header">
+        <div>
+          <span class="eyebrow" id="document-type"></span>
+          <h1 id="document-title"></h1>
+          <p class="muted" id="document-meta"></p>
+        </div>
+        <span class="tag tag--mint" id="document-status">Tài liệu của hồ sơ</span>
+      </header>
+      <div class="document-paper" id="document-paper"></div>
+      <div class="document-actions">
+        <button type="button" class="btn btn--outline" id="document-print">In tài liệu</button>
+        <button type="button" class="btn btn--primary" id="document-download">Tải bản demo</button>
+      </div>
+    </article>
+
+    <aside class="panel document-side">
+      <h2>Thông tin hồ sơ</h2>
+      <dl class="info-dl" id="document-pet-info"></dl>
+      <p class="privacy-note"><strong>Bảo mật:</strong> tài liệu sức khỏe chỉ chủ nuôi hoặc bác sĩ được chia sẻ mới xem được.</p>
+    </aside>
+  </div>
+
+  <section class="panel empty-state" id="document-missing" hidden>
+    <strong>Không tìm thấy tài liệu</strong>
+    <p class="muted">Liên kết có thể đã cũ hoặc tài liệu chưa được thêm vào hồ sơ.</p>
+    <a class="btn btn--primary btn--sm" href="pet-profile.html?pet=milo">Về hồ sơ Milo</a>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/profile.js"></script>
+</body>
+</html>

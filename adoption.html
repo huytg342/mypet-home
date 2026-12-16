@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nhận nuôi thú cưng – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="congdong">
+<div id="site-header"></div>
+<main id="main" class="page-main">
+  <section class="container adoption-hero">
+    <div>
+      <span class="eyebrow">NHẬN NUÔI</span>
+      <h1>Tìm một người bạn mới</h1>
+      <p>Khám phá các bé đang cần gia đình, xem hồ sơ cơ bản và gửi yêu cầu gặp bé.</p>
+    </div>
+  </section>
+
+  <div class="container" style="padding:0 16px 24px; display:flex; gap:12px; flex-wrap:wrap;">
+    <a class="btn btn--primary btn--sm" id="btn-create-post" hidden>Đăng tin cho nhận nuôi</a>
+    <a class="btn btn--outline btn--sm" id="btn-view-requests" hidden>Yêu cầu nhận nuôi của tôi</a>
+  </div>
+
+  <section class="container adoption-layout" id="adoption-page">
+    <aside class="panel adoption-filter">
+      <h2>Bộ lọc</h2>
+      <label class="field">Loài
+        <select id="adoption-species">
+          <option value="all">Tất cả</option>
+          <option value="cho">Chó</option>
+          <option value="meo">Mèo</option>
+          <option value="khac">Khác</option>
+        </select>
+      </label>
+      <label class="field">Khu vực
+        <select id="adoption-area">
+          <option value="all">Toàn quốc</option>
+          <option value="Hà Nội">Hà Nội</option>
+          <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+          <option value="Đà Nẵng">Đà Nẵng</option>
+        </select>
+      </label>
+    </aside>
+    <div class="adoption-results">
+      <div class="adoption-count" id="adoption-count" aria-live="polite"></div>
+      <div class="adoption-grid" id="adoption-grid"></div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/adoption.js"></script>
+</body>
+</html>

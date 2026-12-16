@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thất lạc & tìm thấy thú cưng – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+</head>
+<body data-page="lost">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<main id="main" class="page-main lost-page">
+  <section class="lhero">
+    <div class="container lhero__inner">
+      <div class="lhero__text">
+        <span class="eyebrow eyebrow--orange">THẤT LẠC &amp; TÌM THẤY</span>
+        <h1>Cùng nhau đưa các bé về nhà</h1>
+        <p>Mất bé hay nhặt được bé đi lạc? Đăng tin trên MyPet để những người yêu thú cưng quanh bạn cùng chung tay tìm kiếm.</p>
+        <div class="btn-row">
+          <a class="btn btn--danger btn--lg" href="lost-report.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg> Báo mất thú cưng</a>
+          <a class="btn btn--outline btn--lg" href="found-report.html">Tôi nhặt được thú cưng</a>
+        </div>
+      </div>
+      <form class="panel petid-card" id="petid-form" aria-labelledby="h-petid">
+        <span id="tra-cuu-petid"></span>
+        <h2 id="h-petid"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg> Nhặt được bé có thẻ PetID?</h2>
+        <p class="muted">Nhập mã trên thẻ hoặc quét QR để báo ngay cho chủ nuôi.</p>
+        <label class="field">Mã PetID<input id="petid-code" placeholder="VD: MP25000123" autocomplete="off"></label>
+        <p class="f-error" id="petid-error" role="alert"></p>
+        <button class="btn btn--primary" type="submit" id="petid-submit">Tra cứu</button>
+        <div class="petid-result" id="petid-result" role="status" hidden></div>
+      </form>
+    </div>
+  </section>
+
+  <div class="container lost-layout" id="lost-page">
+    <section class="lost-main" aria-labelledby="h-posts">
+      <h2 class="visually-hidden" id="h-posts">Danh sách tin</h2>
+      <div class="panel lfilter">
+        <div class="lfilter__row">
+          <label class="field field--inline">Loài<select id="f-species"><option value="all">Tất cả</option><option value="cho">Chó</option><option value="meo">Mèo</option><option value="khac">Khác</option></select></label>
+          <label class="field field--inline">Khu vực<select id="f-area"><option>Hà Nội</option><option>TP. Hồ Chí Minh</option><option>Đà Nẵng</option></select></label>
+          <label class="field field--inline">Bán kính<select id="f-radius"><option>2 km</option><option selected>5 km</option><option>10 km</option></select></label>
+          <label class="field field--inline">Thời gian<select id="f-time"><option>7 ngày qua</option><option>30 ngày qua</option><option>Tất cả</option></select></label>
+          <span class="grow"></span>
+          <div class="seg" id="view-toggle" aria-label="Kiểu xem">
+            <button type="button" class="seg__btn" data-view="list" aria-pressed="true">Danh sách</button>
+            <button type="button" class="seg__btn" data-view="map" aria-pressed="false"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-pin"/></svg> Bản đồ</button>
+          </div>
+        </div>
+      </div>
+      <div class="lgrid" id="lost-grid"></div>
+      <div class="lmap" id="lost-map" hidden>
+        <span class="lmap__label">Bản đồ minh họa · bản thật dùng Google Maps hoặc Leaflet</span>
+        <div id="lost-pins"></div>
+      </div>
+    </section>
+
+    <aside class="lost-side">
+      <div class="panel promo-box">
+        <h2><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg> Phòng hơn chữa</h2>
+        <p>Bé có thẻ PetID được tìm lại nhanh hơn: người nhặt quét QR là liên hệ được bạn.</p>
+        <a class="link-strong" href="petshop.html">Mua thẻ đeo QR PetID →</a>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/lost-data.js"></script>
+<script src="assets/js/pages/lost.js"></script>
+</body>
+</html>

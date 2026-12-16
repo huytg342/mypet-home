@@ -1,0 +1,196 @@
+/* =========================================================
+   TRANG CHIẾN DICH CONG DONG (campaign.html, campaign-detail.html)
+   Banner, thẻ chiến dịch, thanh tiến độ, form ký tên.
+   File này chỉ chứa phần riêng của trang.
+   ========================================================= */
+
+.campaign-hero {
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-top: 56px;
+  padding-bottom: 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.campaign-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(600px at 80% -10%, rgba(15, 163, 107, .10), transparent 60%);
+  pointer-events: none;
+}
+
+.campaign-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.campaign-hero h1 { margin-top: 8px; font-size: 44px; }
+.campaign-hero p { max-width: 620px; margin-top: 10px; color: var(--text-2); }
+
+.campaign-grid {
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-bottom: 64px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.campaign-card { border: 1px solid var(--line); border-radius: 20px; background: var(--white); overflow: hidden; display: flex; flex-direction: column; }
+
+.campaign-card__cover {
+  min-height: 170px;
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  color: var(--white);
+  position: relative;
+  overflow: hidden;
+}
+
+.campaign-card__cover::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .12);
+  filter: blur(24px);
+  pointer-events: none;
+}
+
+.campaign-card__cover .icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.25));
+}
+
+.campaign-card__cover span {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .18);
+  font-size: 12px;
+  font-weight: 800;
+  margin-top: 8px;
+}
+
+.campaign-card__body { padding: 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.campaign-card__body h2 { font-size: 20px; line-height: 1.3; }
+.campaign-card__body p { color: var(--text-2); font-size: 14px; line-height: 1.5; flex: 1; }
+
+.campaign-progress { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.campaign-progress > div { height: 10px; border-radius: 999px; background: var(--line-2); overflow: hidden; }
+.campaign-progress > div span { display: block; height: 100%; border-radius: inherit; background: var(--green-dark); }
+.campaign-progress em { color: var(--muted); font-size: 12.5px; font-style: normal; }
+
+.campaign-card__cta {
+  margin-top: auto;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line-2);
+  background: var(--bg);
+  text-align: center;
+}
+
+.campaign-card__cta .btn { width: 100%; font-size: 14px; font-weight: 700; }
+
+/* --- Chi tiết chiến dịch --- */
+.campaign-detail {
+  max-width: 1120px;
+  margin: 20px auto 64px;
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(340px, 520px);
+  gap: 28px;
+  align-items: start;
+}
+
+.campaign-detail__cover {
+  min-height: 420px;
+  border-radius: 24px;
+  padding: 24px;
+  display: flex;
+  align-items: flex-end;
+  color: var(--white);
+  position: relative;
+  overflow: hidden;
+}
+
+.campaign-detail__cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.55), transparent);
+  pointer-events: none;
+}
+
+.campaign-detail__cover > * {
+  position: relative;
+  z-index: 1;
+}
+
+.campaign-detail__cover .icon {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,.35));
+}
+
+.campaign-detail__cover span {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .2);
+  font-weight: 800;
+}
+
+.campaign-sign {
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--white);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.campaign-sign h1 { font-size: 28px; margin-top: 0; }
+.campaign-sign p { color: var(--text-2); font-size: 15px; line-height: 1.55; }
+
+.campaign-sign .campaign-progress { margin-top: 8px; }
+.campaign-sign .campaign-progress > div { height: 10px; }
+
+.campaign-sign .field { display: flex; flex-direction: column; gap: 6px; }
+.campaign-sign .field input {
+  padding: 12px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  font-size: 15px;
+}
+.campaign-sign .field input:focus {
+  border-color: var(--green-dark);
+  outline: 3px solid rgba(15, 163, 107, .15);
+}
+
+.campaign-sign .label { font-size: 14px; font-weight: 600; color: var(--text); }
+.campaign-sign .check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-2); }
+.campaign-sign .check input { flex: none; width: 18px; height: 18px; }
+
+.campaign-sign button.btn { padding: 14px 24px; font-size: 15px; font-weight: 700; }
+
+.campaign-sign .f-msg { color: var(--state-success); font-size: 14px; font-weight: 600; }
+.campaign-sign .f-error { color: var(--state-error); font-size: 14px; font-weight: 600; }
+
+/* --- Responsive --- */
+@media (max-width: 900px) {
+  .campaign-grid { grid-template-columns: 1fr; }
+  .campaign-detail { grid-template-columns: 1fr; }
+  .campaign-hero h1 { font-size: 34px; }
+  .campaign-detail__cover { min-height: 280px; }
+}

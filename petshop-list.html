@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thức ăn cho chó – MyPet Petshop</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/petshop.css">
+</head>
+<body data-page="petshop">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<main id="main" class="container page-main shop">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="petshop.html">Petshop</a> › <a href="petshop-list.html">Chó</a> › <span aria-current="page">Thức ăn cho chó</span></nav>
+
+  <div class="list-layout" id="shop-list">
+    <!-- Bộ lọc (220px) -->
+    <aside class="panel shop-filter" id="shop-filter" aria-label="Bộ lọc">
+      <div class="shop-filter__head"><strong><svg class="icon icon--sm" aria-hidden="true"><use href="#i-filter"/></svg> Bộ lọc</strong><button type="button" class="text-btn" id="filter-clear">Xóa lọc</button></div>
+      <label class="fit-toggle"><input type="checkbox" id="fit-only"><span><strong>Hợp với Milo</strong><em>Theo hồ sơ thú cưng</em></span></label>
+      <div id="filter-groups"></div>
+      <fieldset class="fgroup fgroup--price">
+        <legend>Khoảng giá</legend>
+        <label class="field field--sm">Từ<input type="text" inputmode="numeric" placeholder="₫ Từ"></label>
+        <label class="field field--sm">Đến<input type="text" inputmode="numeric" placeholder="₫ Đến"></label>
+        <button type="button" class="btn btn--primary btn--sm" id="price-apply">Áp dụng</button>
+      </fieldset>
+    </aside>
+
+    <section class="list-main" aria-labelledby="h-list">
+      <div class="list-head">
+        <h1 class="shop-title shop-title--lg" id="h-list">Thức ăn cho chó</h1>
+        <span class="muted" id="list-count"></span>
+      </div>
+      <div class="sort-bar">
+        <span class="muted">Sắp xếp theo</span>
+        <div class="seg" id="sort-bar">
+          <button type="button" class="seg__btn" aria-pressed="true">Phổ biến</button>
+          <button type="button" class="seg__btn" aria-pressed="false">Mới nhất</button>
+          <button type="button" class="seg__btn" aria-pressed="false">Bán chạy</button>
+          <button type="button" class="seg__btn" aria-pressed="false">Giá thấp → cao</button>
+          <button type="button" class="seg__btn" aria-pressed="false">Giá cao → thấp</button>
+        </div>
+      </div>
+      <div class="active-filters" id="active-filters"></div>
+      <div class="product-grid product-grid--list" id="list-grid"></div>
+      <nav class="pager" id="pager" aria-label="Phân trang">
+        <button type="button" data-page="1" aria-current="page">1</button><button type="button" data-page="2">2</button><button type="button" data-page="3">3</button><span>…</span><button type="button" data-page="8">8</button>
+      </nav>
+    </section>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/shop-data.js"></script>
+<script src="assets/js/pages/petshop.js"></script>
+</body>
+</html>

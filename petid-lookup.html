@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tra cứu PetID – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+</head>
+<body data-page="lost">
+
+<div id="site-header"></div>
+
+<main id="main" class="page-main petid-page">
+  <nav class="container breadcrumb" aria-label="Đường dẫn">
+    <a href="index.html">Trang chủ</a> › <a href="lost.html">Thất lạc &amp; tìm thấy</a> › <span aria-current="page">Tra cứu PetID</span>
+  </nav>
+
+  <section class="petid-lookup-hero" id="petid-page">
+    <div class="container petid-lookup-hero__inner">
+      <div class="petid-lookup-intro">
+        <span class="eyebrow">PETID · ĐỊNH DANH THÚ CƯNG</span>
+        <h1>Bé có thẻ PetID?<br>Hãy tra cứu ngay.</h1>
+        <p>Mã trên thẻ giúp bạn gửi vị trí an toàn cho chủ nuôi mà không công khai số điện thoại của họ.</p>
+
+        <form class="petid-search-bar" id="petid-search-form" novalidate>
+          <label class="visually-hidden" for="petid-search-code">Mã PetID</label>
+          <svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg>
+          <input id="petid-search-code" name="code" autocomplete="off" placeholder="Nhập mã PetID, VD: MP25000123" aria-describedby="petid-search-error">
+          <button type="submit" class="btn btn--primary" id="petid-search-submit">Tra cứu</button>
+        </form>
+        <p class="f-error" id="petid-search-error" role="alert"></p>
+        <span class="petid-lookup-privacy">Thông tin sức khỏe không hiển thị công khai</span>
+      </div>
+
+      <div class="petid-lookup-guide" aria-hidden="true">
+        <div class="petid-lookup-guide__ring">
+          <svg class="icon"><use href="#i-qr"/></svg>
+        </div>
+        <div>
+          <strong>3 bước đơn giản</strong>
+          <span>Nhập mã → xem thông tin công khai → gửi vị trí</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container petid-result-section" id="petid-search-result" aria-live="polite" hidden></section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/lost-data.js"></script>
+<script src="assets/js/pages/lost.js"></script>
+</body>
+</html>

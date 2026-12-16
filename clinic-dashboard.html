@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảng điều khiển cơ sở – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/vets.css">
+</head>
+<body data-page="thuy">
+<div id="site-header"></div>
+
+<main id="main" class="container page-main" data-vets="partner-dashboard">
+  <nav class="breadcrumb" aria-label="Đường dẫn">
+    <a href="index.html">Trang chủ</a> › <a href="vets.html">Cơ sở thú y</a> › <span aria-current="page">Bảng điều khiển đối tác</span>
+  </nav>
+
+  <header class="partner-head">
+    <div>
+      <span class="eyebrow">ĐỐI TÁC MYPET</span>
+      <h1>Bảng điều khiển cơ sở</h1>
+      <p class="muted">Quản lý trạng thái đặt lịch và thông tin cơ sở trong bản minh họa.</p>
+    </div>
+    <span class="tag tag--sample">Chế độ minh họa</span>
+  </header>
+
+  <div class="partner-layout">
+    <aside class="panel partner-nav" aria-label="Điều hướng đối tác">
+      <button type="button" class="partner-nav__item is-active" data-partner-tab="appointments" aria-current="page">Lịch hẹn</button>
+      <button type="button" class="partner-nav__item" data-partner-tab="schedule">Lịch làm việc</button>
+      <button type="button" class="partner-nav__item" data-partner-tab="clinic">Thông tin cơ sở</button>
+    </aside>
+
+    <section class="partner-main">
+      <section class="partner-panel" data-partner-view="appointments">
+        <div class="partner-panel__head">
+          <div>
+            <h2>Yêu cầu đặt lịch</h2>
+            <p class="muted" id="appointment-count"></p>
+          </div>
+          <div class="seg" id="appointment-filter" aria-label="Lọc trạng thái lịch hẹn">
+            <button type="button" class="seg__btn" data-status="all" aria-pressed="true">Tất cả</button>
+            <button type="button" class="seg__btn" data-status="pending" aria-pressed="false">Chờ xác nhận</button>
+            <button type="button" class="seg__btn" data-status="confirmed" aria-pressed="false">Đã xác nhận</button>
+          </div>
+        </div>
+        <div class="appointment-list" id="appointment-list"></div>
+      </section>
+
+      <section class="partner-panel" data-partner-view="schedule" hidden>
+        <h2>Lịch làm việc</h2>
+        <p class="muted">Dữ liệu lịch làm việc minh họa theo cơ sở. Giao diện thật sẽ khóa các giờ trùng lịch.</p>
+        <div class="schedule-grid" id="partner-schedule"></div>
+        <p class="f-msg" id="schedule-status" role="status"></p>
+        <button type="button" class="btn btn--primary" id="schedule-save">Lưu lịch demo</button>
+      </section>
+
+      <section class="partner-panel" data-partner-view="clinic" hidden>
+        <h2>Thông tin cơ sở</h2>
+        <form class="partner-clinic-form" id="partner-clinic-form">
+          <label class="field">Tên cơ sở<input name="name" value="Phòng khám thú y An Khang"></label>
+          <label class="field">Địa chỉ<input name="address" value="42 Xuân Thủy, Cầu Giấy, Hà Nội"></label>
+          <label class="field">Số điện thoại<input name="phone" value="0987 123 456"></label>
+          <label class="check"><input type="checkbox" name="verified" checked>Đã xác minh thông tin cơ sở</label>
+          <button type="submit" class="btn btn--primary">Lưu thông tin demo</button>
+          <p class="f-msg" id="clinic-status" role="status"></p>
+        </form>
+      </section>
+    </section>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/core/clinic.js"></script>
+<script src="assets/js/pages/vets.js"></script>
+</body>
+</html>

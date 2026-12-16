@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yêu cầu nhận nuôi – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+  <link rel="stylesheet" href="assets/css/profile.css">
+</head>
+<body data-page="congdong">
+
+<div id="site-header"></div>
+
+<main id="main" class="container page-main" data-adoption-requests>
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="adoption.html">Nhận nuôi</a> › <span aria-current="page">Yêu cầu nhận nuôi</span></nav>
+  <h1 class="page-title">Yêu cầu nhận nuôi của bé tôi</h1>
+
+  <div class="panel adoption-requests-wrap">
+    <label class="field" style="width:auto; display:inline-block; margin-right:16px;">
+      Lọc theo trạng thái
+      <select id="status-filter">
+        <option value="all">Tất cả</option>
+        <option value="pending">Chờ xem xét</option>
+        <option value="reviewing">Đang trao đổi</option>
+        <option value="accepted">Được chấp nhận</option>
+        <option value="rejected">Từ chối</option>
+        <option value="completed">Đã hoàn tất</option>
+      </select>
+    </label>
+    <p class="muted" style="display:inline-block;">Chỉ hiện đơn cho các bé bạn đã đăng tin.</p>
+  </div>
+
+  <ul class="requests-list" id="requests-list"></ul>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/adoption.js"></script>
+</body>
+</html>

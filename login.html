@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
+</head>
+<body class="auth-body" data-auth="login">
+<main class="auth" id="main">
+  <a class="auth-logo" href="index.html" aria-label="MyPet – Trang chủ">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="9" r="2.2"/><circle cx="10" cy="5.5" r="2.2"/><circle cx="14" cy="5.5" r="2.2"/><circle cx="18" cy="9" r="2.2"/><path d="M12 10.5c-3 0-6 3.6-6 6.3 0 1.9 1.5 2.7 3 2.7 1.3 0 2-.7 3-.7s1.7.7 3 .7c1.5 0 3-.8 3-2.7 0-2.7-3-6.3-6-6.3z"/></svg>
+    <span>MyPet</span>
+  </a>
+  <section class="auth-card">
+    <h1 class="auth-title">Đăng nhập</h1>
+    <div class="role-tabs" role="tablist" aria-label="Loại tài khoản">
+      <button type="button" role="tab" id="role-owner" aria-selected="true">Người nuôi</button>
+      <button type="button" role="tab" id="role-partner" aria-selected="false">Đối tác</button>
+    </div>
+    <div class="seg-tabs" role="tablist" aria-label="Cách đăng nhập">
+      <button type="button" role="tab" id="by-phone" aria-selected="true">Số điện thoại</button>
+      <button type="button" role="tab" id="by-email" aria-selected="false">Email</button>
+    </div>
+    <form class="auth-form" id="login-form" novalidate>
+      <label class="f" for="login-id"><span id="login-id-label">Số điện thoại</span>
+        <input id="login-id" type="tel" inputmode="tel" autocomplete="tel" placeholder="VD: 0912 345 678" aria-describedby="login-id-error">
+        <span class="f-error" id="login-id-error" role="alert"></span>
+      </label>
+      <div class="auth-form" id="pw-part">
+        <label class="f" for="login-pw">Mật khẩu
+          <span class="pw"><input type="password" id="login-pw" autocomplete="current-password" placeholder="Nhập mật khẩu" aria-describedby="login-pw-error"><button type="button" class="pw-toggle" aria-controls="login-pw" aria-pressed="false">Hiện</button></span>
+          <span class="f-error" id="login-pw-error" role="alert"></span>
+        </label>
+        <div class="row-between">
+          <label class="check"><input type="checkbox" checked>Ghi nhớ đăng nhập</label>
+          <a href="forgot-password.html" style="font-weight:700">Quên mật khẩu?</a>
+        </div>
+      </div>
+      <p class="note" id="otp-note" hidden>Mã OTP dùng thử: <strong>123456</strong>. Bản demo không gửi SMS thật.</p>
+      <div class="auth-form login-otp" id="login-otp" hidden>
+        <div class="otp" aria-label="Nhập mã OTP"></div>
+        <span class="f-error" id="otp-error" role="alert"></span>
+        <button type="button" class="link-btn" id="resend" disabled>Gửi lại mã</button>
+      </div>
+      <button type="submit" class="btn btn--primary btn-block" id="login-submit">Đăng nhập</button>
+      <button type="button" class="btn-line" id="otp-toggle">Đăng nhập bằng mã OTP</button>
+    </form>
+    <aside class="auth-demo" id="auth-demo" aria-labelledby="auth-demo-title">
+      <div>
+        <h2 id="auth-demo-title">Tài khoản dùng thử</h2>
+        <p>SĐT 0912 345 678 · Email nguyenvan.an@example.com</p>
+        <p>Mật khẩu <code>MyPet2026!</code></p>
+      </div>
+      <button type="button" class="link-btn" id="use-demo-account">Điền nhanh thông tin</button>
+    </aside>
+    <div class="auth-form" id="login-socials">
+      <div class="divider">hoặc tiếp tục với</div>
+      <div class="socials">
+        <button type="button" data-social="Zalo"><i style="background:#0068FF">Z</i><span>Zalo</span></button>
+        <button type="button" data-social="Google"><i style="background:#DB4437">G</i><span>Google</span></button>
+        <button type="button" data-social="Facebook"><i style="background:#1877F2">f</i><span>Facebook</span></button>
+      </div>
+    </div>
+    <p class="auth-foot"><span id="no-account">Chưa có tài khoản?</span> <a href="register.html" id="register-link">Đăng ký</a></p>
+    <div class="done" id="login-done" hidden>
+      <span class="done__icon" aria-hidden="true">✓</span>
+      <h1 tabindex="-1">Đăng nhập thành công</h1>
+      <p>Phiên đăng nhập demo đã sẵn sàng. Bạn có thể tiếp tục quản lý hồ sơ hoặc đặt lịch.</p>
+      <div class="auth-form">
+        <a class="btn btn--primary btn-block" href="account-profile.html#pets">Quản lý thú cưng</a>
+        <a class="btn btn--outline btn-block" href="index.html">Về trang chủ</a>
+      </div>
+    </div>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</main>
+<script src="assets/js/pages/auth.js"></script>
+</body>
+</html>

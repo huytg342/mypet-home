@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tra cứu lịch hẹn – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/vets.css">
+</head>
+<body data-page="thuy">
+<div id="site-header"></div>
+<main id="main" class="container page-main" data-vets="appointment-lookup">
+  <nav class="breadcrumb" aria-label="Đường dẫn">
+    <a href="index.html">Trang chủ</a> › <a href="vets.html">Cơ sở thú y</a> › <span aria-current="page">Tra cứu lịch hẹn</span>
+  </nav>
+  <section class="appointment-lookup">
+    <div class="appointment-lookup__intro">
+      <span class="eyebrow">LỊCH HẸN THÚ Y</span>
+      <h1>Tra cứu lịch hẹn</h1>
+      <p class="muted">Nhập mã yêu cầu hoặc số điện thoại đã dùng khi đặt lịch để xem trạng thái mới nhất.</p>
+    </div>
+    <form class="panel appointment-search" id="appointment-search-form" novalidate>
+      <div class="appointment-search__tabs" role="tablist" aria-label="Cách tra cứu">
+        <button type="button" role="tab" class="seg__btn" data-search-type="code" aria-selected="true">Mã yêu cầu</button>
+        <button type="button" role="tab" class="seg__btn" data-search-type="phone" aria-selected="false" tabindex="-1">Số điện thoại</button>
+      </div>
+      <label class="field" for="appointment-search-input" id="appointment-search-label">Mã yêu cầu
+        <input id="appointment-search-input" name="query" autocomplete="off" placeholder="VD: LK261216-1234" aria-describedby="appointment-search-error">
+      </label>
+      <p class="f-error" id="appointment-search-error" role="alert"></p>
+      <button type="submit" class="btn btn--primary" id="appointment-search-submit">Tra cứu lịch hẹn</button>
+    </form>
+  </section>
+  <section class="appointment-results" id="appointment-results" aria-live="polite" hidden></section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/core/clinic.js"></script>
+<script src="assets/js/pages/vets.js"></script>
+</body>
+</html>

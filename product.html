@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hạt khô cho chó trưởng thành vị gà – MyPet Petshop</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/petshop.css">
+</head>
+<body data-page="petshop">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<main id="main" class="container page-main shop">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="petshop.html">Petshop</a> › <a href="petshop-list.html">Thức ăn cho chó</a> › <span aria-current="page">Hạt khô cho chó trưởng thành vị gà</span></nav>
+
+  <div class="product-layout" id="product-page">
+    <section class="panel pd">
+      <div class="pd__gallery">
+        <div class="pd__main ph" id="main-img" style="background:#F4E9D8">Ảnh chính: bao hạt</div>
+        <div class="pd__thumbs" id="thumbs"></div>
+      </div>
+
+      <div class="pd__info">
+        <h1 class="pd__name">Hạt khô cho chó trưởng thành vị gà</h1>
+        <p class="pd__meta">★ [Điểm] · [N] đánh giá · Đã bán [N] · <span class="muted">Thương hiệu: [Thương hiệu]</span></p>
+        <div class="price-box"><strong>[Giá]</strong><s>[Giá gốc]</s><span class="ptag ptag--orange">-[%]</span></div>
+
+        <dl class="pd__rows">
+          <dt>Mã giảm giá</dt><dd><span class="voucher">Giảm [X]đ</span><span class="voucher">Freeship [X]đ</span></dd>
+          <dt>Vận chuyển</dt><dd><svg class="icon icon--sm" aria-hidden="true"><use href="#i-truck"/></svg> Giao đến <strong>Hà Nội</strong> · Dự kiến [ngày]</dd>
+          <dt>Khối lượng</dt>
+          <dd class="option-group" role="radiogroup" aria-label="Khối lượng">
+            <button type="button" class="option" role="radio" aria-checked="false">500 g</button><button type="button" class="option" role="radio" aria-checked="true">2 kg</button><button type="button" class="option" role="radio" aria-checked="false">8 kg</button>
+          </dd>
+          <dt>Hương vị</dt>
+          <dd class="option-group" role="radiogroup" aria-label="Hương vị">
+            <button type="button" class="option" role="radio" aria-checked="true">Vị gà</button><button type="button" class="option" role="radio" aria-checked="false">Vị bò</button><button type="button" class="option" role="radio" aria-checked="false">Vị cá hồi</button>
+          </dd>
+          <dt>Số lượng</dt>
+          <dd><div class="qty"><button type="button" id="qty-dec" aria-label="Giảm số lượng">−</button><span id="qty" aria-live="polite">1</span><button type="button" id="qty-inc" aria-label="Tăng số lượng">+</button></div><span class="muted">Còn [N] sản phẩm</span></dd>
+        </dl>
+
+        <p class="fit-note"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg> <span><strong>Phù hợp với Milo</strong> – chó trưởng thành, giống lớn. Khẩu phần gợi ý xem ở tab Thành phần.</span></p>
+        <div class="btn-row">
+          <button type="button" class="btn btn--outline btn--lg" id="add-cart"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-cart"/></svg> Thêm vào giỏ</button>
+          <button type="button" class="btn btn--primary btn--lg" id="buy-now">Mua ngay</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="pd-side">
+      <div class="panel side-box">
+        <h2 class="side-title">Mua tại MyPet Petshop</h2>
+        <ul class="side-list">
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-truck"/></svg><span><strong>Giao hàng</strong>Nội thành nhanh, toàn quốc qua đối tác</span></li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-return"/></svg><span><strong>Đổi trả</strong>Trong [X] ngày nếu lỗi từ nhà sản xuất</span></li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-card"/></svg><span><strong>Thanh toán linh hoạt</strong>COD, chuyển khoản, ví điện tử</span></li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Nguồn gốc</strong>Hóa đơn, hạn dùng rõ ràng</span></li>
+        </ul>
+        <a class="btn btn--outline btn--sm full" href="#" data-demo="Tư vấn qua Zalo: cần gắn link Zalo OA của MyPet."><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chat"/></svg> Tư vấn qua Zalo</a>
+        <a class="btn btn--primary btn--sm full" href="vet-booking.html?pet=milo"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-steth"/></svg> Đặt lịch hỏi bác sĩ thú y</a>
+      </div>
+    </aside>
+  </div>
+
+  <section class="panel pd-tabs">
+    <div class="seg" role="tablist" id="product-tabs" aria-label="Thông tin sản phẩm">
+      <button type="button" class="seg__btn" role="tab" id="t-desc" aria-controls="p-desc" aria-selected="true">Mô tả</button>
+      <button type="button" class="seg__btn" role="tab" id="t-ing" aria-controls="p-ing" aria-selected="false" tabindex="-1">Thành phần &amp; dinh dưỡng</button>
+      <button type="button" class="seg__btn" role="tab" id="t-rev" aria-controls="p-rev" aria-selected="false" tabindex="-1">Đánh giá</button>
+      <button type="button" class="seg__btn" role="tab" id="t-qa" aria-controls="p-qa" aria-selected="false" tabindex="-1">Hỏi đáp</button>
+    </div>
+    <div class="pd-tab" role="tabpanel" id="p-desc" aria-labelledby="t-desc"><p>[Mô tả sản phẩm do MyPet cung cấp: công dụng, đối tượng phù hợp, cách bảo quản.]</p></div>
+    <div class="pd-tab" role="tabpanel" id="p-ing" aria-labelledby="t-ing" hidden><p>[Bảng thành phần và chỉ số dinh dưỡng in trên bao bì.]</p><p class="muted">Khẩu phần theo cân nặng: [bảng của nhà sản xuất]. Hỏi bác sĩ thú y nếu bé có bệnh lý.</p></div>
+    <div class="pd-tab" role="tabpanel" id="p-rev" aria-labelledby="t-rev" hidden><div class="empty-state"><strong>Chưa có đánh giá</strong><p class="muted">Đánh giá chỉ hiện từ người đã mua (cần backend).</p></div></div>
+    <div class="pd-tab" role="tabpanel" id="p-qa" aria-labelledby="t-qa" hidden><div class="empty-state"><strong>Chưa có câu hỏi</strong><a class="btn btn--outline btn--sm" href="#" data-demo="Gửi câu hỏi cần backend.">Đặt câu hỏi</a></div></div>
+  </section>
+
+  <section class="shop-sec shop-sec--plain" aria-labelledby="h-similar">
+    <div class="shop-sec__head"><h2 class="shop-title" id="h-similar">Sản phẩm tương tự</h2><a class="link-strong" href="petshop-list.html">Xem thêm →</a></div>
+    <div class="product-grid" id="similar-list"></div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/shop-data.js"></script>
+<script src="assets/js/pages/petshop.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài viết – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="knowledge">
+<div id="site-header"></div>
+<main id="main" class="page-main">
+  <nav class="container breadcrumb" aria-label="Đường dẫn">
+    <a href="index.html">Trang chủ</a> › <a href="knowledge.html">Kiến thức</a> › <span aria-current="page" id="article-crumb">Bài viết</span>
+  </nav>
+  <article class="container knowledge-article" id="knowledge-article">
+    <header class="knowledge-article__header">
+      <h1 id="article-title"></h1>
+      <p class="muted" id="article-summary"></p>
+      <span class="knowledge-article__meta" id="article-meta"></span>
+      <div class="knowledge-article__tags" id="article-tags" aria-label="Tag bài viết"></div>
+    </header>
+    <div class="knowledge-article__body" id="article-body"></div>
+  </article>
+  <section class="container empty-state" id="article-missing" hidden>
+    <strong>Không tìm thấy bài viết</strong>
+    <p class="muted">Liên kết có thể đã cũ. Hãy xem danh sách kiến thức MyPet.</p>
+    <a class="btn btn--primary btn--sm" href="knowledge.html">Về trang Kiến thức</a>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/knowledge-detail.js"></script>
+</body>
+</html>

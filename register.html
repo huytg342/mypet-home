@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký tài khoản – MyPet</title>
+  <link rel="stylesheet" href="assets/css/design-tokens.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
+</head>
+<body class="auth-body" data-auth="register">
+<main class="auth" id="main">
+  <a class="auth-logo" href="index.html" aria-label="MyPet – Trang chủ">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="9" r="2.2"/><circle cx="10" cy="5.5" r="2.2"/><circle cx="14" cy="5.5" r="2.2"/><circle cx="18" cy="9" r="2.2"/><path d="M12 10.5c-3 0-6 3.6-6 6.3 0 1.9 1.5 2.7 3 2.7 1.3 0 2-.7 3-.7s1.7.7 3 .7c1.5 0 3-.8 3-2.7 0-2.7-3-6.3-6-6.3z"/></svg>
+    <span>MyPet</span>
+  </a>
+  <section class="auth-card">
+    <div class="auth-form" id="reg-form-wrap">
+      <h1 class="auth-title">Đăng ký tài khoản</h1>
+      <nav class="role-tabs" aria-label="Loại tài khoản"><a href="register.html" aria-current="page">Người nuôi</a><a href="register-partner.html">Đối tác</a></nav>
+      <ol class="steps" id="steps" aria-label="Các bước">
+        <li>1. Số điện thoại</li><li>2. Xác nhận mã</li><li>3. Thông tin</li>
+      </ol>
+
+      <!-- Bước 1 -->
+      <div class="auth-form step" data-step="0">
+        <label class="f" for="reg-phone">Số điện thoại
+          <input id="reg-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="VD: 0912 345 678" aria-describedby="reg-phone-error">
+          <span class="f-error" id="reg-phone-error" role="alert"></span>
+        </label>
+        <button type="button" class="btn btn--primary btn-block" id="send-otp">Gửi mã xác nhận</button>
+        <div class="divider">hoặc đăng ký với</div>
+      <div class="socials">
+        <button type="button" data-social="Zalo"><i style="background:#0068FF">Z</i><span>Zalo</span></button>
+        <button type="button" data-social="Google"><i style="background:#DB4437">G</i><span>Google</span></button>
+        <button type="button" data-social="Facebook"><i style="background:#1877F2">f</i><span>Facebook</span></button>
+      </div>
+      </div>
+
+      <!-- Bước 2 -->
+      <div class="auth-form step" data-step="1" hidden>
+        <p class="auth-sub">Nhập mã 6 số đã gửi tới <strong id="phone-shown"></strong> · <button type="button" class="link-btn" data-go="0">Đổi số</button></p>
+        <div class="otp" role="group" aria-label="Mã xác nhận 6 số"></div>
+        <span class="f-error" id="otp-error" role="alert"></span>
+        <div class="row-between" style="color:var(--muted)"><span>Chưa nhận được mã?</span><button type="button" class="link-btn" id="resend" disabled>Gửi lại mã</button></div>
+        <button type="button" class="btn btn--primary btn-block" id="verify-otp">Xác nhận</button>
+      </div>
+
+      <!-- Bước 3 -->
+      <div class="auth-form step" data-step="2" hidden>
+        <label class="f" for="reg-name">Họ và tên<input id="reg-name" autocomplete="name" placeholder="VD: Nguyễn Văn An"></label>
+        <label class="f" for="reg-email">Email <span class="opt">(không bắt buộc, dùng để nhận nhắc lịch)</span><input id="reg-email" type="email" autocomplete="email" placeholder="VD: ten@email.com"></label>
+        <label class="f" for="reg-pw">Mật khẩu
+        <span class="pw"><input type="password" id="reg-pw" autocomplete="new-password"><button type="button" class="pw-toggle" aria-controls="reg-pw" aria-pressed="false">Hiện</button></span>
+      </label>
+        <ul class="rules" id="pw-rules" aria-label="Yêu cầu mật khẩu">
+          <li data-rule="len">Ít nhất 8 ký tự</li><li data-rule="upper">Có chữ hoa</li><li data-rule="digit">Có chữ số</li><li data-rule="special">Có ký tự đặc biệt</li>
+        </ul>
+        <label class="f" for="reg-city">Tỉnh / thành phố
+          <select id="reg-city"><option>Hà Nội</option><option>TP. Hồ Chí Minh</option><option>Đà Nẵng</option><option>Hải Phòng</option><option>Cần Thơ</option></select>
+        </label>
+        <label class="check"><input type="checkbox" id="reg-agree"><span>Tôi đồng ý với <a href="terms.html">Điều khoản sử dụng</a> và <a href="privacy.html">Chính sách bảo vệ dữ liệu cá nhân</a> của MyPet.</span></label>
+        <label class="check" style="color:var(--text-2)"><input type="checkbox">Nhận tin ưu đãi và kiến thức chăm sóc thú cưng (không bắt buộc).</label>
+        <button type="button" class="btn btn--primary btn-block" id="create-account" disabled>Tạo tài khoản</button>
+      </div>
+
+      <p class="auth-foot">Đã có tài khoản? <a href="login.html">Đăng nhập</a></p>
+    </div>
+
+    <div class="done" id="reg-done" hidden>
+      <span class="done__icon" aria-hidden="true">✓</span>
+      <h1 tabindex="-1">Tạo tài khoản thành công</h1>
+      <p>Bước tiếp theo: tạo hồ sơ và mã PetID cho bé đầu tiên.</p>
+      <a class="btn btn--primary btn-block" href="add-pet.html">Tạo hồ sơ thú cưng</a>
+      <a href="index.html" style="font-weight:700">Để sau, về trang chủ</a>
+    </div>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</main>
+<script src="assets/js/pages/auth.js"></script>
+</body>
+</html>
