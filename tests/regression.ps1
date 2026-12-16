@@ -8,33 +8,48 @@ if (-not (Test-Path -LiteralPath $Firefox -PathType Leaf)) {
 }
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
-$listener.Start()
-$port = $listener.LocalEndpoint.Port
-$listener.Stop()
 $profile = Join-Path ([System.IO.Path]::GetTempPath()) ("mypet-regression-" + [guid]::NewGuid().ToString('N'))
-New-Item -ItemType Directory -Path $profile | Out-Null
-$preferences = "user_pref(`"marionette.port`", $port);`nuser_pref(`"browser.shell.checkDefaultBrowser`", false);`n"
-[System.IO.File]::WriteAllText((Join-Path $profile 'user.js'), $preferences)
-
 $launcher = $null
+$browser = $null
 $client = $null
-$browserId = $null
+$sessionStarted = $false
+$profileCreated = $false
 try {
-  $launcher = Start-Process -FilePath $Firefox -ArgumentList @('--headless', '--no-remote', '--marionette', '--profile', ('"' + $profile + '"')) -PassThru
-  for ($i = 0; $i -lt 40; $i++) {
-    Start-Sleep -Milliseconds 500
-    try { $client = [System.Net.Sockets.TcpClient]::new('127.0.0.1', $port); break } catch {}
+  $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
+  try {
+    $listener.Start()
+    $port = $listener.LocalEndpoint.Port
+  } finally {
+    $listener.Stop()
   }
-  if (-not $client) { throw 'Firefox Marionette did not start.' }
+  New-Item -ItemType Directory -Path $profile | Out-Null
+  $profileCreated = $true
+  $preferences = "user_pref(`"marionette.port`", $port);`nuser_pref(`"browser.shell.checkDefaultBrowser`", false);`n"
+  [System.IO.File]::WriteAllText((Join-Path $profile 'user.js'), $preferences)
+
+  $launcher = Start-Process -FilePath $Firefox -ArgumentList @('--headless', '--no-remote', '--marionette', '--profile', ('"' + $profile + '"')) -PassThru
+  $startup = [Diagnostics.Stopwatch]::StartNew()
+  while ($startup.Elapsed.TotalSeconds -lt 20) {
+    if ($launcher.HasExited) { throw "Firefox exited before Marionette started (exit code $($launcher.ExitCode))." }
+    try {
+      $client = [System.Net.Sockets.TcpClient]::new('127.0.0.1', $port)
+      break
+    } catch {
+      if ($_.Exception.GetBaseException() -isnot [System.Net.Sockets.SocketException]) { throw }
+      Start-Sleep -Milliseconds 100
+    }
+  }
+  if (-not $client) { throw "Firefox Marionette did not start on port $port within 20 seconds." }
   $stream = $client.GetStream()
   $stream.ReadTimeout = 30000
   function Read-Frame {
     $prefix = ''
     while (($byte = $stream.ReadByte()) -ne 58) {
       if ($byte -lt 0) { throw 'Firefox connection closed.' }
+      if ($byte -lt 48 -or $byte -gt 57 -or $prefix.Length -ge 8) { throw 'Invalid Marionette frame length.' }
       $prefix += [char]$byte
     }
+    if (-not $prefix -or [long]$prefix -gt 16777216) { throw 'Invalid or oversized Marionette frame.' }
     $bytes = [byte[]]::new([int]$prefix)
     $offset = 0
     while ($offset -lt $bytes.Length) {
@@ -53,7 +68,10 @@ try {
     $stream.Write($header, 0, $header.Length)
     $stream.Write($bytes, 0, $bytes.Length)
     $response = Read-Frame
-    if ($response[2]) { throw ($response[2] | ConvertTo-Json -Depth 8 -Compress) }
+    if ($response.Count -ne 4 -or $response[0] -ne 1 -or $response[1] -ne $script:commandId) {
+      throw "Unexpected Marionette response to ${name}: $($response | ConvertTo-Json -Depth 8 -Compress)"
+    }
+    if ($response[2]) { throw "Marionette command ${name} failed: $($response[2] | ConvertTo-Json -Depth 8 -Compress)" }
     return $response[3]
   }
   function Open-Page($path, $query = '') {
@@ -62,13 +80,41 @@ try {
   }
   function Test-Page($name, $script) {
     $result = (Send-Command 'WebDriver:ExecuteScript' @{ script = $script; args = @() }).value
-    if ($result -ne $true) { throw "FAIL: $name ($($result | ConvertTo-Json -Depth 8 -Compress))" }
+    if ($result -isnot [bool] -or -not $result) { throw "FAIL: $name ($($result | ConvertTo-Json -Depth 8 -Compress))" }
     Write-Output "PASS: $name"
+  }
+  function Wait-Until($description, [scriptblock]$condition) {
+    $timer = [Diagnostics.Stopwatch]::StartNew()
+    do {
+      if (& $condition) { return }
+      Start-Sleep -Milliseconds 100
+    } while ($timer.Elapsed.TotalSeconds -lt 5)
+    throw "FAIL: $description (timed out after 5 seconds)."
+  }
+  function Wait-Element($description, $selector) {
+    $ready = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const selector = arguments[0], done = arguments[arguments.length - 1], start = Date.now();
+function check() {
+  if (document.querySelector(selector)) done(true);
+  else if (Date.now() - start >= 5000) done(false);
+  else setTimeout(check, 50);
+}
+check();
+'@; args = @($selector) }).value
+    if ($ready -isnot [bool] -or -not $ready) {
+      throw "FAIL: $description (timed out waiting for $selector)."
+    }
   }
 
   $null = Read-Frame
   $session = Send-Command 'WebDriver:NewSession' @{ capabilities = @{ alwaysMatch = @{} } }
-  $browserId = $session.capabilities.'moz:processID'
+  $sessionStarted = $true
+  $browserId = [int]$session.capabilities.'moz:processID'
+  $browserInfo = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $browserId"
+  if (-not $browserInfo -or $browserInfo.CommandLine.IndexOf($profile, [StringComparison]::OrdinalIgnoreCase) -lt 0) {
+    throw 'Marionette connected to an unexpected Firefox process; refusing to run the tests.'
+  }
+  $browser = Get-Process -Id $browserId
 
   Open-Page 'index.html'
   Test-Page 'Homepage: restored hero and newest four articles' @'
@@ -274,6 +320,17 @@ document.body.appendChild(frame);
 return document.querySelector('#article-title').textContent.includes('mèo uống đủ nước')
   && [...document.querySelectorAll('#article-tags a')].some(a => new URL(a.href).searchParams.get('tags') === 'Mèo');
 '@
+  Open-Page 'knowledge-detail.html' '?id=khai-bao-thu-cung'
+  Test-Page 'Knowledge: declaration guide matches its title' @'
+const text = document.querySelector('#article-body').textContent;
+return text.includes('UBND xã, phường') && text.includes('giấy xác nhận')
+  && text.includes('không thay thế thủ tục khai báo') && !text.includes('phần thưởng phù hợp');
+'@
+  Open-Page 'knowledge-detail.html' '?id=petid-la-gi'
+  Test-Page 'Knowledge: unfinished articles do not display unrelated text' @'
+const text = document.querySelector('#article-body').textContent;
+return text.includes('chưa có nội dung chi tiết') && !text.includes('phần thưởng phù hợp');
+'@
   Open-Page 'knowledge-detail.html' '?id=does-not-exist'
   Test-Page 'Knowledge: missing article' @'
 return document.querySelector('#knowledge-article').hidden && !document.querySelector('#article-missing').hidden;
@@ -285,28 +342,37 @@ document.querySelector('#use-demo-account').click();
 document.querySelector('#login-form').requestSubmit();
 return true;
 '@
-  $redirected = $false
-  for ($i = 0; $i -lt 50; $i++) {
-    Start-Sleep -Milliseconds 100
-    $currentUrl = (Send-Command 'WebDriver:GetCurrentURL' @{}).value
-    if ($currentUrl -match 'account-profile\.html') { $redirected = $true; break }
+  Wait-Until 'Demo login did not open the profile' {
+    (Send-Command 'WebDriver:GetCurrentURL' @{}).value -match 'account-profile\.html'
   }
-  if (-not $redirected) { throw 'FAIL: Demo login did not open the profile.' }
-  $profileReady = $false
-  for ($i = 0; $i -lt 50; $i++) {
-    $profileReady = (Send-Command 'WebDriver:ExecuteScript' @{ script = "return !!document.querySelector('#account-profile-form') && document.querySelectorAll('#pet-grid article').length === 10;"; args = @() }).value
-    if ($profileReady) { break }
-    Start-Sleep -Milliseconds 100
+  Wait-Until 'Demo profile did not finish loading' {
+    (Send-Command 'WebDriver:ExecuteScript' @{ script = "return !!document.querySelector('#account-profile-form') && document.querySelectorAll('#pet-grid article').length === 10;"; args = @() }).value
   }
-  if (-not $profileReady) { throw 'FAIL: Demo profile did not finish loading.' }
   Test-Page 'Profile: demo account and 10 pets' @'
 return JSON.parse(localStorage.getItem('mypet_session')).id === 'u1'
   && document.querySelectorAll('#pet-grid article').length === 10
   && document.querySelector('#account-pet-count').textContent.trim() === '10';
 '@
+  Test-Page 'Account: invalid fields show accessible inline errors' @'
+const form = document.querySelector('#account-profile-form');
+const original = { name: form.elements.name.value, email: form.elements.email.value, dob: form.elements.dob.value };
+const users = localStorage.getItem('mypet_users');
+form.elements.name.value = '   ';
+form.elements.email.value = 'invalid-email';
+form.elements.dob.value = '9999-12-31';
+form.requestSubmit();
+const marked = ['name', 'email', 'dob'].every(name => form.elements[name].getAttribute('aria-invalid') === 'true'
+  && document.querySelector(`#account-${name}-error`).textContent.trim());
+const focused = document.activeElement === form.elements.name;
+for (const name of Object.keys(original)) {
+  form.elements[name].value = original[name];
+  form.elements[name].dispatchEvent(new Event('input', { bubbles: true }));
+}
+return marked && focused && localStorage.getItem('mypet_users') === users
+  && ['name', 'email', 'dob'].every(name => form.elements[name].getAttribute('aria-invalid') === 'false');
+'@
   Test-Page 'Account: save profile and preserve session and account data' @'
 const form = document.querySelector('#account-profile-form');
-window.testOriginalAccount = localStorage.getItem('mypet_users');
 window.testOriginalSession = localStorage.getItem('mypet_session');
 form.elements.name.value = 'Tên thử nghiệm';
 form.elements.email.value = 'new-profile@example.com';
@@ -448,14 +514,20 @@ localStorage.setItem('mypet_users', localStorage.getItem('mypet_test_users_backu
 localStorage.removeItem('mypet_test_users_backup');
 return ok;
 '@
+  Test-Page 'Settings: prepare existing version without preferred pet' @'
+localStorage.setItem('mypet_settings_u1', JSON.stringify({ version: 1, loginDestination: 'profile', knowledgeSort: 'newest' }));
+return true;
+'@
   Open-Page 'account-settings.html'
   Test-Page 'Settings: save preferences per account' @'
 const form = document.querySelector('#account-settings-form');
+const migrated = form.elements.preferredPet.value === '';
 form.elements.loginDestination.value = 'knowledge';
 form.elements.knowledgeSort.value = 'oldest';
+form.elements.preferredPet.value = 'luna';
 form.requestSubmit();
 const settings = JSON.parse(localStorage.getItem('mypet_settings_u1'));
-return settings.version === 1 && settings.loginDestination === 'knowledge' && settings.knowledgeSort === 'oldest'
+return migrated && settings.version === 1 && settings.loginDestination === 'knowledge' && settings.knowledgeSort === 'oldest' && settings.preferredPet === 'luna'
   && document.querySelector('#account-settings-message').textContent.includes('Đã lưu');
 '@
   Test-Page 'Settings: preserve data after storage failure or account change' @'
@@ -504,9 +576,11 @@ const form = document.querySelector('#account-settings-form');
 const before = localStorage.getItem('mypet_settings_u1');
 document.querySelector('#settings-defaults').click();
 const ok = form.elements.loginDestination.value === 'profile' && form.elements.knowledgeSort.value === 'newest'
+  && form.elements.preferredPet.value === ''
   && localStorage.getItem('mypet_settings_u1') === before;
 form.elements.loginDestination.value = 'knowledge';
 form.elements.knowledgeSort.value = 'oldest';
+form.elements.preferredPet.value = 'luna';
 return ok;
 '@
   $settingsMobile = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
@@ -537,7 +611,8 @@ return true;
   Open-Page 'account-settings.html'
   Test-Page 'Settings: accounts have independent preferences' @'
 const form = document.querySelector('#account-settings-form');
-const defaults = form.elements.loginDestination.value === 'profile' && form.elements.knowledgeSort.value === 'newest';
+const defaults = form.elements.loginDestination.value === 'profile' && form.elements.knowledgeSort.value === 'newest'
+  && form.elements.preferredPet.value === '';
 form.elements.loginDestination.value = 'pets';
 form.requestSubmit();
 const isolated = JSON.parse(localStorage.getItem('mypet_settings_u2')).loginDestination === 'pets'
@@ -546,6 +621,61 @@ localStorage.removeItem('mypet_settings_u2');
 localStorage.setItem('mypet_session', localStorage.getItem('mypet_test_settings_session'));
 localStorage.removeItem('mypet_test_settings_session');
 return defaults && isolated;
+'@
+  Open-Page 'vet-booking.html'
+  Test-Page 'Settings: preferred pet is selected and can be changed' @'
+const form = document.querySelector('#booking-form');
+const selected = form.elements.pet.value === 'luna'
+  && [...document.querySelectorAll('#vb-pets input')].some(input => input.value === 'luna');
+const mochi = [...document.querySelectorAll('#vb-pets input')].find(input => input.value === 'mochi');
+mochi.click();
+return selected && form.elements.pet.value === 'mochi'
+  && document.querySelector('#pv-pet').textContent.includes('Mochi');
+'@
+  Open-Page 'vet-booking.html' '?pet=mochi'
+  Test-Page 'Settings: explicit pet link overrides preference' @'
+return document.querySelector('#booking-form').elements.pet.value === 'mochi';
+'@
+  Open-Page 'vet-booking.html' '?pet=missing'
+  Test-Page 'Settings: invalid pet link does not select preference' @'
+return !document.querySelector('#booking-form').elements.pet.value;
+'@
+  Test-Page 'Settings: prepare removed preferred pet' @'
+const raw = localStorage.getItem('mypet_pets_u1');
+localStorage.setItem('mypet_test_preferred_pets', raw);
+localStorage.setItem('mypet_pets_u1', JSON.stringify(JSON.parse(raw).filter(p => p.id !== 'luna')));
+return true;
+'@
+  Open-Page 'vet-booking.html'
+  Test-Page 'Settings: removed preferred pet is not selected' @'
+return !document.querySelector('#booking-form').elements.pet.value
+  && ![...document.querySelectorAll('#vb-pets input')].some(input => input.value === 'luna');
+'@
+  Open-Page 'account-settings.html'
+  Test-Page 'Settings: removed preferred pet requires a new choice' @'
+const before = localStorage.getItem('mypet_settings_u1');
+const form = document.querySelector('#account-settings-form');
+form.requestSubmit();
+const blocked = localStorage.getItem('mypet_settings_u1') === before
+  && document.querySelector('#account-settings-message').textContent.includes('không còn');
+localStorage.setItem('mypet_pets_u1', localStorage.getItem('mypet_test_preferred_pets'));
+localStorage.removeItem('mypet_test_preferred_pets');
+return blocked;
+'@
+  Test-Page 'Settings: prepare account without pets' @'
+localStorage.setItem('mypet_test_preferred_pets', localStorage.getItem('mypet_pets_u1'));
+localStorage.setItem('mypet_pets_u1', '[]');
+return true;
+'@
+  Open-Page 'vet-booking.html'
+  Test-Page 'Settings: empty pet list requires explicit selection' @'
+const radios = [...document.querySelectorAll('#vb-pets input[name="pet"]')];
+const empty = radios.length === 1 && radios[0].value === 'new' && !radios[0].checked;
+radios[0].click();
+const selectable = radios[0].checked && !document.querySelector('#vb-new-pet').hidden;
+localStorage.setItem('mypet_pets_u1', localStorage.getItem('mypet_test_preferred_pets'));
+localStorage.removeItem('mypet_test_preferred_pets');
+return empty && selectable;
 '@
   Open-Page 'knowledge.html'
   Test-Page 'Settings: default knowledge sorting' @'
@@ -562,6 +692,179 @@ const oldestEncoded = new URLSearchParams(location.search).get('sort') === 'olde
 sort.value = 'newest'; sort.dispatchEvent(new Event('change', { bubbles: true }));
 return override && oldestEncoded && new URLSearchParams(location.search).get('sort') === 'newest';
 '@
+  Open-Page 'account-settings.html'
+  Test-Page 'Settings: enable remembered filters' @'
+const form = document.querySelector('#account-settings-form');
+form.elements.rememberKnowledgeFilters.checked = true;
+form.requestSubmit();
+return JSON.parse(localStorage.getItem('mypet_settings_u1')).rememberKnowledgeFilters === true
+  && document.querySelector('#account-settings-message').textContent.includes('Đã lưu');
+'@
+  Open-Page 'knowledge.html'
+  Test-Page 'Knowledge: store filters without the search query' @'
+document.querySelector('#knowledge-tag-toggle').click();
+const pick = tag => [...document.querySelectorAll('#knowledge-chips [data-tag]')].find(button => button.dataset.tag === tag).click();
+pick('Chó'); pick('Mèo');
+const mode = document.querySelector('#knowledge-tag-mode');
+mode.value = 'AND'; mode.dispatchEvent(new Event('change', { bubbles: true }));
+const search = document.querySelector('#knowledge-search-input');
+search.value = 'bí mật tìm kiếm'; search.dispatchEvent(new Event('input', { bubbles: true }));
+const raw = localStorage.getItem('mypet_knowledge_filters_u1');
+const saved = JSON.parse(raw);
+return saved.tags.join(',') === 'Chó,Mèo' && saved.tagMode === 'AND'
+  && !raw.includes('bí mật') && !Object.hasOwn(saved, 'q');
+'@
+  Open-Page 'knowledge.html'
+  Test-Page 'Knowledge: restore remembered filters without the query' @'
+return document.querySelector('#knowledge-search-input').value === ''
+  && document.querySelector('#knowledge-tag-mode').value === 'AND'
+  && !!document.querySelector('[data-remove-selected-tag="Chó"]')
+  && !!document.querySelector('[data-remove-selected-tag="Mèo"]');
+'@
+  Test-Page 'Knowledge: clear remembered filters' @'
+document.querySelector('#knowledge-clear-all').click();
+return document.querySelectorAll('[data-remove-selected-tag]').length === 0;
+'@
+  $null = Send-Command 'WebDriver:Back' @{}
+  Test-Page 'Knowledge: back restores the original remembered filters' @'
+return !!document.querySelector('[data-remove-selected-tag="Chó"]')
+  && !!document.querySelector('[data-remove-selected-tag="Mèo"]');
+'@
+  $null = Send-Command 'WebDriver:Forward' @{}
+  Test-Page 'Knowledge: forward preserves cleared filters' @'
+const cleared = document.querySelectorAll('[data-remove-selected-tag]').length === 0;
+localStorage.setItem('mypet_knowledge_filters_u1', JSON.stringify({ version:1, tags:['Chó','Mèo'],
+  tagMode:'AND', time:'all', from:'', to:'', author:'', scope:'all', sort:'oldest' }));
+return cleared;
+'@
+  Open-Page 'knowledge.html' ('?tags=' + [uri]::EscapeDataString('Thú y'))
+  Test-Page 'Knowledge: explicit URL takes precedence over remembered filters' @'
+return !!document.querySelector('[data-remove-selected-tag="Thú y"]')
+  && !document.querySelector('[data-remove-selected-tag="Chó"]')
+  && JSON.parse(localStorage.getItem('mypet_knowledge_filters_u1')).tags.join(',') === 'Chó,Mèo';
+'@
+  Test-Page 'Knowledge: storage failure preserves remembered filters' @'
+const original = localStorage.getItem('mypet_knowledge_filters_u1');
+const script = document.createElement('script');
+script.textContent = `
+  window.testFilterSetItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(key, value) {
+    if (key === 'mypet_knowledge_filters_u1') throw new DOMException('Test quota error', 'QuotaExceededError');
+    return window.testFilterSetItem.call(this, key, value);
+  };
+`;
+document.head.appendChild(script);
+document.querySelector('#knowledge-tag-toggle').click();
+[...document.querySelectorAll('#knowledge-chips [data-tag]')].find(b => b.dataset.tag === 'Chó').click();
+const ok = localStorage.getItem('mypet_knowledge_filters_u1') === original
+  && !document.querySelector('#knowledge-filter-storage-error').hidden
+  && !!document.querySelector('[data-remove-selected-tag="Chó"]');
+Storage.prototype.setItem = window.testFilterSetItem;
+return ok;
+'@
+  Open-Page 'knowledge.html' ('?tags=' + [uri]::EscapeDataString('Thú y'))
+  Test-Page 'Knowledge: concurrent remembered filters are not overwritten' @'
+const replacement = JSON.stringify({ version:1, tags:['Mèo'], tagMode:'OR', time:'all',
+  from:'', to:'', author:'', scope:'all', sort:'newest' });
+localStorage.setItem('mypet_knowledge_filters_u1', replacement);
+document.querySelector('#knowledge-tag-toggle').click();
+[...document.querySelectorAll('#knowledge-chips [data-tag]')].find(b => b.dataset.tag === 'Chó').click();
+return localStorage.getItem('mypet_knowledge_filters_u1') === replacement
+  && !document.querySelector('#knowledge-filter-storage-error').hidden;
+'@
+  Test-Page 'Knowledge: prepare corrupt remembered filters' @'
+localStorage.setItem('mypet_knowledge_filters_u1', '{invalid json');
+return true;
+'@
+  Open-Page 'knowledge.html'
+  Test-Page 'Knowledge: corrupt remembered filters are reported and preserved' @'
+document.querySelector('#knowledge-tag-toggle').click();
+[...document.querySelectorAll('#knowledge-chips [data-tag]')].find(b => b.dataset.tag === 'Chó').click();
+return localStorage.getItem('mypet_knowledge_filters_u1') === '{invalid json'
+  && !document.querySelector('#knowledge-filter-storage-error').hidden;
+'@
+  Open-Page 'account-settings.html'
+  Test-Page 'Settings: disabling remembered filters preserves stored data' @'
+const form = document.querySelector('#account-settings-form');
+form.elements.rememberKnowledgeFilters.checked = false;
+form.requestSubmit();
+return !JSON.parse(localStorage.getItem('mypet_settings_u1')).rememberKnowledgeFilters
+  && localStorage.getItem('mypet_knowledge_filters_u1') === '{invalid json';
+'@
+  Open-Page 'knowledge.html'
+  Test-Page 'Knowledge: disabled remembered filters are not loaded' @'
+const ok = document.querySelectorAll('[data-remove-selected-tag]').length === 0
+  && document.querySelector('#knowledge-filter-storage-error').hidden;
+localStorage.removeItem('mypet_knowledge_filters_u1');
+return ok;
+'@
+  Open-Page 'account-settings.html'
+  Test-Page 'Motion: legacy settings default to device and save per account' @'
+const form = document.querySelector('#account-settings-form');
+const defaultMotion = form.elements.motion.value === 'system';
+form.elements.motion.value = 'reduce';
+form.requestSubmit();
+const probe = document.createElement('div');
+probe.style.transitionDuration = '2s';
+document.body.appendChild(probe);
+const reduced = document.documentElement.hasAttribute('data-reduce-motion')
+  && parseFloat(getComputedStyle(probe).transitionDuration) < 0.001;
+probe.remove();
+return defaultMotion && reduced && JSON.parse(localStorage.getItem('mypet_settings_u1')).motion === 'reduce'
+  || { defaultMotion, reduced, saved: localStorage.getItem('mypet_settings_u1'), message: document.querySelector('#account-settings-message').textContent };
+'@
+  Open-Page 'index.html'
+  Test-Page 'Motion: preference applies before homepage effects' @'
+return document.documentElement.hasAttribute('data-reduce-motion')
+  && !document.documentElement.classList.contains('home-fs')
+  && document.querySelectorAll('#hero .hero__dot').length > 1;
+'@
+  $motionCarousel = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const dots = [...document.querySelectorAll('#hero .hero__dot')];
+const initial = dots.findIndex(dot => dot.getAttribute('aria-current') === 'true');
+setTimeout(() => {
+  const stopped = dots.findIndex(dot => dot.getAttribute('aria-current') === 'true') === initial;
+  dots[(initial + 1) % dots.length].click();
+  done(stopped && dots[(initial + 1) % dots.length].getAttribute('aria-current') === 'true');
+}, 5300);
+'@; args = @() }).value
+  if ($motionCarousel -ne $true) { throw 'FAIL: Motion carousel stops but remains manually usable' }
+  Write-Output 'PASS: Motion: carousel stops but remains manually usable'
+  Open-Page 'emergency.html'
+  Test-Page 'Motion: form result avoids smooth scrolling' @'
+const script = document.createElement('script');
+script.textContent = `document.querySelector('#emergency-result').scrollIntoView = options => { window.testScrollOptions = options; };`;
+document.head.appendChild(script);
+document.querySelector('#emergency-form').requestSubmit();
+return window.testScrollOptions.behavior === 'instant'
+  && document.querySelector('#emergency-result').textContent.includes('Chưa có dấu hiệu');
+'@
+  $motionSync = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
+const done = arguments[arguments.length - 1];
+const frame = document.createElement('iframe');
+frame.style.display = 'none';
+const timeout = setTimeout(() => { frame.remove(); done(false); }, 7000);
+frame.onload = () => {
+  const child = frame.contentWindow;
+  child.addEventListener('storage', event => {
+    if (event.key !== 'mypet_settings_u1') return;
+    setTimeout(() => {
+      const applied = !child.document.documentElement.hasAttribute('data-reduce-motion');
+      clearTimeout(timeout);
+      frame.remove();
+      done(applied);
+    }, 0);
+  });
+  const settings = JSON.parse(localStorage.getItem('mypet_settings_u1'));
+  settings.motion = 'system';
+  localStorage.setItem('mypet_settings_u1', JSON.stringify(settings));
+};
+frame.src = 'knowledge.html';
+document.body.appendChild(frame);
+'@; args = @() }).value
+  if ($motionSync -ne $true) { throw 'FAIL: Motion cross-tab preference update' }
+  Write-Output 'PASS: Motion: cross-tab preference updates'
   Test-Page 'Settings: prepare login destination test' @'
 localStorage.removeItem('mypet_session');
 localStorage.removeItem('mypet_return_url');
@@ -573,12 +876,12 @@ document.querySelector('#use-demo-account').click();
 document.querySelector('#login-form').requestSubmit();
 return true;
 '@
-  $redirected = $false
-  for ($i = 0; $i -lt 50; $i++) {
-    Start-Sleep -Milliseconds 100
-    if ((Send-Command 'WebDriver:GetCurrentURL' @{}).value -match 'knowledge\.html') { $redirected = $true; break }
+  Wait-Until 'Settings preferred login destination' {
+    (Send-Command 'WebDriver:GetCurrentURL' @{}).value -match 'knowledge\.html'
   }
-  if (-not $redirected) { throw 'FAIL: Settings preferred login destination' }
+  Wait-Until 'Knowledge page did not finish loading after login' {
+    (Send-Command 'WebDriver:ExecuteScript' @{ script = "return !!document.querySelector('#knowledge-grid article');"; args = @() }).value
+  }
   Test-Page 'Settings: login uses preferred destination' @'
 return document.querySelector('#knowledge-sort').value === 'oldest';
 '@
@@ -593,12 +896,9 @@ document.querySelector('#use-demo-account').click();
 document.querySelector('#login-form').requestSubmit();
 return true;
 '@
-  $redirected = $false
-  for ($i = 0; $i -lt 50; $i++) {
-    Start-Sleep -Milliseconds 100
-    if ((Send-Command 'WebDriver:GetCurrentURL' @{}).value -match 'account-profile\.html#pets') { $redirected = $true; break }
+  Wait-Until 'Settings login return URL priority' {
+    (Send-Command 'WebDriver:GetCurrentURL' @{}).value -match 'account-profile\.html#pets'
   }
-  if (-not $redirected) { throw 'FAIL: Settings login return URL priority' }
   Test-Page 'Settings: return URL takes priority' @'
 localStorage.removeItem('mypet_settings_u1');
 return location.hash === '#pets' && JSON.parse(localStorage.getItem('mypet_session')).id === 'u1';
@@ -627,7 +927,104 @@ return ok || { count: pets.length, ids: pets.map(p => p.id), name: pets[0].name,
   Open-Page 'pet-profile.html' '?pet=milo#p-vac'
   Test-Page 'Profile: edited pet and direct vaccine tab link' @'
 return document.querySelector('#pet-detail-name').textContent === 'Milo đã sửa'
-  && document.querySelector('#t-vac').getAttribute('aria-selected') === 'true';
+  && document.querySelector('#t-vac').getAttribute('aria-selected') === 'true'
+  && new URL(document.querySelector('#pet-edit-link').href).searchParams.get('edit') === 'milo';
+'@
+  Open-Page 'add-pet.html' '?edit=milo'
+  Test-Page 'Profile: edit existing pet without creating a duplicate' @'
+const form = document.querySelector('#pet-form');
+const original = localStorage.getItem('mypet_pets_u1');
+localStorage.setItem('mypet_test_edit_pets', original);
+const pets = JSON.parse(original);
+const before = pets.find(p => p.id === 'milo');
+const prefilled = form.elements.petName.value === before.name && form.elements.gender.value === before.sex
+  && form.elements.birth.value === '2024-09-15' && form.elements.weight.value === '28'
+  && document.querySelector('#avatar-up').hidden;
+form.requestSubmit();
+const noEarlySave = localStorage.getItem('mypet_pets_u1') === original;
+document.querySelector('#btn-next').click();
+form.elements.petName.value = 'Milo cập nhật';
+form.elements.weight.value = '29,5';
+const changedPets = JSON.parse(original);
+changedPets.find(p => p.id === 'mochi').name = 'Mochi cập nhật từ tab khác';
+localStorage.setItem('mypet_pets_u1', JSON.stringify(changedPets));
+const cart = localStorage.getItem('mypet_cart_count');
+document.querySelector('#btn-submit').click();
+const saved = JSON.parse(localStorage.getItem('mypet_pets_u1'));
+const updated = saved.find(p => p.id === 'milo');
+return prefilled && noEarlySave && saved.length === pets.length
+  && updated.name === 'Milo cập nhật' && updated.weight === '29,5 kg'
+  && updated.code === before.code && updated.hasId === before.hasId && updated.age === before.age
+  && updated.ctaHref === before.ctaHref && saved.find(p => p.id === 'mochi').name === 'Mochi cập nhật từ tab khác'
+  && localStorage.getItem('mypet_cart_count') === cart && !document.querySelector('#report-done').hidden
+  && new URL(document.querySelector('#report-done a.btn--primary').href).searchParams.get('pet') === 'milo';
+'@
+  Open-Page 'pet-profile.html' '?pet=milo'
+  Test-Page 'Profile: edited pet persists after reload' @'
+const ok = document.querySelector('#pet-detail-name').textContent === 'Milo cập nhật'
+  && document.querySelector('[data-pet-detail-weight]').textContent === '29,5 kg';
+localStorage.setItem('mypet_pets_u1', localStorage.getItem('mypet_test_edit_pets'));
+localStorage.removeItem('mypet_test_edit_pets');
+return ok;
+'@
+  Open-Page 'add-pet.html' '?edit=mochi'
+  Test-Page 'Profile: edit rejects conflicts and failed writes, then retries' @'
+const form = document.querySelector('#pet-form');
+const original = localStorage.getItem('mypet_pets_u1');
+const originalSession = localStorage.getItem('mypet_session');
+document.querySelector('#btn-next').click();
+form.elements.petName.value = 'Mochi thử sửa';
+const changed = JSON.parse(original);
+changed.find(p => p.id === 'mochi').name = 'Mochi từ tab khác';
+localStorage.setItem('mypet_pets_u1', JSON.stringify(changed));
+document.querySelector('#btn-submit').click();
+const conflict = JSON.parse(localStorage.getItem('mypet_pets_u1')).find(p => p.id === 'mochi').name === 'Mochi từ tab khác'
+  && document.querySelector('#report-done').hidden && document.querySelector('#toast').textContent.includes('đã thay đổi');
+localStorage.setItem('mypet_pets_u1', original);
+localStorage.setItem('mypet_session', JSON.stringify({ id: 'u2', name: 'Tài khoản khác' }));
+document.querySelector('#btn-submit').click();
+const switched = localStorage.getItem('mypet_pets_u1') === original
+  && document.querySelector('#report-done').hidden && document.querySelector('#toast').textContent.includes('Không thể lưu');
+localStorage.setItem('mypet_session', originalSession);
+const script = document.createElement('script');
+script.textContent = `
+  window.testEditSetItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(key, value) {
+    if (key === 'mypet_pets_u1') throw new DOMException('Test quota error', 'QuotaExceededError');
+    return window.testEditSetItem.call(this, key, value);
+  };
+`;
+document.head.appendChild(script);
+document.querySelector('#btn-submit').click();
+const failed = localStorage.getItem('mypet_pets_u1') === original
+  && document.querySelector('#report-done').hidden && document.querySelector('#toast').textContent.includes('Không thể lưu');
+Storage.prototype.setItem = window.testEditSetItem;
+document.querySelector('#btn-submit').click();
+const retried = JSON.parse(localStorage.getItem('mypet_pets_u1')).find(p => p.id === 'mochi').name === 'Mochi thử sửa'
+  && !document.querySelector('#report-done').hidden;
+localStorage.setItem('mypet_pets_u1', original);
+return conflict && switched && failed && retried;
+'@
+  Open-Page 'add-pet.html' '?edit=missing'
+  Test-Page 'Profile: unknown pet cannot open a create form' @'
+return !document.querySelector('#pet-edit-missing').hidden
+  && document.querySelector('.report-layout').hidden
+  && document.querySelector('#pet-edit-error').textContent.includes('Không tìm thấy');
+'@
+  Test-Page 'Profile: prepare malformed pet list for edit' @'
+localStorage.setItem('mypet_test_edit_pets', localStorage.getItem('mypet_pets_u1'));
+localStorage.setItem('mypet_pets_u1', '[null]');
+return true;
+'@
+  Open-Page 'add-pet.html' '?edit=milo'
+  Test-Page 'Profile: malformed pet list cannot open edit form' @'
+const ok = !document.querySelector('#pet-edit-missing').hidden
+  && document.querySelector('.report-layout').hidden
+  && document.querySelector('#pet-edit-error').textContent.includes('Không thể tải')
+  && localStorage.getItem('mypet_pets_u1') === '[null]';
+localStorage.setItem('mypet_pets_u1', localStorage.getItem('mypet_test_edit_pets'));
+localStorage.removeItem('mypet_test_edit_pets');
+return ok;
 '@
   Open-Page 'pet-document.html' '?id=vaccination-book&pet=milo'
   Test-Page 'Profile: document keeps the edited pet identity' @'
@@ -723,8 +1120,7 @@ return !document.querySelector('#report-done').hidden
 '@
   Open-Page 'account-profile.html'
   Test-Page 'Profile: prepare corrupt saved data' @'
-window.testSavedPets = localStorage.getItem('mypet_pets_u1');
-localStorage.setItem('mypet_test_saved_pets', window.testSavedPets);
+localStorage.setItem('mypet_test_saved_pets', localStorage.getItem('mypet_pets_u1'));
 localStorage.setItem('mypet_pets_u1', '{invalid json');
 return true;
 '@
@@ -893,18 +1289,7 @@ return document.querySelector('#main [role="alert"]').textContent.includes('Khô
 return !!document.querySelector('#petid-search-form') && !!document.querySelector('#petid-search-code');
 '@
   Open-Page 'vets.html'
-  $ready = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
-const done = arguments[arguments.length - 1];
-const start = Date.now();
-const timer = setInterval(() => {
-  if (!document.querySelector('#vresults').hasAttribute('aria-busy')) {
-    clearInterval(timer); done(true);
-  } else if (Date.now() - start > 5000) {
-    clearInterval(timer); done(false);
-  }
-}, 50);
-'@; args = @() }).value
-  if (-not $ready) { throw 'FAIL: Veterinary results did not finish loading.' }
+  Wait-Element 'Veterinary results did not finish loading' '#vresults:not([aria-busy])'
   Test-Page 'Veterinary: filter and result list' @'
 return !!document.querySelector('#vf-form') && document.querySelectorAll('#vgrid article').length > 0;
 '@
@@ -914,14 +1299,7 @@ localStorage.setItem('mypet_found_requests', JSON.stringify([{id:'older', petid:
 return true;
 '@
   Open-Page 'petid-lookup.html' '?code=MP25000123'
-  $lookupReady = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
-const done = arguments[arguments.length - 1], start = Date.now();
-const timer = setInterval(() => {
-  if (document.querySelector('.petid-public-profile')) { clearInterval(timer); done(true); }
-  else if (Date.now() - start > 5000) { clearInterval(timer); done(false); }
-}, 50);
-'@; args = @() }).value
-  if (-not $lookupReady) { throw 'FAIL: PetID lookup did not finish.' }
+  Wait-Element 'PetID lookup did not finish' '.petid-public-profile'
   Test-Page 'Lost: PetID respects existing privacy settings' @'
 const card = document.querySelector('.petid-public-profile');
 return card.textContent.includes('Thú cưng chưa công khai tên')
@@ -1051,14 +1429,7 @@ localStorage.setItem('mypet_public_visibility_milo', '{invalid json');
 return true;
 '@
   Open-Page 'petid-lookup.html' '?code=MP25000123'
-  $privacyReady = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
-const done = arguments[arguments.length - 1], start = Date.now();
-const timer = setInterval(() => {
-  if (!document.querySelector('#petid-search-submit').disabled) { clearInterval(timer); done(true); }
-  else if (Date.now() - start > 5000) { clearInterval(timer); done(false); }
-}, 50);
-'@; args = @() }).value
-  if (-not $privacyReady) { throw 'FAIL: PetID lookup did not finish.' }
+  Wait-Element 'PetID lookup did not finish' '#petid-search-submit:not(:disabled)'
   Test-Page 'Lost: invalid privacy data fails closed' @'
 const result = document.querySelector('#petid-search-result');
 return result.textContent.includes('Không thể tải thông tin công khai')
@@ -1104,6 +1475,13 @@ document.querySelector('#vb-slots input:not(:disabled)').checked = true;
 document.querySelector('#btn-next').click();
 form.elements.fullName.value = 'Demo';
 form.elements.phone.value = '0900000000';
+const session = localStorage.getItem('mypet_session');
+localStorage.setItem('mypet_session', JSON.stringify({ id: 'u2', name: 'Tài khoản khác' }));
+document.querySelector('#btn-submit').click();
+const switched = !document.querySelector('#btn-submit').disabled
+  && document.querySelector('#toast').textContent.includes('Tài khoản đã thay đổi');
+localStorage.setItem('mypet_session', session);
+if (!switched) return false;
 const script = document.createElement('script');
 script.textContent = `
   window.testOriginalSetItem = Storage.prototype.setItem;
@@ -1116,14 +1494,7 @@ document.head.appendChild(script);
 document.querySelector('#btn-submit').click();
 return document.querySelector('#btn-submit').disabled;
 '@
-  $failedBookingReady = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
-const done = arguments[arguments.length - 1], start = Date.now();
-const timer = setInterval(() => {
-  if (!document.querySelector('#btn-submit').disabled) { clearInterval(timer); done(true); }
-  else if (Date.now() - start > 5000) { clearInterval(timer); done(false); }
-}, 50);
-'@; args = @() }).value
-  if (-not $failedBookingReady) { throw 'FAIL: Failed booking did not become retryable.' }
+  Wait-Element 'Failed booking did not become retryable' '#btn-submit:not(:disabled)'
   Test-Page 'Veterinary: failed booking preserves data and permits retry' @'
 const ok = document.querySelector('#booking-done').hidden && !document.querySelector('#booking-form').hidden
   && JSON.parse(localStorage.getItem('mypet_appointments')).length === 1
@@ -1134,14 +1505,7 @@ document.head.appendChild(script);
 document.querySelector('#btn-submit').click();
 return ok && document.querySelector('#btn-submit').disabled;
 '@
-  $bookingReady = (Send-Command 'WebDriver:ExecuteAsyncScript' @{ script = @'
-const done = arguments[arguments.length - 1], start = Date.now();
-const timer = setInterval(() => {
-  if (!document.querySelector('#booking-done').hidden) { clearInterval(timer); done(true); }
-  else if (Date.now() - start > 5000) { clearInterval(timer); done(false); }
-}, 50);
-'@; args = @() }).value
-  if (-not $bookingReady) { throw 'FAIL: Booking did not finish.' }
+  Wait-Element 'Booking did not finish' '#booking-done:not([hidden])'
   Test-Page 'Veterinary: booking persisted' @'
 const appointments = JSON.parse(localStorage.getItem('mypet_appointments'));
 return appointments.length === 2 && appointments[0].status === 'pending'
@@ -1451,19 +1815,37 @@ return true;
   Test-Page 'Knowledge: guest must sign in to write' @'
 return document.querySelector('#knowledge-write-form').hidden && !document.querySelector('#knowledge-write-login').hidden;
 '@
-  Test-Page 'Profile: prepare guest session' @'
-localStorage.removeItem('mypet_session');
-return true;
-'@
   Open-Page 'pet-profile.html' '?pet=milo#p-vac'
   Test-Page 'Profile: guest redirect preserves return URL' @'
 return location.pathname.endsWith('/login.html')
   && localStorage.getItem('mypet_return_url') === 'pet-profile.html?pet=milo#p-vac';
 '@
 } finally {
-  if ($client) { $client.Close() }
-  if ($browserId) { Stop-Process -Id $browserId -ErrorAction SilentlyContinue }
-  elseif ($launcher -and -not $launcher.HasExited) { Stop-Process -Id $launcher.Id -ErrorAction SilentlyContinue }
-  if ($launcher) { $launcher.WaitForExit(5000) | Out-Null }
-  if (Test-Path -LiteralPath $profile) { Remove-Item -LiteralPath $profile -Recurse -Force }
+  if ($sessionStarted -and $client -and $client.Connected) {
+    try { $null = Send-Command 'WebDriver:DeleteSession' @{} }
+    catch { Write-Warning "Could not close the Marionette session: $($_.Exception.Message)" }
+  }
+  if ($client) { $client.Dispose() }
+  if ($browser) {
+    try {
+      if (-not $browser.HasExited -and -not $browser.WaitForExit(2000)) {
+        Stop-Process -Id $browser.Id
+        $browser.WaitForExit(5000) | Out-Null
+      }
+    } catch { Write-Warning "Could not stop the test Firefox process $($browser.Id): $($_.Exception.Message)" }
+    $browser.Dispose()
+  }
+  if ($launcher) {
+    try {
+      if (-not $launcher.HasExited -and -not $launcher.WaitForExit(5000)) {
+        Stop-Process -Id $launcher.Id
+        $launcher.WaitForExit(5000) | Out-Null
+      }
+    } catch { Write-Warning "Could not stop the test Firefox process $($launcher.Id): $($_.Exception.Message)" }
+    $launcher.Dispose()
+  }
+  if ($profileCreated -and (Test-Path -LiteralPath $profile)) {
+    try { Remove-Item -LiteralPath $profile -Recurse -Force }
+    catch { Write-Warning "Could not remove temporary Firefox profile ${profile}: $($_.Exception.Message)" }
+  }
 }
