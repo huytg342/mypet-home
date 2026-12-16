@@ -184,6 +184,7 @@
 .stepper--green li[aria-current] { border-color: var(--green-dark); }
 .stepper--green li[aria-current] span { background: var(--green-dark); }
 .stepper--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }   /* thanh 5 bước (mặc định .stepper chỉ 4 ô) */
+.stepper--edit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 760px) { .stepper--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 #pet-form .choice:has(input:checked) { border-color: var(--green-dark); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green-dark); }
 .choice-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

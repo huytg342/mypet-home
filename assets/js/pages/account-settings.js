@@ -13,13 +13,15 @@ function showSettingsMessage(message, state = 'success') {
 function formSettings() {
   return {
     loginDestination: settingsForm.elements.namedItem('loginDestination').value,
-    knowledgeSort: settingsForm.elements.namedItem('knowledgeSort').value
+    knowledgeSort: settingsForm.elements.namedItem('knowledgeSort').value,
+    preferredPet: settingsForm.elements.namedItem('preferredPet').value
   };
 }
 
 function applySettings(settings) {
   settingsForm.elements.namedItem('loginDestination').value = settings.loginDestination;
   settingsForm.elements.namedItem('knowledgeSort').value = settings.knowledgeSort;
+  settingsForm.elements.namedItem('preferredPet').value = settings.preferredPet;
 }
 
 try {
@@ -31,6 +33,12 @@ try {
   } else {
     const saved = UserSettings.read(settingsUserId);
     settingsRaw = saved.raw;
+    const pets = UserSettings.readPets(settingsUserId);
+    const petSelect = settingsForm.elements.namedItem('preferredPet');
+    pets.forEach((pet) => petSelect.add(new Option(pet.name, pet.id)));
+    if (saved.settings.preferredPet && !pets.some((pet) => pet.id === saved.settings.preferredPet)) {
+      petSelect.add(new Option('Thú cưng đã chọn không còn trong danh sách — hãy chọn lại', saved.settings.preferredPet));
+    }
     applySettings(saved.settings);
     initialSettings = JSON.stringify(formSettings());
   }
@@ -48,6 +56,11 @@ defaultsButton.addEventListener('click', () => {
 settingsForm.addEventListener('submit', (event) => {
   event.preventDefault();
   try {
+    const preferredPet = formSettings().preferredPet;
+    if (preferredPet && !UserSettings.readPets(settingsUserId).some((pet) => pet.id === preferredPet)) {
+      showSettingsMessage('Thú cưng ưu tiên không còn trong danh sách. Hãy chọn lại.', 'error');
+      return;
+    }
     const result = UserSettings.save(settingsUserId, settingsRaw, formSettings());
     if (result === 'session-changed') {
       showSettingsMessage('Tài khoản đăng nhập đã thay đổi. Hãy tải lại trang trước khi lưu.', 'error');
@@ -72,7 +85,7 @@ window.addEventListener('beforeunload', (event) => {
 });
 window.addEventListener('storage', (event) => {
   if (settingsUserId && (event.key === UserSettings.key(settingsUserId)
-    || event.key === 'mypet_session' || event.key === null)) {
+    || event.key === `mypet_pets_${settingsUserId}` || event.key === 'mypet_session' || event.key === null)) {
     showSettingsMessage('Tài khoản hoặc cài đặt có thể đã thay đổi ở tab khác. Hãy tải lại trang trước khi lưu.', 'error');
   }
 });

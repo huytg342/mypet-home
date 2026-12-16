@@ -17,6 +17,11 @@
 <main id="main" class="container page-main" data-profile="add">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="account-profile.html#pets">Hồ sơ thú cưng</a> › <span aria-current="page">Thêm thú cưng</span></nav>
 
+  <section class="panel empty-state" id="pet-edit-missing" role="alert" hidden>
+    <h1>Không thể mở hồ sơ thú cưng</h1>
+    <p id="pet-edit-error"></p>
+    <a class="btn btn--outline" href="account-profile.html#pets">Về danh sách thú cưng</a>
+  </section>
   <div class="report-layout">
     <form class="panel report" id="pet-form" novalidate>
       <h1 class="report__title">Tạo hồ sơ thú cưng</h1>

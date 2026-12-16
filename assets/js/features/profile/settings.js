@@ -1,5 +1,5 @@
 const UserSettings = (() => {
-  const defaults = Object.freeze({ version: 1, loginDestination: 'profile', knowledgeSort: 'newest' });
+  const defaults = Object.freeze({ version: 1, loginDestination: 'profile', knowledgeSort: 'newest', preferredPet: '' });
   const destinations = Object.freeze({
     profile: 'account-profile.html',
     pets: 'account-profile.html#pets',
@@ -25,10 +25,22 @@ const UserSettings = (() => {
     const settings = JSON.parse(raw);
     if (!settings || typeof settings !== 'object' || Array.isArray(settings) || settings.version !== 1
       || !Object.hasOwn(destinations, settings.loginDestination)
-      || !['newest', 'oldest'].includes(settings.knowledgeSort)) {
+      || !['newest', 'oldest'].includes(settings.knowledgeSort)
+      || (settings.preferredPet !== undefined && typeof settings.preferredPet !== 'string')) {
       throw new TypeError('Cài đặt tài khoản không hợp lệ.');
     }
-    return { raw, settings };
+    return { raw, settings: { ...defaults, ...settings } };
+  }
+
+  function readPets(userId) {
+    const pets = ProfileStorage.readPets({ id: userId }).pets;
+    if (pets.some((pet) => !pet || typeof pet !== 'object' || Array.isArray(pet)
+      || typeof pet.id !== 'string' || !pet.id || pet.id === 'new'
+      || typeof pet.name !== 'string' || !pet.name.trim())
+      || new Set(pets.map((pet) => pet.id)).size !== pets.length) {
+      throw new TypeError('Danh sách thú cưng không hợp lệ.');
+    }
+    return pets;
   }
 
   function save(userId, originalRaw, settings) {
@@ -36,12 +48,13 @@ const UserSettings = (() => {
     const current = read(userId);
     if (current.raw !== originalRaw) return 'conflict';
     if (!Object.hasOwn(destinations, settings.loginDestination)
-      || !['newest', 'oldest'].includes(settings.knowledgeSort)) {
+      || !['newest', 'oldest'].includes(settings.knowledgeSort)
+      || typeof settings.preferredPet !== 'string') {
       throw new TypeError('Cài đặt tài khoản không hợp lệ.');
     }
     localStorage.setItem(key(userId), JSON.stringify({ ...current.settings, ...settings, version: 1 }));
     return 'saved';
   }
 
-  return { defaults, destinations, key, sessionId, read, save };
+  return { defaults, destinations, key, sessionId, read, readPets, save };
 })();

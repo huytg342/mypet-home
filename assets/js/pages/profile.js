@@ -171,6 +171,7 @@ if ($('[data-profile="detail"]') && getCurrentUser()) {
     $('#pet-report-lost').textContent = `Báo mất ${activePet.name}`;
     $('#pet-quick-lost strong').textContent = `Báo mất ${activePet.name}`;
     $('#pet-quick-shop strong').textContent = `Mua đồ hợp với ${activePet.name}`;
+    $('#pet-edit-link').href = `add-pet.html?edit=${encodeURIComponent(activePet.id)}`;
     $('#pet-quick-booking').href = `vet-booking.html?pet=${encodeURIComponent(activePet.id)}`;
     $('#pet-quick-transfer').href = `pet-transfer.html?pet=${encodeURIComponent(activePet.id)}`;
 
@@ -664,9 +665,78 @@ if ($('[data-profile="add"]')) {
     }
     const form = $('#pet-form');
     if (!form) return;
-    const steps = $$('.rstep', form);
+    const params = new URLSearchParams(location.search);
+    const isEdit = params.has('edit');
+    const editId = params.get('edit');
+    function validPetList(pets) {
+      return pets.every((pet) => pet && typeof pet === 'object' && !Array.isArray(pet)
+        && typeof pet.id === 'string' && pet.id)
+        && new Set(pets.map((pet) => pet.id)).size === pets.length;
+    }
+    const invalidPets = isEdit && !validPetList(PETS);
+    const matches = isEdit && !invalidPets ? PETS.filter((pet) => pet.id === editId) : [];
+    if (isEdit && (petsLoadFailed || invalidPets || matches.length !== 1)) {
+      $('.report-layout').hidden = true;
+      $('#pet-edit-missing').hidden = false;
+      $('#pet-edit-error').textContent = petsLoadFailed || invalidPets
+        ? 'Không thể tải dữ liệu thú cưng. Hãy kiểm tra dữ liệu và tải lại trang.'
+        : 'Không tìm thấy thú cưng trong hồ sơ của bạn.';
+      return;
+    }
+    const originalPet = isEdit ? { ...matches[0] } : null;
+    const steps = $$('.rstep', form).slice(0, isEdit ? 2 : undefined);
     if (!steps.length) return;
     let current = 0;
+    let initialEditValues;
+
+    function speciesLabel(input) {
+      const label = input.closest('label');
+      return label.textContent.replace(label.querySelector('.sp-card__dot').textContent, '').trim();
+    }
+
+    function editValues() {
+      return {
+        species: $('input[name="species"]:checked', form).value,
+        wildName: form.wildName.value.trim(),
+        breed: form.breed.value.trim(),
+        name: form.petName.value.trim(),
+        sex: form.gender.value,
+        birth: form.birth.value,
+        weight: form.weight.value.trim(),
+        color: form.color.value.trim(),
+        chip: form.chip.value.trim(),
+        marks: form.marks.value.trim()
+      };
+    }
+
+    if (isEdit) {
+      document.title = `Sửa hồ sơ ${originalPet.name} – MyPet`;
+      $('.breadcrumb [aria-current="page"]').textContent = 'Sửa hồ sơ thú cưng';
+      $('.report__title', form).textContent = `Sửa hồ sơ ${originalPet.name}`;
+      $('#stepper').classList.add('stepper--edit');
+      $$('#stepper li').slice(2).forEach((item) => { item.hidden = true; });
+      $('#avatar-up').hidden = true;
+      $('#btn-submit').textContent = 'Lưu thay đổi';
+      const speciesInputs = $$('input[name="species"]', form);
+      const matchingSpecies = speciesInputs.find((input) => speciesLabel(input) === originalPet.species);
+      const chosenSpecies = matchingSpecies || speciesInputs.find((input) => input.value === 'khac');
+      chosenSpecies.checked = true;
+      if (!matchingSpecies) form.wildName.value = originalPet.species || '';
+      form.breed.value = originalPet.breed === 'Lai / không rõ' ? '' : originalPet.breed || '';
+      form.petName.value = originalPet.name || '';
+      form.gender.value = originalPet.sex || '';
+      const birth = String(originalPet.birth || '');
+      const dateParts = birth.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      form.birth.value = dateParts ? `${dateParts[3]}-${dateParts[2]}-${dateParts[1]}` : birth;
+      const today = new Date();
+      form.birth.max = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const weight = String(originalPet.weight || '').replace(/\s*kg\s*$/i, '').trim();
+      form.weight.value = /^\d+(?:[.,]\d+)?$/.test(weight) ? weight : '';
+      form.color.value = originalPet.color === 'Chưa ghi' ? '' : originalPet.color || '';
+      form.chip.value = originalPet.chip === 'Chưa cập nhật' ? '' : originalPet.chip || '';
+      form.marks.value = originalPet.marks === 'Chưa ghi' ? '' : originalPet.marks || '';
+      initialEditValues = editValues();
+    }
 
     function showStep(i) {
     current = i;
@@ -723,18 +793,18 @@ if ($('[data-profile="add"]')) {
     $('#breed-input').placeholder = sp.dataset.hint || '';
     const now = form.petid.value === 'now';
     $('#tag-box').hidden = !now;
-    $('#btn-submit').disabled = !form.agree.checked;
+    $('#btn-submit').disabled = !isEdit && !form.agree.checked;
 
     const name = form.petName.value.trim();
-    const label = sp.closest('label').textContent.replace(sp.closest('label').querySelector('.sp-card__dot').textContent, '').trim();
+    const label = speciesLabel(sp);
     $('#pv-name').textContent = name || 'Chưa nhập tên bé';
     $('#pv-info').textContent = `${label} · ${form.gender.value || 'Chưa chọn giới tính'}`;
     $('#pv-img').style.backgroundColor = sp.dataset.bg;
     $('#pv-img').style.backgroundImage = avatarUrl ? `url("${avatarUrl}")` : '';
     $('#pv-img').textContent = avatarUrl ? '' : 'Ảnh';
-    $('#pv-id').textContent = now ? 'Mã được cấp khi hoàn tất' : 'Chưa đăng ký';
-    const filled = [true, !!name, $$('[data-vac]:checked').length > 0 || !!form.allergy.value.trim(), current === steps.length - 1 && now].filter(Boolean).length;
-    const pct = Math.round((filled / 4) * 100);
+    $('#pv-id').textContent = isEdit ? (originalPet.code || 'Chưa đăng ký') : now ? 'Mã được cấp khi hoàn tất' : 'Chưa đăng ký';
+    const filled = isEdit ? current + 1 : [true, !!name, $$('[data-vac]:checked').length > 0 || !!form.allergy.value.trim(), current === steps.length - 1 && now].filter(Boolean).length;
+    const pct = Math.round((filled / steps.length) * 100);
     $('#pv-progress').textContent = `${pct}%`;
     $('#pv-bar').style.width = `${pct}%`;
   }
@@ -743,7 +813,69 @@ if ($('[data-profile="add"]')) {
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (isEdit && current !== steps.length - 1) return;
     if (!stepValid()) return;
+    if (isEdit) {
+      const values = editValues();
+      if (!values.name) { showToast('Vui lòng nhập tên thú cưng.'); form.petName.focus(); return; }
+      if (values.weight && !/^\d+(?:[.,]\d+)?$/.test(values.weight)) {
+        showToast('Vui lòng nhập cân nặng hợp lệ.');
+        form.weight.focus();
+        return;
+      }
+      if (!getCurrentUser() || getCurrentUser().id !== user.id || petsLoadFailed) {
+        showToast('Không thể lưu hồ sơ. Hãy đăng nhập lại hoặc kiểm tra dữ liệu đã lưu.');
+        return;
+      }
+      let latestPets;
+      try {
+        latestPets = ProfileStorage.readPets(user).pets;
+        if (!validPetList(latestPets)) throw new TypeError('Danh sách thú cưng không hợp lệ.');
+      } catch (error) {
+        console.error('[MyPet] Không thể tải thú cưng để cập nhật.', error);
+        showToast('Không thể tải thú cưng đã lưu. Hãy kiểm tra dữ liệu và thử lại.');
+        return;
+      }
+      const currentMatches = latestPets.filter((pet) => pet.id === editId);
+      if (currentMatches.length !== 1 || JSON.stringify(currentMatches[0]) !== JSON.stringify(originalPet)) {
+        showToast('Hồ sơ thú cưng đã thay đổi hoặc không còn tồn tại. Hãy tải lại trang.');
+        return;
+      }
+      const updatedPet = { ...originalPet };
+      if (values.species !== initialEditValues.species || values.wildName !== initialEditValues.wildName) {
+        const selected = $('input[name="species"]:checked', form);
+        updatedPet.species = ['bosat', 'khac'].includes(selected.value) && values.wildName
+          ? values.wildName : speciesLabel(selected);
+        updatedPet.bg = selected.dataset.bg || originalPet.bg;
+      }
+      if (values.breed !== initialEditValues.breed) updatedPet.breed = values.breed || 'Lai / không rõ';
+      if (values.name !== initialEditValues.name) updatedPet.name = values.name;
+      if (values.sex !== initialEditValues.sex) updatedPet.sex = values.sex;
+      if (values.birth !== initialEditValues.birth) {
+        updatedPet.birth = values.birth || 'Chưa ghi';
+        updatedPet.age = values.birth ? (() => {
+          const date = new Date(`${values.birth}T00:00:00`);
+          const today = new Date();
+          let months = (today.getFullYear() - date.getFullYear()) * 12 + today.getMonth() - date.getMonth();
+          if (today.getDate() < date.getDate()) months--;
+          return months >= 12 ? `${Math.floor(months / 12)} tuổi` : months > 0 ? `${months} tháng` : 'Vừa sinh';
+        })() : 'Chưa ghi';
+      }
+      if (values.weight !== initialEditValues.weight) updatedPet.weight = values.weight ? `${values.weight} kg` : 'Chưa cập nhật';
+      if (values.color !== initialEditValues.color) updatedPet.color = values.color || 'Chưa ghi';
+      if (values.chip !== initialEditValues.chip) updatedPet.chip = values.chip || 'Chưa cập nhật';
+      if (values.marks !== initialEditValues.marks) updatedPet.marks = values.marks || 'Chưa ghi';
+      if (!savePets(latestPets.map((pet) => pet.id === editId ? updatedPet : pet))) return;
+      $('#done-name').textContent = updatedPet.name;
+      $('#report-done h1').firstChild.textContent = 'Đã lưu hồ sơ cho ';
+      $('#done-text').textContent = 'Thông tin đã được lưu trên trình duyệt này.';
+      $('#report-done a[href="pet-profile.html"]').href = `pet-profile.html?pet=${encodeURIComponent(editId)}`;
+      form.hidden = true;
+      $('#report-aside').hidden = true;
+      $('#report-done').hidden = false;
+      $('#report-done h1').focus();
+      return;
+    }
     const now = form.petid.value === 'now';
 
     // Tạo hồ sơ bé mới và lưu vào danh sách của người dùng hiện tại

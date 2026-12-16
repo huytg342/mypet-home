@@ -416,12 +416,36 @@ if ($('[data-vets="booking"]')) {
     $('#booking-missing').hidden = false;
   }
 
-  // Thú cưng của tôi – mẫu, trùng với hồ sơ ở account-profile.html. BACKEND: GET /api/me/pets
   const pad = (n) => String(n).padStart(2, '0');
   const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const viDate = (iso) => iso.split('-').reverse().join('/');   // 2026-12-09 → 09/12/2026
   const dayOf = (iso) => new Date(`${iso}T00:00`);
   const TODAY = isoDate(new Date());
+  let bookingUserId = null;
+  let bookingPets = VETS_DEMO_PETS;
+  let preferredPet = '';
+  let bookingSessionValid = true;
+  try {
+    bookingUserId = UserSettings.sessionId();
+    if (bookingUserId) {
+      bookingPets = UserSettings.readPets(bookingUserId).map((pet) => ({
+        id: pet.id,
+        name: pet.name,
+        info: [pet.species, pet.breed, pet.age].filter((value) => typeof value === 'string' && value).join(' · ')
+      }));
+      try {
+        preferredPet = UserSettings.read(bookingUserId).settings.preferredPet;
+      } catch (error) {
+        console.error('[MyPet] Không thể tải thú cưng ưu tiên.', error);
+        showToast('Không thể tải cài đặt thú cưng ưu tiên. Hãy chọn thú cưng.');
+      }
+    }
+  } catch (error) {
+    console.error('[MyPet] Không thể tải phiên hoặc danh sách thú cưng.', error);
+    bookingSessionValid = false;
+    bookingPets = [];
+    showToast('Không thể tải tài khoản hoặc thú cưng. Hãy kiểm tra dữ liệu trước khi đặt lịch.');
+  }
 
   /* 4a. Bước 1: cơ sở + dịch vụ */
   if (clinicFixed) {
@@ -447,12 +471,15 @@ if ($('[data-vets="booking"]')) {
     `<label class="svc"><input type="checkbox" name="services" value="${esc(s.label)}">${esc(s.label)}</label>`).join('');
 
   /* 4b. Bước 2: thú cưng (chọn từ hồ sơ hoặc nhập nhanh) */
-  $('#vb-pets').innerHTML = VETS_DEMO_PETS.map((p) => `
-    <label class="choice"><input type="radio" name="pet" value="${p.id}"><span class="choice__img ph" style="background:${p.bg}">Ảnh</span>
+  $('#vb-pets').innerHTML = bookingPets.map((p) => `
+    <label class="choice"><input type="radio" name="pet" value="${esc(p.id)}"><span class="choice__img ph">Ảnh</span>
       <span><strong>${esc(p.name)}</strong><em>${esc(p.info)}</em></span></label>`).join('') + `
     <label class="choice"><input type="radio" name="pet" value="new"><span class="choice__img ph">+</span>
       <span><strong>Bé chưa có hồ sơ</strong><em>Nhập nhanh tên và loài</em></span></label>`;
-  if (VETS_DEMO_PETS.some((p) => p.id === QS.get('pet'))) f.pet.value = QS.get('pet');
+  const requestedPet = QS.has('pet') ? QS.get('pet') : preferredPet;
+  const requestedPetInput = $$('input[name="pet"]', form).find((input) => input.value === requestedPet);
+  if (requestedPetInput && requestedPet !== 'new') requestedPetInput.checked = true;
+  const selectedPet = () => $('input[name="pet"]:checked', form)?.value || '';
 
   /* 4c. Bước 3: ngày + khung giờ */
   $('#vb-slots').innerHTML = VETS_DEMO_SLOTS.map(([label, times]) => `
@@ -514,8 +541,8 @@ if ($('[data-vets="booking"]')) {
       if (!$$('input[name="services"]:checked', form).length) errs.services = 'Chọn ít nhất 1 dịch vụ.';
     }
     if (i === 1) {
-      if (!f.pet.value) errs.pet = 'Chọn thú cưng cần khám.';
-      else if (f.pet.value === 'new' && !f.petName.value.trim()) errs.petName = 'Nhập tên bé.';
+      if (!selectedPet()) errs.pet = 'Chọn thú cưng cần khám.';
+      else if (selectedPet() === 'new' && !f.petName.value.trim()) errs.petName = 'Nhập tên bé.';
     }
     if (i === 2) {
       if (!f.date.value) errs.date = 'Chọn ngày khám.';
@@ -565,13 +592,13 @@ if ($('[data-vets="booking"]')) {
 
   /* 4g. Xem trước (cột phải) */
   function summary() {
-    const pet = VETS_DEMO_PETS.find((p) => p.id === f.pet.value);
+    const pet = bookingPets.find((p) => p.id === selectedPet());
     const newName = f.petName.value.trim();
     const iso = f.date.value;
     return {
       clinic,
       services: $$('input[name="services"]:checked', form).map((i) => i.value),
-      pet: pet ? `${pet.name} · ${pet.info}` : (f.pet.value === 'new' && newName ? `${newName} · ${f.petSpecies.value} (chưa có hồ sơ)` : ''),
+      pet: pet ? [pet.name, pet.info].filter(Boolean).join(' · ') : (selectedPet() === 'new' && newName ? `${newName} · ${f.petSpecies.value} (chưa có hồ sơ)` : ''),
       time: [f.slot.value, iso ? `${WEEKDAYS[weekdayIndex(dayOf(iso))]} ${viDate(iso)}` : ''].filter(Boolean).join(', '),
       contact: [f.fullName.value.trim(), f.phone.value.trim()].filter(Boolean).join(' · '),
       note: f.note.value.trim()
@@ -594,7 +621,7 @@ if ($('[data-vets="booking"]')) {
     const name = e.target.name;
     if (ERR[name]) setError(name, '');
     if (name === 'clinic') { clinic = findClinic(e.target.value); paintSlots(); }
-    if (name === 'pet') { $('#vb-new-pet').hidden = f.pet.value !== 'new'; setError('petName', ''); }
+    if (name === 'pet') { $('#vb-new-pet').hidden = selectedPet() !== 'new'; setError('petName', ''); }
     if (name === 'date') { setError('slot', ''); paintSlots(); }
     preview();
   });
@@ -603,13 +630,37 @@ if ($('[data-vets="booking"]')) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (current !== steps.length - 1 || !validate(current)) return;
+    if (!bookingSessionIsCurrent()) return;
     const btn = $('#btn-submit');
     btn.disabled = true;               // khóa nút khi đang gửi: tránh gửi 2 lần
     btn.textContent = 'Đang gửi…';
     // BACKEND: POST /api/appointments → trả về mã yêu cầu, trạng thái "Chờ xác nhận"
     setTimeout(() => showDone(summary()), 700);
   });
+  function bookingSessionIsCurrent() {
+    try {
+      if (!bookingSessionValid || UserSettings.sessionId() !== bookingUserId) {
+        showToast('Tài khoản đã thay đổi hoặc không thể đọc. Hãy tải lại trang trước khi đặt lịch.');
+        return false;
+      }
+      if (bookingUserId && selectedPet() !== 'new'
+        && !UserSettings.readPets(bookingUserId).some((pet) => pet.id === selectedPet())) {
+        showToast('Thú cưng không còn trong hồ sơ. Hãy tải lại trang và chọn lại.');
+        return false;
+      }
+      return true;
+    } catch (error) {
+      console.error('[MyPet] Không thể kiểm tra tài khoản hoặc thú cưng.', error);
+      showToast('Không thể kiểm tra tài khoản hoặc thú cưng. Hãy tải lại trang trước khi đặt lịch.');
+      return false;
+    }
+  }
   function showDone(s) {
+    if (!bookingSessionIsCurrent()) {
+      $('#btn-submit').disabled = false;
+      $('#btn-submit').textContent = 'Gửi yêu cầu đặt lịch';
+      return;
+    }
     const now = new Date();
     const code = `LK${String(now.getFullYear()).slice(2)}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${Math.floor(1000 + Math.random() * 9000)}`;
     const appointment = {

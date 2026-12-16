@@ -102,8 +102,9 @@ mypet-home/
    Các trang hồ sơ nạp `features/profile/demo-data.js` và `features/profile/storage.js` trước `pages/profile.js`.
    Hồ sơ tài khoản dùng thêm `features/profile/account-storage.js`, giữ các key `mypet_users` và `mypet_session` hiện có.
    Việc lưu hai key không phải giao dịch nguyên tử; nếu chỉ lưu được tài khoản, trang báo lỗi cập nhật phiên và cho phép thử lại.
-   Cài đặt demo lưu theo tài khoản tại `mypet_settings_<userId>`: trang sau đăng nhập và thứ tự bài kiến thức.
+   Cài đặt demo lưu theo tài khoản tại `mypet_settings_<userId>`: trang sau đăng nhập, thứ tự bài kiến thức, thú cưng ưu tiên.
    Trang quay lại sau đăng nhập và thứ tự được ghi trong URL luôn được ưu tiên hơn cài đặt mặc định.
+   Trang đặt lịch dùng thú cưng của tài khoản hiện tại; liên kết chỉ định thú cưng được ưu tiên và người dùng vẫn có thể chọn bé khác.
    Danh sách thú cưng vẫn lưu bằng key `mypet_pets_<userId>` và giữ nguyên migration demo hiện có.
    Các trang nhận nuôi nạp `features/adoption/demo-data.js` và `storage.js` trước `pages/adoption.js`;
    dữ liệu vẫn dùng các key `mypet_adoption_posts` và `mypet_adoption_applications`.
@@ -187,6 +188,7 @@ mypet-home/
 - **Đặt lịch (`vet-booking.html`):** 4 bước có báo lỗi đỏ dưới ô, khung giờ tự khóa ngoài giờ mở cửa / giờ đã qua,
   điền sẵn họ tên + SĐT từ hồ sơ người nuôi, nút gửi bị khóa khi đang gửi, màn hình xác nhận có mã yêu cầu + trạng thái "Chờ xác nhận".
 - **Hồ sơ mẫu:** bấm tab Tổng quan / Sức khỏe / Lịch sử (dùng được cả phím mũi tên).
+- **Sửa hồ sơ thú cưng:** từ hồ sơ của bé chọn “Sửa hồ sơ” để cập nhật thông tin cơ bản trong `add-pet.html`; PetID và dữ liệu sức khỏe hiện có không bị thay đổi.
 - **Form nhận tin:** kiểm tra định dạng email và ô đồng ý.
 - **Kiến thức:** đăng nhập để viết bài demo với tiêu đề, tóm tắt, nội dung và tag. Bộ chọn gợi ý tag có sẵn, cảnh báo tag gần giống và cho tạo tag mới; tag mới chỉ xuất hiện trong bộ lọc sau khi lưu bài. Bài được lưu cục bộ và xuất hiện trong bộ lọc, trang chi tiết và bốn bài mới nhất trên trang chủ.
 - **Petshop:** banner đổi slide, đồng hồ Flash sale, tab "Gợi ý hôm nay" + Xem thêm, bộ lọc trang danh sách
