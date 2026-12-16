@@ -52,10 +52,13 @@ const SHOP_CATEGORIES = [
     image: { src: 'assets/images/shop-categories/treats.jpg', author: 'FiveRings', source: 'https://commons.wikimedia.org/wiki/File:Dog-biscuit.jpg', license: 'CC BY 3.0', licenseUrl: 'https://creativecommons.org/licenses/by/3.0/' } },
   { label: 'Cát vệ sinh', bg: '#EEF3E6',
     image: { src: 'assets/images/shop-categories/litter.jpg', author: 'CambridgeBayWeather', source: 'https://commons.wikimedia.org/wiki/File:Fresh_cat_litter.JPG', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/' } },
-  { label: 'Vòng cổ & dây dắt', bg: '#FBE7E1' },
+  { label: 'Vòng cổ & dây dắt', bg: '#FBE7E1',
+    image: { src: 'assets/images/shop-categories/collars.jpg', author: 'Fido Factor', source: 'https://commons.wikimedia.org/wiki/File:Paco_Large_Dog_Collars_(4321127788).jpg', license: 'CC BY-SA 2.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/' } },
   { label: 'Chuồng & nệm', bg: '#EDE6F5',
     image: { src: 'assets/images/knowledge/sleeping-puppy.jpg', author: 'Jami430', source: 'https://commons.wikimedia.org/wiki/File:A_puppy_sleeps.jpg', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' } },
-  { label: 'Đồ chơi', bg: '#FFF3D6' }, { label: 'Sữa tắm & chải lông', bg: '#E5F0FB' }, { label: 'Vitamin & bổ sung', bg: '#EAF5E4' },
+  { label: 'Đồ chơi', bg: '#FFF3D6',
+    image: { src: 'assets/images/shop-categories/toy.jpg', author: 'Billrckrs', source: 'https://commons.wikimedia.org/wiki/File:Cattoy.jpg', license: 'CC BY 3.0', licenseUrl: 'https://creativecommons.org/licenses/by/3.0/' } },
+  { label: 'Sữa tắm & chải lông', bg: '#E5F0FB' }, { label: 'Vitamin & bổ sung', bg: '#EAF5E4' },
   { label: 'Balo vận chuyển', bg: '#F2E8E3' }
 ];
 

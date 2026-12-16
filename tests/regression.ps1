@@ -1769,7 +1769,7 @@ const tiles = [...document.querySelectorAll('#shop-cats .cat-tile')];
 const photos = tiles.flatMap(tile => [...tile.querySelectorAll('img')]);
 const credits = [...document.querySelectorAll('#shop-category-credits li')];
 const untouched = tiles.find(tile => tile.textContent.includes('Vitamin & bổ sung'));
-return tiles.length === 10 && photos.length === 5 && photos.every(img => img.complete && img.naturalWidth > 0)
+return tiles.length === 10 && photos.length === 7 && photos.every(img => img.complete && img.naturalWidth > 0)
   && credits.length === photos.length && credits.every(credit => credit.querySelectorAll('a').length === 2)
   && document.querySelector('.shop-category-note').textContent.includes('không phải ảnh sản phẩm cụ thể')
   && !untouched.querySelector('img') && untouched.querySelector('.cat-tile__img').textContent === 'Ảnh';
@@ -1790,7 +1790,7 @@ frame.onload = () => {
   const credits = doc.querySelector('.shop-category-credits');
   credits.open = true;
   const ok = doc.documentElement.scrollWidth <= frame.contentWindow.innerWidth
-    && doc.querySelectorAll('#shop-cats img').length === 5
+    && doc.querySelectorAll('#shop-cats img').length === 7
     && credits.getBoundingClientRect().right <= frame.contentWindow.innerWidth;
   clearTimeout(timer);
   frame.remove();
