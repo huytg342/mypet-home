@@ -28,7 +28,7 @@ const PetDemoImages = (() => {
     if (!photo) return '';
     const license = photo[3] === 'zero/1.0' ? 'CC0 1.0' : `CC ${photo[3].replace('/', ' ').toUpperCase()}`;
     const licenseUrl = photo[3] === 'zero/1.0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : `https://creativecommons.org/licenses/${photo[3]}/`;
-    return `<p class="pet-photo-credit">Ảnh minh họa: <a href="${photo[2]}">${photo[1]} / Wikimedia Commons</a> · <a href="${licenseUrl}">${license}</a> · đã thu nhỏ, cắt khung khi hiển thị.</p>`;
+    return `<p class="pet-photo-credit"><a href="${photo[2]}">${photo[1]} / Wikimedia Commons</a> · <a href="${licenseUrl}" title="Ảnh đã được thu nhỏ và cắt khung khi hiển thị" aria-label="${license}; ảnh đã được thu nhỏ và cắt khung khi hiển thị">${license}</a></p>`;
   }
 
   document.addEventListener('error', (event) => {

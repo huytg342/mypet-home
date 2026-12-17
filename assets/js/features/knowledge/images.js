@@ -76,12 +76,13 @@ const KnowledgeImages = (() => {
   function render(post) {
     const image = post.source === 'local' ? null : postImages.get(post.id);
     if (!image) return '<div class="card__img card__img--warm">Ảnh minh họa</div>';
+    const changes = image.original ? 'Ảnh được cắt khung khi hiển thị' : 'Ảnh đã được thu nhỏ và cắt khung khi hiển thị';
     return `<figure class="knowledge-image">
       <div class="card__img card__img--warm knowledge-image__frame">
         <span aria-hidden="true">Ảnh minh họa</span>
         <img src="${image.src}" alt="" loading="lazy">
       </div>
-      <figcaption>Ảnh minh họa: <a href="${image.source}">${image.author} / Wikimedia Commons</a> · <a href="${image.licenseUrl}">${image.license}</a> · ${image.original ? 'cắt khung khi hiển thị' : 'đã thu nhỏ, cắt khung khi hiển thị'}.</figcaption>
+      <figcaption><a href="${image.source}">${image.author} / Wikimedia Commons</a> · <a href="${image.licenseUrl}" title="${changes}" aria-label="${image.license}; ${changes}">${image.license}</a></figcaption>
     </figure>`;
   }
 

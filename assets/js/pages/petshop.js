@@ -55,7 +55,7 @@ if ($('#shop-home')) {
   $('#shop-cats').innerHTML = SHOP_CATEGORIES.map((c) =>
     `<a class="cat-tile" href="petshop-list.html"><span class="cat-tile__img ph" style="background:${c.bg}">Ảnh${c.image ? `<img src="${c.image.src}" alt="">` : ''}</span>${esc(c.label)}</a>`).join('');
   $('#shop-category-credits').innerHTML = SHOP_CATEGORIES.filter((c) => c.image).map((c) =>
-    `<li>${esc(c.label)}: <a href="${c.image.source}">${esc(c.image.author)} / Wikimedia Commons</a> · <a href="${c.image.licenseUrl}">${c.image.license}</a> · đã thu nhỏ, cắt khung khi hiển thị.</li>`).join('');
+    `<li>${esc(c.label)}: <a href="${c.image.source}">${esc(c.image.author)} / Wikimedia Commons</a> · <a href="${c.image.licenseUrl}" title="Ảnh đã được thu nhỏ và cắt khung khi hiển thị" aria-label="${c.image.license}; ảnh đã được thu nhỏ và cắt khung khi hiển thị">${c.image.license}</a></li>`).join('');
   $('#shop-cats').addEventListener('error', (event) => {
     const image = event.target;
     if (!(image instanceof HTMLImageElement) || !image.closest('.cat-tile__img')) return;
