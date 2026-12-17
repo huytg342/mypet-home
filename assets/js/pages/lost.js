@@ -91,9 +91,18 @@ if ($('#petid-page')) {
         result.innerHTML = '<h2>Không thể tải thông tin công khai</h2><p>Hãy kiểm tra dữ liệu và quyền lưu trữ của trình duyệt, sau đó thử lại.</p>';
         return;
       }
+      const sample = [...DEFAULT_PETS, ...OWNER_DEMO_PETS].find((pet) =>
+        pet.id === (match.ownerPetId || match.sampleImagePetId)
+        && (!match.ownerPetId || (pet.code === match.code && pet.name === match.name))
+        && pet.species === match.species && pet.breed === match.breed && pet.color === match.color);
+      const showPhoto = visibility.name && visibility.breed && visibility.color && visibility.marks;
+      const photo = showPhoto && sample ? PetDemoImages.get(sample) : null;
       result.innerHTML = `
         <div class="petid-public-profile">
-          <div class="petid-public-profile__image ph" style="background:${esc(match.bg)}">${!visibility.name ? 'Ảnh thú cưng' : `Ảnh ${esc(match.name)}`}</div>
+          <div class="petid-public-profile__visual">
+            <div class="petid-public-profile__image ph" style="background:${esc(match.bg)}">${!visibility.name ? 'Ảnh thú cưng' : `Ảnh ${esc(match.name)}`}${PetDemoImages.image(photo)}</div>
+            ${photo ? `<span class="petid-public-profile__photo-note">Ảnh mẫu</span>${PetDemoImages.credit(photo)}` : ''}
+          </div>
           <div class="petid-public-profile__body">
             <span class="badge badge--green">✓ PetID đang hoạt động</span>
             ${renderPublicPetName(match, visibility)}

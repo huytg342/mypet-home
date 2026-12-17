@@ -33,11 +33,13 @@ const PetDemoImages = (() => {
 
   document.addEventListener('error', (event) => {
     const image = event.target;
-    if (!(image instanceof HTMLImageElement) || !image.closest('.petc__img, .pet-head__photo')) return;
+    if (!(image instanceof HTMLImageElement) || !image.closest('.petc__img, .pet-head__photo, .petid-public-profile__image')) return;
     console.warn('[MyPet] Không thể tải ảnh minh họa thú cưng.', image.src);
-    const container = image.closest('.petc, .pet-head__visual');
+    const container = image.closest('.petc, .pet-head__visual, .petid-public-profile__visual');
     const caption = container && container.querySelector('.pet-photo-credit');
     if (caption) caption.hidden = true;
+    const note = container && container.querySelector('.petid-public-profile__photo-note');
+    if (note) note.hidden = true;
     image.remove();
   }, true);
 
