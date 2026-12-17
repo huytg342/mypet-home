@@ -93,12 +93,12 @@ if ($('#petid-page')) {
       }
       result.innerHTML = `
         <div class="petid-public-profile">
-          <div class="petid-public-profile__image ph" style="background:${esc(match.bg)}">${match.code === 'MP25000123' && !visibility.name ? 'Ảnh thú cưng' : `Ảnh ${esc(match.name)}`}</div>
+          <div class="petid-public-profile__image ph" style="background:${esc(match.bg)}">${!visibility.name ? 'Ảnh thú cưng' : `Ảnh ${esc(match.name)}`}</div>
           <div class="petid-public-profile__body">
             <span class="badge badge--green">✓ PetID đang hoạt động</span>
-            ${match.code === 'MP25000123' ? renderPublicPetName(match, visibility) : `<h2>${esc(match.name)}</h2><p>${esc(match.species)} · ${esc(match.breed)}</p>`}
+            ${renderPublicPetName(match, visibility)}
             <dl class="petid-public-details">
-              ${match.code === 'MP25000123' ? renderPublicPetDetails(match, visibility) : `<dt>Màu lông</dt><dd>${esc(match.color)}</dd><dt>Đặc điểm nhận dạng</dt><dd>${esc(match.marks)}</dd>`}
+              ${renderPublicPetDetails(match, visibility)}
               <dt>Liên hệ</dt><dd>Thông báo được gửi qua MyPet, không công khai số điện thoại.</dd>
             </dl>
           </div>

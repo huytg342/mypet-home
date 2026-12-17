@@ -14,7 +14,13 @@ let petsLoadFailed = false;
 let petsUserId = null;
 
 function getCurrentUser() {
-  try { return JSON.parse(localStorage.getItem(PROFILE_SESSION_KEY)); } catch (e) { return null; }
+  try {
+    const user = JSON.parse(localStorage.getItem(PROFILE_SESSION_KEY));
+    return user && typeof user.id === 'string' && user.id ? user : null;
+  } catch (error) {
+    console.warn('[MyPet] Không thể đọc phiên đăng nhập.', error);
+    return null;
+  }
 }
 function requireProfileLogin() {
   const returnUrl = location.pathname.split('/').pop() + location.search + location.hash;
@@ -25,7 +31,7 @@ function requireProfileLogin() {
   }
   location.replace('login.html');
 }
-if ($('[data-profile="detail"], [data-profile="add"]') && !getCurrentUser()) {
+if ($('[data-profile="detail"], [data-profile="add"], [data-profile="transfer"]') && !getCurrentUser()) {
   $('#main').hidden = true;
   requireProfileLogin();
 }
@@ -268,14 +274,14 @@ if ($('[data-profile="detail"]') && getCurrentUser()) {
       $('#privacy-status').textContent = 'Đã lưu quyền hiển thị.';
     });
 
-    if (activePet.id === 'milo') {
+    if (activePet.hasId && /^MP\d{8,12}$/.test(activePet.code)) {
       const card = $('#found-request-card');
       const list = $('#found-request-list');
       let requests = null;
       try {
         const saved = LostStorage.loadRequests();
         requests = saved.filter((request) =>
-          !request.petid || request.petid === 'MP25000123');
+          request.petid === activePet.code || (!request.petid && activePet.id === 'milo'));
       } catch (error) {
         console.error('[MyPet] Không thể tải báo tìm thấy.', error);
         showToast('Không thể tải báo tìm thấy. Hãy kiểm tra dữ liệu và quyền lưu trữ.');
@@ -325,7 +331,7 @@ if ($('[data-profile="detail"]') && getCurrentUser()) {
         try {
           const all = LostStorage.loadRequests();
           if (!all.some((request) => request.id === button.dataset.requestId)) {
-            requests = all.filter((request) => !request.petid || request.petid === 'MP25000123');
+            requests = all.filter((request) => request.petid === activePet.code || (!request.petid && activePet.id === 'milo'));
             paintFoundRequests();
             $('#privacy-status').textContent = 'Không tìm thấy yêu cầu. Danh sách đã được cập nhật.';
             return;
@@ -335,7 +341,7 @@ if ($('[data-profile="detail"]') && getCurrentUser()) {
               ? { ...request, status: button.dataset.foundAction }
               : request);
           LostStorage.saveRequests(updated);
-          requests = updated.filter((request) => !request.petid || request.petid === 'MP25000123');
+          requests = updated.filter((request) => request.petid === activePet.code || (!request.petid && activePet.id === 'milo'));
         } catch (error) {
           console.error('[MyPet] Không thể cập nhật báo tìm thấy.', error);
           showToast('Không thể cập nhật báo tìm thấy. Hãy kiểm tra dữ liệu và quyền lưu trữ.');
@@ -348,17 +354,24 @@ if ($('[data-profile="detail"]') && getCurrentUser()) {
 
       const transferCard = $('#transfer-request-card');
       const transferList = $('#transfer-request-list');
-      let transfers = [];
+      let transfers = null;
       try {
-        const saved = JSON.parse(localStorage.getItem('mypet_transfers')) || [];
+        const stored = localStorage.getItem('mypet_transfers');
+        const saved = stored === null ? [] : JSON.parse(stored);
+        if (!Array.isArray(saved)) throw new TypeError('Danh sách chuyển chủ không hợp lệ.');
         transfers = saved.filter((item) =>
-          item.petid === 'MP25000123'
+          item.petid === activePet.code
           && ['pending-owner-confirmation', 'confirmed', 'cancelled'].includes(item.status));
-      } catch (e) {
-        transfers = [];
+      } catch (error) {
+        console.error('[MyPet] Không thể tải yêu cầu chuyển chủ.', error);
       }
 
       function paintTransfers() {
+        if (!transfers) {
+          transferCard.hidden = false;
+          transferList.textContent = 'Không thể tải yêu cầu chuyển chủ. Hãy kiểm tra dữ liệu và tải lại trang.';
+          return;
+        }
         if (!transfers.length) {
           transferCard.hidden = true;
           return;
@@ -390,19 +403,30 @@ if ($('[data-profile="detail"]') && getCurrentUser()) {
       transferList.addEventListener('click', (e) => {
         const button = e.target.closest('[data-transfer-action]');
         if (!button) return;
-        transfers = transfers.map((item) =>
-          item.id === button.dataset.transferId
-            ? { ...item, status: button.dataset.transferAction }
-            : item);
+        const user = getCurrentUser();
+        if (!user || user.id !== petsUserId || petsLoadFailed) {
+          $('#privacy-status').textContent = 'Không thể cập nhật yêu cầu. Hãy đăng nhập lại và tải lại trang.';
+          return;
+        }
         try {
-          const all = JSON.parse(localStorage.getItem('mypet_transfers')) || [];
+          const stored = localStorage.getItem('mypet_transfers');
+          const all = stored === null ? [] : JSON.parse(stored);
+          if (!Array.isArray(all)) throw new TypeError('Danh sách chuyển chủ không hợp lệ.');
+          if (!all.some((item) => item.id === button.dataset.transferId && item.petid === activePet.code && item.status === 'pending-owner-confirmation')) {
+            $('#privacy-status').textContent = 'Yêu cầu không còn chờ xác nhận. Hãy tải lại trang.';
+            return;
+          }
           const updated = all.map((item) =>
-            item.id === button.dataset.transferId
+            item.id === button.dataset.transferId && item.petid === activePet.code
               ? { ...item, status: button.dataset.transferAction }
               : item);
           localStorage.setItem('mypet_transfers', JSON.stringify(updated));
-        } catch (e) {
-          // State remains usable for the current page.
+          transfers = updated.filter((item) => item.petid === activePet.code
+            && ['pending-owner-confirmation', 'confirmed', 'cancelled'].includes(item.status));
+        } catch (error) {
+          console.error('[MyPet] Không thể cập nhật yêu cầu chuyển chủ.', error);
+          $('#privacy-status').textContent = 'Không thể cập nhật yêu cầu chuyển chủ. Hãy kiểm tra dữ liệu và thử lại.';
+          return;
         }
         paintTransfers();
         $('#privacy-status').textContent = 'Đã cập nhật yêu cầu chuyển chủ.';
@@ -621,9 +645,36 @@ if ($('[data-profile="document"]')) {
 /* ---------- 6. TRANG CHUYỂN CHỦ PETID ---------- */
 if ($('[data-profile="transfer"]')) {
   const form = $('#transfer-form');
+  const select = $('#transfer-petid');
+  const error = $('#transfer-error');
   const petParam = new URLSearchParams(location.search).get('pet');
-  if (petParam === 'milo') $('#transfer-petid').value = 'MP25000123';
-  if (petParam === 'mochi') $('#transfer-petid').value = 'MP25000124';
+  const eligible = (pets) => pets.filter((pet) => pet && pet.hasId === true
+    && typeof pet.code === 'string' && /^MP\d{8,12}$/.test(pet.code)
+    && typeof pet.name === 'string' && pets.filter((item) => item && item.code === pet.code).length === 1);
+  const transferablePets = eligible(PETS);
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = 'Chọn thú cưng có PetID';
+  select.appendChild(placeholder);
+  transferablePets.forEach((pet) => {
+    const option = document.createElement('option');
+    option.value = pet.code;
+    option.textContent = `${pet.name} · ${pet.code}`;
+    select.appendChild(option);
+  });
+  if (petParam) {
+    const selectedPet = transferablePets.find((pet) => pet.id === petParam);
+    if (selectedPet) select.value = selectedPet.code;
+    else error.textContent = 'Thú cưng được chọn chưa có PetID hợp lệ. Hãy chọn thú cưng khác.';
+  } else if (transferablePets.length) {
+    select.value = transferablePets[0].code;
+  }
+  if (petsLoadFailed || !transferablePets.length) {
+    select.disabled = true;
+    $('#transfer-submit').disabled = true;
+    error.textContent = petsLoadFailed ? 'Không thể tải danh sách thú cưng. Hãy kiểm tra dữ liệu và tải lại trang.' : 'Chưa có thú cưng nào có PetID hợp lệ để chuyển chủ.';
+  }
+  select.addEventListener('change', () => { error.textContent = ''; });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -631,15 +682,33 @@ if ($('[data-profile="transfer"]')) {
     const phone = form.phone.value.trim().replace(/[\s.-]/g, '');
     const consent = form.consent.checked;
     let message = '';
-    if (!name) message = 'Vui lòng nhập họ tên chủ mới.';
+    if (!select.value) message = 'Vui lòng chọn thú cưng có PetID hợp lệ.';
+    else if (!name) message = 'Vui lòng nhập họ tên chủ mới.';
     else if (!/^0\d{9}$/.test(phone)) message = 'Số điện thoại chủ mới cần 10 chữ số, bắt đầu bằng 0.';
     else if (!consent) message = 'Vui lòng xác nhận đã bàn giao thông tin thú cưng.';
     if (message) {
-      $('#transfer-error').textContent = message;
-      (name ? form.phone : form.name).focus();
+      error.textContent = message;
+      (!select.value ? select : !name ? form.name : !/^0\d{9}$/.test(phone) ? form.phone : form.consent).focus();
       return;
     }
-    $('#transfer-error').textContent = '';
+    const user = getCurrentUser();
+    if (!user || user.id !== petsUserId || petsLoadFailed) {
+      error.textContent = 'Không thể gửi yêu cầu. Hãy đăng nhập lại và tải lại trang.';
+      return;
+    }
+    try {
+      const selectedPet = transferablePets.find((pet) => pet.code === select.value);
+      const current = ProfileStorage.readPets(user);
+      if (!selectedPet || current.isNew || !eligible(current.pets).some((pet) => pet.id === selectedPet.id && pet.code === select.value)) {
+        error.textContent = 'PetID không còn hợp lệ trong hồ sơ. Hãy tải lại trang.';
+        return;
+      }
+    } catch (storageError) {
+      console.error('[MyPet] Không thể kiểm tra PetID để chuyển chủ.', storageError);
+      error.textContent = 'Không thể kiểm tra PetID. Hãy kiểm tra dữ liệu và thử lại.';
+      return;
+    }
+    error.textContent = '';
     const transfer = {
       id: `TF${String(Date.now()).slice(-8)}`,
       petid: form.petid.value,
@@ -650,10 +719,14 @@ if ($('[data-profile="transfer"]')) {
       createdAt: new Date().toISOString()
     };
     try {
-      const saved = JSON.parse(localStorage.getItem('mypet_transfers')) || [];
+      const stored = localStorage.getItem('mypet_transfers');
+      const saved = stored === null ? [] : JSON.parse(stored);
+      if (!Array.isArray(saved)) throw new TypeError('Danh sách chuyển chủ không hợp lệ.');
       localStorage.setItem('mypet_transfers', JSON.stringify([transfer, ...saved].slice(0, 20)));
-    } catch (e) {
-      // Keep the demo success state usable.
+    } catch (storageError) {
+      console.error('[MyPet] Không thể lưu yêu cầu chuyển chủ.', storageError);
+      error.textContent = 'Không thể lưu yêu cầu chuyển chủ. Hãy kiểm tra dữ liệu và thử lại.';
+      return;
     }
     form.hidden = true;
     $('.transfer-info').hidden = true;

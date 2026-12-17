@@ -32,8 +32,10 @@ const MY_PETS = [
 // Mã PetID trong proposal. Hai nơi tra cứu (lost.html và found-report.html)
 // dùng chung fixture này để kết quả không lệch nhau.
 const PETID_LOOKUP = [
-  { code: 'MP25000123', name: 'Milo', species: 'Chó', breed: 'Golden Retriever', color: 'Vàng kem', marks: 'Đốm trắng ở ngực', status: 'active', bg: '#F4E3C8' },
-  { code: 'MP25000124', name: 'Luna', species: 'Mèo', breed: 'Anh lông ngắn', color: 'Xám xanh', marks: 'Mắt xanh lá, đeo chuông bạc', status: 'active', bg: '#EEF3E6' }
+  { code: 'MP25000123', ownerPetId: 'milo', name: 'Milo', species: 'Chó', breed: 'Golden Retriever', color: 'Vàng kem', marks: 'Đốm trắng ở ngực', status: 'active', bg: '#F4E3C8' },
+  { code: 'MP25000124', name: 'Luna', species: 'Mèo', breed: 'Anh lông ngắn', color: 'Xám xanh', marks: 'Mắt xanh lá, đeo chuông bạc', status: 'active', bg: '#EEF3E6' },
+  { code: 'MP25000125', ownerPetId: 'nala', name: 'Nala', species: 'Chó', breed: 'Corgi', color: 'Vàng trắng', marks: 'Chân ngắn, ngực trắng', status: 'active', bg: '#F7E8D5' },
+  { code: 'MP25000126', ownerPetId: 'coco', name: 'Coco', species: 'Mèo', breed: 'Mướp', color: 'Xám vằn', marks: 'Đuôi dài có vằn', status: 'active', bg: '#E8EDF1' }
 ];
 
 // Các lần có người báo đã thấy bé (trang chi tiết)

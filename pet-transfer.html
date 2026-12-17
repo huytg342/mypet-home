@@ -21,10 +21,7 @@
       <h1>Chuyển hồ sơ sang chủ mới</h1>
       <p class="muted">Chủ mới phải xác nhận trước khi quyền quản lý hồ sơ và PetID được chuyển.</p>
       <label class="field">PetID
-        <select name="petid" id="transfer-petid">
-          <option value="MP25000123">Milo · MP25000123</option>
-          <option value="MP25000124">Luna · MP25000124</option>
-        </select>
+        <select name="petid" id="transfer-petid" required></select>
       </label>
       <div class="grid-2">
         <label class="field">Họ tên chủ mới<input name="name" required placeholder="VD: Nguyễn Văn An"></label>
@@ -33,6 +30,7 @@
       <label class="field">Ghi chú (không bắt buộc)<textarea name="note" rows="3" placeholder="Thông tin kiện, ngày bàn giao hoặc ghi chú hồ sơ"></textarea></label>
       <label class="check"><input type="checkbox" name="consent" required>Tôi xác nhận đây là chủ nuôi mới và đã bàn giao thông tin thú cưng.</label>
       <p class="f-error" id="transfer-error" role="alert"></p>
+      <p class="note">Đây là quy trình minh họa; PetID và yêu cầu chỉ được lưu trong trình duyệt này.</p>
       <button type="submit" class="btn btn--primary" id="transfer-submit">Gửi yêu cầu chuyển chủ</button>
     </form>
     <aside class="panel transfer-info">

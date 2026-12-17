@@ -70,6 +70,7 @@ if (profileSession === null) {
     const initials = name.trim().split(/\s+/).slice(-2).map((part) => Array.from(part)[0] || '').join('').toLocaleUpperCase('vi');
     $('#account-avatar').textContent = initials;
     $('#account-summary-title').textContent = name;
+    $('#account-nav-name').textContent = name;
     const headerLink = $('.header-link--account');
     if (headerLink) {
       headerLink.querySelector('.account-text__action').textContent = name;

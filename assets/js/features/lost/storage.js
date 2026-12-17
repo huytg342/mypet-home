@@ -18,7 +18,8 @@ const LostStorage = (() => {
   }
 
   function readVisibility(code) {
-    return code === 'MP25000123' ? readPetVisibility('milo') : { ...defaultVisibility };
+    const match = PETID_LOOKUP.find((pet) => pet.code === code);
+    return match && match.ownerPetId ? readPetVisibility(match.ownerPetId) : { ...defaultVisibility };
   }
 
   function savePetVisibility(petId, visibility) {

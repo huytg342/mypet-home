@@ -8,14 +8,14 @@ const DEFAULT_PETS = [
     bg: '#FBE7E1', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' }
 ];
 const OWNER_DEMO_PETS = [
-  { id: 'nala', name: 'Nala', species: 'Chó', breed: 'Corgi', age: '3 tuổi', weight: '11 kg', code: 'Chưa kích hoạt', sex: 'Cái', birth: '05/05/2023', color: 'Vàng trắng', chip: 'Chưa cập nhật', marks: 'Chân ngắn, ngực trắng',
-    bg: '#F7E8D5', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' },
+  { id: 'nala', name: 'Nala', species: 'Chó', breed: 'Corgi', age: '3 tuổi', weight: '11 kg', code: 'MP25000125', sex: 'Cái', birth: '05/05/2023', color: 'Vàng trắng', chip: 'Chưa cập nhật', marks: 'Chân ngắn, ngực trắng',
+    bg: '#F7E8D5', hasId: true, cta: 'Đặt lịch khám', ctaHref: 'vet-booking.html?pet=nala' },
   { id: 'luna', name: 'Luna', species: 'Mèo', breed: 'Mèo ta', age: '2 tuổi', weight: '3,8 kg', code: 'Chưa kích hoạt', sex: 'Cái', birth: '12/04/2024', color: 'Tam thể', chip: 'Chưa cập nhật', marks: 'Vệt trắng trên mũi',
     bg: '#F5E9E5', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' },
   { id: 'leo', name: 'Leo', species: 'Chó', breed: 'Poodle', age: '4 tuổi', weight: '5 kg', code: 'Chưa kích hoạt', sex: 'Đực', birth: '18/02/2022', color: 'Nâu đỏ', chip: 'Chưa cập nhật', marks: 'Lông xoăn, tai dài',
     bg: '#EDE1D6', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' },
-  { id: 'coco', name: 'Coco', species: 'Mèo', breed: 'Mướp', age: '1 tuổi', weight: '3,5 kg', code: 'Chưa kích hoạt', sex: 'Đực', birth: '20/06/2025', color: 'Xám vằn', chip: 'Chưa cập nhật', marks: 'Đuôi dài có vằn',
-    bg: '#E8EDF1', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' },
+  { id: 'coco', name: 'Coco', species: 'Mèo', breed: 'Mướp', age: '1 tuổi', weight: '3,5 kg', code: 'MP25000126', sex: 'Đực', birth: '20/06/2025', color: 'Xám vằn', chip: 'Chưa cập nhật', marks: 'Đuôi dài có vằn',
+    bg: '#E8EDF1', hasId: true, cta: 'Đặt lịch khám', ctaHref: 'vet-booking.html?pet=coco' },
   { id: 'tieu', name: 'Tiêu', species: 'Chó', breed: 'Phốc sóc', age: '2 tuổi', weight: '3 kg', code: 'Chưa kích hoạt', sex: 'Đực', birth: '14/08/2024', color: 'Trắng', chip: 'Chưa cập nhật', marks: 'Lông bông, tai nhỏ',
     bg: '#EDF2E9', hasId: false, cta: 'Đăng ký PetID', ctaHref: 'add-pet.html' },
   { id: 'dau', name: 'Đậu', species: 'Thỏ', breed: 'Tai cụp', age: '1 tuổi', weight: '1,8 kg', code: 'Chưa kích hoạt', sex: 'Cái', birth: '02/03/2025', color: 'Nâu trắng', chip: 'Chưa cập nhật', marks: 'Tai cụp, đốm trắng ở trán',
