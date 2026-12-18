@@ -27,11 +27,11 @@
           <a class="btn btn--outline btn--lg" href="found-report.html">Tôi nhặt được thú cưng</a>
         </div>
       </div>
-      <form class="panel petid-card" id="petid-form" aria-labelledby="h-petid">
+      <form class="panel petid-card" action="petid-lookup.html" method="get" aria-labelledby="h-petid">
         <span id="tra-cuu-petid"></span>
         <h2 id="h-petid"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg> Nhặt được bé có thẻ PetID?</h2>
-        <p class="muted">Nhập mã trên thẻ hoặc quét QR để báo ngay cho chủ nuôi.</p>
-        <label class="field">Mã PetID<input id="petid-code" placeholder="VD: [MÃ PETID]" autocomplete="off"></label>
+        <p class="muted">Nhập mã trên thẻ để tra cứu thông tin công khai.</p>
+        <label class="field">Mã PetID<input name="code" placeholder="Nhập mã trên thẻ" autocomplete="off" required></label>
         <button class="btn btn--primary" type="submit">Tra cứu</button>
       </form>
     </div>

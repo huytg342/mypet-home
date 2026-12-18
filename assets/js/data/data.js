@@ -23,7 +23,7 @@ const MEGA_MENUS = {
     type: 'cards',
     cards: [
       { title: 'Đăng ký PetID', desc: 'Tạo mã định danh và thẻ QR cho bé.', cta: 'Đăng ký', href: 'add-pet.html' },
-      { title: 'Tra cứu PetID', desc: 'Nhặt được thú cưng? Quét QR hoặc nhập mã.', cta: 'Tra cứu' },
+      { title: 'Tra cứu PetID', desc: 'Nhập mã trên thẻ để tìm thông tin công khai.', cta: 'Tra cứu', href: 'petid-lookup.html' },
       { title: 'Chuyển chủ / Tặng', desc: 'Chuyển hồ sơ cho chủ mới, giữ nguyên lịch sử sức khỏe.', cta: 'Bắt đầu' },
       { title: 'Hướng dẫn khai báo', desc: 'Các bước khai báo thú cưng với phường, xã.', cta: 'Xem hướng dẫn' }
     ],

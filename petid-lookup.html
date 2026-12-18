@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Tra cứu PetID – MyPet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/petid-lookup.css">
+</head>
+<body data-page="petid">
+<div id="site-header"></div>
+<main id="main" class="page-main petid-lookup">
+  <nav class="breadcrumb petid-lookup__breadcrumb container" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="lost.html">Thất lạc &amp; tìm thấy</a> › <span aria-current="page">Tra cứu PetID</span></nav>
+  <section class="petid-lookup__hero" aria-labelledby="lookup-title">
+    <div class="container petid-lookup__hero-inner">
+    <div class="petid-lookup__form">
+      <span class="eyebrow">PETID · ĐỊNH DANH THÚ CƯNG</span>
+      <h1 id="lookup-title">Bé có thẻ PetID?<br>Hãy tra cứu ngay.</h1>
+      <p class="petid-lookup__intro">Nhập hoặc quét mã trên thẻ, hay nhập số microchip để xem thông tin công khai của bé.</p>
+      <form id="lookup-form" novalidate>
+        <label class="visually-hidden" for="lookup-code">Mã PetID hoặc số microchip</label>
+        <div class="petid-lookup__search">
+          <svg class="icon petid-lookup__search-icon" aria-hidden="true"><use href="#i-qr"></use></svg>
+          <input id="lookup-code" name="code" placeholder="Nhập mã PetID hoặc số microchip" autocomplete="off" autofocus aria-describedby="lookup-help lookup-error" required>
+          <button class="petid-lookup__action" id="camera-button" type="button" aria-controls="camera-panel" aria-expanded="false">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"></use></svg> Quét camera
+          </button>
+          <button class="petid-lookup__action" id="image-button" type="button">
+            <svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8" cy="8" r="2"></circle><path d="m3 17 5-5 4 4 3-3 6 6"></path></svg> Tải ảnh
+          </button>
+          <button class="btn btn--primary" id="lookup-button" type="submit">Tra cứu</button>
+        </div>
+        <input id="image-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <p class="muted" id="lookup-help">Nhập mã PetID hoặc số microchip 15 chữ số; có thể dán hoặc kéo thả ảnh QR/barcode vào đây.</p>
+        <p class="petid-lookup__error" id="lookup-error" role="status" aria-live="polite"></p>
+        <div id="camera-panel" class="petid-lookup__camera" hidden>
+          <div id="camera-reader"></div>
+          <button class="petid-lookup__action" id="camera-close" type="button">Đóng camera</button>
+        </div>
+        <div id="image-reader" hidden></div>
+      </form>
+      <p class="petid-lookup__privacy"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg> Chỉ thông tin công khai được hiển thị khi tra cứu.</p>
+    </div>
+    <aside class="petid-lookup__guide" aria-label="Cách tra cứu">
+      <div class="petid-lookup__guide-icon"><svg class="icon" aria-hidden="true"><use href="#i-qr"></use></svg></div>
+      <div><h2>Tra cứu thật đơn giản</h2><p>Nhập mã hoặc quét thẻ<br>để xem thông tin công khai.</p></div>
+    </aside>
+    </div>
+  </section>
+  <div class="container petid-lookup__content">
+    <section class="panel petid-lookup__result" aria-labelledby="result-title">
+      <div class="petid-lookup__result-heading">
+        <div><span class="eyebrow">THÔNG TIN PETID</span><h2 id="result-title" tabindex="-1">Kết quả tra cứu</h2></div>
+        <div class="petid-lookup__result-icon"><svg class="icon" aria-hidden="true"><use href="#i-paw"></use></svg></div>
+      </div>
+      <div id="lookup-status" class="petid-lookup__status" role="status" aria-live="polite">Nhập mã PetID để bắt đầu.</div>
+      <article id="lookup-result" hidden>
+        <p class="petid-lookup__badge" id="result-badge" hidden>Thông tin minh họa, không phải hồ sơ thật</p>
+        <div class="petid-lookup__pet"><div><h3 id="result-name"></h3><p id="result-details"></p></div></div>
+        <p id="result-flags"></p>
+        <a href="found-report.html">Khai báo tìm thấy thú cưng</a>
+        <p class="muted">Chỉ thông tin được phép công khai mới hiển thị tại đây.</p>
+      </article>
+      <div class="petid-lookup__demo">
+        <p>Chưa kết nối dữ liệu thật. Việc tra cứu không tự động thông báo cho chủ nuôi.</p>
+        <button class="petid-lookup__example" id="show-example" type="button">Xem kết quả minh họa <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+    <p class="petid-lookup__next">Nhặt được thú cưng đi lạc? <a href="found-report.html">Xem biểu mẫu tìm chủ</a> · <a href="lost.html">Xem tin thất lạc</a></p>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/petid-lookup.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+" crossorigin="anonymous"></script>
+<script src="assets/js/pages/petid-lookup.js"></script>
+</body>
+</html>

@@ -28,15 +28,12 @@
       <!-- Bước 1 -->
       <fieldset class="rstep">
         <legend>Bé có đeo thẻ PetID hoặc mã QR không?</legend>
-        <div class="choice-grid"><label class="choice choice--text"><input type="radio" name="tag" value="yes"><span><strong>Có thẻ PetID / QR</strong><em>Tra mã để báo chủ ngay</em></span></label><label class="choice choice--text"><input type="radio" name="tag" value="no" checked><span><strong>Không có thẻ</strong><em>Đăng tin tìm chủ</em></span></label><label class="choice choice--text"><input type="radio" name="tag" value="collar"><span><strong>Có vòng cổ, không có mã</strong><em>Ghi lại ở bước 3</em></span></label></div>
+        <div class="choice-grid"><label class="choice choice--text"><input type="radio" name="tag" value="yes"><span><strong>Có thẻ PetID / QR</strong><em>Tra cứu mã trên thẻ</em></span></label><label class="choice choice--text"><input type="radio" name="tag" value="no" checked><span><strong>Không có thẻ</strong><em>Đăng tin tìm chủ</em></span></label><label class="choice choice--text"><input type="radio" name="tag" value="collar"><span><strong>Có vòng cổ, không có mã</strong><em>Ghi lại ở bước 3</em></span></label></div>
         <div class="lookup" id="tag-lookup" hidden>
-          <label class="field">Nhập mã trên thẻ hoặc quét QR bằng camera điện thoại
-            <span class="lookup__row"><input id="tag-code" placeholder="[MÃ PETID]" autocomplete="off"><button type="button" class="btn btn--primary" id="tag-search">Tra cứu</button></span>
+          <label class="field">Nhập mã trên thẻ
+            <input id="tag-code" placeholder="Mã PetID" autocomplete="off">
           </label>
-          <div class="lookup__result" id="tag-result" role="status" hidden>
-            <span class="lookup__img ph" style="background:#F4E3C8">Ảnh</span>
-            <span><strong>Đây là Milo · Chó Golden Retriever</strong><br>MyPet đã báo cho chủ nuôi. Chủ sẽ liên hệ bạn qua MyPet (ẩn số).</span>
-          </div>
+          <a class="btn btn--primary" id="tag-search" href="petid-lookup.html" target="_blank" rel="noopener">Tra cứu (mở tab mới)</a>
         </div>
         <p class="hint" id="chip-hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-steth"/></svg> <span>Bé có thể đã gắn <strong>microchip</strong> dưới da. Các cơ sở thú y có máy đọc chip, bạn có thể nhờ quét giúp. <a href="vets.html">Tìm cơ sở thú y gần đây →</a></span></p>
       </fieldset>

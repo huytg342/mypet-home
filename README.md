@@ -102,6 +102,7 @@ mypet-home/
 | "Xin chào / Đăng nhập" trên header (mọi trang, chưa đăng nhập) | `login.html` |
 | Đăng nhập xong (tab Người nuôi, bản demo) · "Hồ sơ của tôi" trong menu tài khoản | `account.html` |
 | Nút **Đăng ký PetID** (header, mega menu, trang chủ), "Tạo hồ sơ thú cưng" | `add-pet.html` |
+| Tra cứu PetID (banner, mega menu, trang thất lạc hoặc biểu mẫu tìm chủ) | `petid-lookup.html` (`?code=…` điền và tra mã) |
 | Nút **Hồ sơ thú cưng** trên header | `my-pets.html` |
 | "Xem hồ sơ" trên thẻ bé | `pet-profile.html` |
 | "Tôi nhặt được thú cưng" (trang chủ, trang Thất lạc) | `found-report.html` |
@@ -121,6 +122,21 @@ mypet-home/
 | Tab Người nuôi / Đối tác ở trang đăng ký | `register.html` ↔ `register-partner.html` |
 | "Đăng nhập" ở trang đăng ký đối tác | `login.html?role=partner` (mở sẵn tab Đối tác) |
 
+
+## Tích hợp tra cứu PetID
+
+Trang tra cứu chưa kết nối backend; nút xem minh họa không tìm kiếm dữ liệu thật và không thông báo cho chủ nuôi. `lookupPetId(code)` trong `assets/js/data/petid-lookup.js` là điểm thay bằng adapter sau khi hai nhóm thống nhất API. Mã được bỏ khoảng trắng, giữ nguyên chữ hoa/thường và dấu gạch; URL HTTP(S) được lấy tham số `code` hoặc thành phần cuối của đường dẫn. Giao diện chấp nhận mã chữ/số với dấu gạch, microchip 15 chữ số và mã EAN/UPC gồm 8, 12 hoặc 13 chữ số; cần điều chỉnh quy tắc nếu hợp đồng PetID thực tế khác.
+
+Trang tải thư viện `html5-qrcode` phiên bản 2.3.8 từ unpkg; QR, Code 128, EAN và UPC được đọc trên trình duyệt, không gửi ảnh hoặc video lên server. Có thể chọn, dán hoặc kéo thả ảnh JPG, PNG, WebP. Camera cần HTTPS (hoặc localhost), quyền truy cập và thiết bị tương thích; nếu thư viện không tải được hoặc camera không khả dụng, người dùng có thể nhập mã thủ công. Đầu đọc USB HID có thể nhập mã rồi gửi Enter vào ô đang focus. Điện thoại không thể trực tiếp đọc microchip thú cưng 134,2 kHz; trang chưa hỗ trợ Web NFC.
+
+Adapter trả Promise với một trong các kết quả:
+
+- `{ status: 'found', pet: { name, species?, verified?, lost? } }`: thông tin công khai; `name` là bắt buộc, `verified` và `lost` là boolean nếu biết.
+- `{ status: 'not-found' }`: backend xác nhận không tìm thấy.
+- `{ status: 'unavailable' }`: dịch vụ chưa được cấu hình hoặc chưa khả dụng.
+- Lỗi kết nối hoặc phản hồi không hợp lệ: throw/reject; giao diện báo lỗi và cho phép thử lại.
+
+Chỉ gửi về các trường chủ nuôi cho phép công khai; không trả số điện thoại, địa chỉ, hồ sơ sức khỏe hay dữ liệu nhạy cảm khác cho trang này. Backend phải tự thực thi quyền riêng tư. Biểu mẫu tìm thấy hiện chỉ là minh họa; hành động liên hệ hoặc báo chủ cần thiết kế và tích hợp riêng, không suy ra từ việc tra cứu. Khi kết nối thật, cập nhật thông báo chưa kết nối trên trang và thống nhất chính sách xử lý mã trong URL/log, giới hạn truy vấn và cách xác thực với nhóm backend.
 
 ## Muốn sửa gì thì mở file nào
 
@@ -142,6 +158,7 @@ mypet-home/
 | Cỡ ô tròn trượt ngang | Petshop: `assets/css/style.css` (160px) · Kiến thức: `assets/css/knowledge.css` (135px) | `--circle` |
 | Bộ lọc trang danh sách | `assets/js/data/shop-data.js` | `LIST_FILTERS` |
 | Tin thất lạc | `assets/js/data/lost-data.js` | `LOST_POSTS` |
+| Tích hợp tra cứu PetID | `assets/js/data/petid-lookup.js` | `lookupPetId` và hướng dẫn bên dưới |
 | Danh sách đại sứ, các vai trò | `assets/js/data/ambassador-data.js` | `AMBASSADORS`, `AMB_ROLES` |
 | 4 bài viết thật (trang chủ + Kiến thức) | `assets/js/data/data.js` | `POSTS` |
 | Bài mẫu, loài, chủ đề, độ tuổi, hỏi đáp | `assets/js/data/knowledge-data.js` | `ARTICLES`, `KT_TOPICS`, `KT_FAQ` |

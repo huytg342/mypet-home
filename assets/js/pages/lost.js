@@ -48,13 +48,6 @@ if ($('#lost-page')) {
     $('#lost-map').hidden = state.view !== 'map';
   });
 
-  // Tra cứu PetID (người nhặt được bé nhập mã trên thẻ)
-  $('#petid-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const code = $('#petid-code').value.trim();
-    if (!code) { $('#petid-code').focus(); return; }
-    showToast(`Tra cứu PetID "${code}" cần backend: tìm hồ sơ và báo cho chủ nuôi.`);
-  });
   paint();
 }
 
@@ -252,10 +245,9 @@ if ($('#found-form')) {
     $('#tag-lookup').hidden = !hasTag;
     $('#chip-hint').hidden = hasTag;
   }
-  $('#tag-search').addEventListener('click', () => {
-    if (!$('#tag-code').value.trim()) { $('#tag-code').focus(); return; }
-    // BACKEND: GET /api/petid/{mã} → báo cho chủ nuôi
-    $('#tag-result').hidden = false;
+  $('#tag-code').addEventListener('input', () => {
+    const code = $('#tag-code').value.trim();
+    $('#tag-search').href = `petid-lookup.html${code ? `?code=${encodeURIComponent(code)}` : ''}`;
   });
 
   // Ảnh
